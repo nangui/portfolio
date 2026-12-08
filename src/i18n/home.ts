@@ -56,6 +56,10 @@ export type HomeCopy = {
     intro: string;
     note: string;
     statusLabels: { live: string; private: string; 'in-progress': string };
+    /** Chip before each entry number, e.g. "Expérience 01" */
+    entryLabel: string;
+    /** Read by screen readers after a link that opens a new tab */
+    newTab: string;
     duo: { text: string; linkLabel: string };
   };
   build: {
@@ -68,6 +72,22 @@ export type HomeCopy = {
     follow: { title: string; text: string; newsletter: string; linkedin: string };
     diagramLabel: string;
     diagramCaption: { title: string; note: string };
+    /** Labels drawn inside the architecture diagram */
+    diagram: {
+      app: string;
+      host: string;
+      module: string;
+      storage: string;
+      queue: string;
+      federation: string;
+      sync: string;
+      gateway: string;
+      iam: string;
+      processes: string;
+      clinical: string;
+      vm: string;
+      compose: string;
+    };
   };
   offers: {
     eyebrow: string;
@@ -250,7 +270,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       intro:
         "Des projets personnels, menés par curiosité. Que se passe-t-il quand on confie un standard médical à un agent IA, et qu'un validateur a le dernier mot ? Les chiffres viennent de l'évaluation de chaque projet.",
       note: 'Expérimentations personnelles, pas des missions clients.',
-      statusLabels: { live: 'Public', private: 'Privé', 'in-progress': 'En cours' },
+      statusLabels: { live: 'En ligne', private: 'Privé', 'in-progress': 'En cours' },
+      entryLabel: 'Expérience',
+      newTab: 's’ouvre dans un nouvel onglet',
       duo: {
         text: "Duo — une application mobile de budget à deux, conçue comme un jeu coopératif (Expo, Supabase). Projet personnel en cours de développement, pas encore publié.",
         linkLabel: "Lire la fiche de Duo",
@@ -288,6 +310,21 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       diagramCaption: {
         title: 'OutbreakFlow — schéma de cadrage, v0',
         note: 'Susceptible de changer',
+      },
+      diagram: {
+        app: 'Super app',
+        host: 'Hôte React Native',
+        module: 'Module fédéré',
+        storage: 'Stockage local',
+        queue: 'File de synchro',
+        federation: 'Re.Pack + Module Federation',
+        sync: 'Synchro hors ligne',
+        gateway: 'WSO2 · Passerelle API',
+        iam: 'Identités et accès (IAM)',
+        processes: 'Orchestration des processus',
+        clinical: 'Données cliniques',
+        vm: '1 VM Oracle Cloud ARM',
+        compose: 'Docker Compose',
       },
     },
     offers: {
@@ -500,7 +537,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       intro:
         'Personal projects, driven by curiosity. What happens when you hand a medical standard to an AI agent, and a validator has the last word? The figures come from each project’s own evaluation.',
       note: 'Personal experiments, not client missions.',
-      statusLabels: { live: 'Public', private: 'Private', 'in-progress': 'In progress' },
+      statusLabels: { live: 'Live', private: 'Private', 'in-progress': 'In progress' },
+      entryLabel: 'Experiment',
+      newTab: 'opens in a new tab',
       duo: {
         text: 'Duo — a mobile budgeting app for two, designed as a cooperative game (Expo, Supabase). A personal project in development, not yet published.',
         linkLabel: 'Read about Duo',
@@ -538,6 +577,21 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       diagramCaption: {
         title: 'OutbreakFlow — scoping diagram, v0',
         note: 'Subject to change',
+      },
+      diagram: {
+        app: 'Super app',
+        host: 'React Native host',
+        module: 'Federated module',
+        storage: 'Local storage',
+        queue: 'Sync queue',
+        federation: 'Re.Pack + Module Federation',
+        sync: 'Offline sync',
+        gateway: 'WSO2 · API gateway',
+        iam: 'Identity and access (IAM)',
+        processes: 'Process orchestration',
+        clinical: 'Clinical data',
+        vm: '1 Oracle Cloud ARM VM',
+        compose: 'Docker Compose',
       },
     },
     offers: {

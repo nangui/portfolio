@@ -2,6 +2,9 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Hero from '@components/poster/Hero.astro';
 import Days21 from '@components/poster/Days21.astro';
+import Work from '@components/poster/Work.astro';
+import Lab from '@components/poster/Lab.astro';
+import BuildInPublic from '@components/poster/BuildInPublic.astro';
 import { isValidLocale, defaultLocale, type Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
 
@@ -17,4 +20,7 @@ const { seo } = homeCopy[locale];
 <BaseLayout title={seo.title} description={seo.description} locale={locale}>
   <Hero locale={locale} />
   <Days21 locale={locale} />
+  <Work locale={locale} />
+  <Lab locale={locale} />
+  <BuildInPublic locale={locale} />
 </BaseLayout>

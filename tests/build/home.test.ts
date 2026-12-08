@@ -27,3 +27,31 @@ for (const locale of ['fr', 'en'] as const) {
     expect(html.match(/data-poster-sun/g)).toHaveLength(1);
   });
 }
+
+test.each(['fr', 'en'])('%s: five missions in order, linking to localized pages', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  const slugs = [...html.matchAll(new RegExp(`href="/${locale}/projects/([a-z-]+)"`, 'g'))].map((m) => m[1]);
+  expect(slugs.slice(0, 5)).toEqual(['institut-pasteur-dakar', 'gebeya', 'djoubo', 'socium', 'orange']);
+});
+
+test.each(['fr', 'en'])('%s: sections in order', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  const ids = ['jours', 'realisations', 'labo', 'architecture'].map((id) => html.indexOf(`id="${id}"`));
+  expect(ids.every((i) => i > 0)).toBe(true);
+  expect([...ids].sort((a, b) => a - b)).toEqual(ids);
+});
+
+test('OutbreakFlow is in progress and links to no code', () => {
+  const html = readPage('fr/index.html');
+  const block = html.slice(html.indexOf('id="architecture"'));
+  expect(block).toMatch(/en cours/i);
+  expect(block).not.toMatch(/github\.com\/nangui\/outbreak/i);
+});
+
+test('lab links are the public repos and the demo', () => {
+  const html = readPage('fr/index.html');
+  expect(html).toContain('https://form2fhir.vercel.app');
+  expect(html).toContain('https://github.com/nangui/form2fhir');
+  expect(html).toContain('https://github.com/nangui/dicom2fhir');
+  expect(html).not.toContain('github.com/nangui/form2fhir-studio');
+});
