@@ -24,6 +24,8 @@ interface Props {
   noindex?: boolean;
   /** hreflang links to the other languages; off for pages that exist in one language only */
   alternates?: boolean;
+  /** Archivo weights to preload: 700 for the headings of the article pages, 900 for the poster type */
+  displayPreload?: Array<700 | 800 | 900>;
 }
 
 const {
@@ -37,6 +39,7 @@ const {
   modifiedTime,
   noindex = false,
   alternates = true,
+  displayPreload = [700, 900],
 } = Astro.props;
 
 const showAlternates = alternates && !noindex;
@@ -117,11 +120,16 @@ const ogImageType = getImageType(resolvedOgImage);
     />
     <meta name="theme-color" content="#1B1F5E" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <!-- Self-hosted fonts: preload the latin file of each family. Both are variable fonts (one file
-         per subset for every weight), and Astro records a single weight per preloaded file, so the
-         filter matches on style and subset rather than on a weight -->
+    <!-- Self-hosted fonts: preload the latin text file (one variable file for every weight) and
+         the display weights the page opens with. Astro records a single weight per preloaded
+         file, so the text filter matches on style and subset rather than on a weight -->
     <Font cssVariable="--font-text" preload={[{ style: 'normal', subset: 'latin' }]} />
-    <Font cssVariable="--font-display" preload={[{ style: 'normal', subset: 'latin' }]} />
+    <Font
+      cssVariable="--font-display"
+      preload={displayPreload.map((weight) => ({ weight, style: 'normal' }))}
+    />
+    <!-- Labels: declared, not preloaded -->
+    <Font cssVariable="--font-mono" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />

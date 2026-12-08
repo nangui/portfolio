@@ -10,8 +10,9 @@
   --color-brick: #C8452C;
   --color-brick-dark: #B23A22;
 
-  /* Typography: --font-display (Archivo) and --font-text (Instrument Sans) come from the Astro
-     Fonts API (<Font /> in BaseLayout) and already include the metric-adjusted fallbacks */
+  /* Typography: --font-display (Archivo, variable in width), --font-text (Instrument Sans) and
+     --font-mono (DM Mono, labels) come from the Astro Fonts API (<Font /> in BaseLayout) and
+     already include the metric-adjusted fallbacks */
   --font-sans: var(--font-text);
   --font-heading: var(--font-display);
 

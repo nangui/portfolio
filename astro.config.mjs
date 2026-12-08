@@ -49,22 +49,29 @@ export default defineConfig({
   // "/page/" to "/page" and lets config redirects match both forms.
   trailingSlash: 'never',
   image: { layout: 'constrained' },
-  // Google Fonts downloaded at build time and served from the site: no render-blocking third-party
-  // stylesheet. Same families and weights as the former Google Fonts @import.
+  // Fonts served from the site: no render-blocking third-party stylesheet. Instrument Sans and
+  // DM Mono are downloaded from Google Fonts at build time, Archivo is a local file.
   // display 'optional': with 'swap', text painted in the fallback font jumped when the web fonts
   // arrived on slower connections (CLS up to 0.24) despite the metric-adjusted fallbacks. The
   // preloaded fonts are used when they arrive in time, and from cache on the next pages otherwise.
   fonts: [
     {
+      // Archivo (SIL Open Font License), latin subset, kept in src/assets/fonts. One file per
+      // weight, each variable in width (wdth 62-125): the width axis is what makes the poster
+      // titles condensed, without it every font-stretch in the CSS is a no-op. The single file
+      // variable in width and weight is 90 KB, and preloading it cost Lighthouse performance on
+      // the home page (0.99 and less); a page preloads only the weights it opens with.
       name: 'Archivo',
       cssVariable: '--font-display',
-      provider: fontProviders.google(),
-      // Weights only: the Astro Fonts API google provider exposes no width (wdth) axis
-      weights: [700, 800, 900],
-      styles: ['normal'],
-      subsets: ['latin'],
+      provider: fontProviders.local(),
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/archivo-latin-wdth-700.woff2'], weight: 700, style: 'normal', stretch: '62% 125%', display: 'optional' },
+          { src: ['./src/assets/fonts/archivo-latin-wdth-800.woff2'], weight: 800, style: 'normal', stretch: '62% 125%', display: 'optional' },
+          { src: ['./src/assets/fonts/archivo-latin-wdth-900.woff2'], weight: 900, style: 'normal', stretch: '62% 125%', display: 'optional' },
+        ],
+      },
       fallbacks: ['system-ui', 'sans-serif'],
-      display: 'optional',
     },
     {
       name: 'Instrument Sans',
@@ -74,6 +81,17 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
+      display: 'optional',
+    },
+    {
+      // Labels only (eyebrows, chips, diagram text): never preloaded
+      name: 'DM Mono',
+      cssVariable: '--font-mono',
+      provider: fontProviders.google(),
+      weights: [500],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
       display: 'optional',
     },
   ],
