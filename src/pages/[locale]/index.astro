@@ -29,8 +29,18 @@ const { seo } = homeCopy[locale];
     <script is:inline>
       (function () {
         var nav = performance.getEntriesByType('navigation')[0];
+        var root = document.documentElement;
+        // A link to a section: jump there at once. A smooth scroll aims at where the section
+        // was before the fonts arrived, and misses it by what they change above it
+        if (location.hash) {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('load', function () {
+            setTimeout(function () {
+              root.style.scrollBehavior = '';
+            }, 300);
+          });
+        }
         if (nav && nav.type === 'navigate' && !location.hash && window.CSS && CSS.supports('content-visibility', 'auto')) {
-          var root = document.documentElement;
           root.classList.add('render-later');
           // Safety net: if the motion script never runs (blocked, failed, an error at boot),
           // the page is rendered in full shortly after the load all the same
