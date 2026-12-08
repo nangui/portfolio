@@ -5,9 +5,10 @@ import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import Nav from '@components/ui/Nav.astro';
 import Footer from '@components/ui/Footer.astro';
-import FloatingSignatureBadge from '@components/ui/FloatingSignatureBadge.astro';
 import { defaultLocale, type Locale } from '@i18n/config';
 import { getTranslation } from '@i18n/translations';
+import { homeCopy } from '@i18n/home';
+import { site } from '../config/site';
 import { getAlternateUrls } from '@i18n/utils';
 
 interface Props {
@@ -27,9 +28,9 @@ interface Props {
 
 const {
   title,
-  description = "Portfolio d'Adonai Nangui - Senior Frontend Engineer & Tech Lead, du frontend au backend",
-  ogImage,
   locale = defaultLocale,
+  description = homeCopy[locale].seo.description,
+  ogImage,
   keywords = [],
   ogType = 'website',
   publishedTime,
@@ -47,29 +48,42 @@ const ogLocale = locale === 'fr' ? 'fr_FR' : 'en_US';
 const skipToContent = getTranslation('common', 'skipToContent', locale);
 const siteUrl = String(Astro.site || 'https://adonainangui.dev').replace(/\/$/, '');
 
-const baseKeywords = [
-  'Adonai Nangui',
-  'Senior Frontend Engineer',
-  'Tech Lead',
-  'Frontend Architecture',
-  'Backend Development',
-  'React',
-  'Vue.js',
-  'Angular',
-  'Next.js',
-  'TypeScript',
-  'Laravel',
-  'NestJS',
-  'Micro Frontend',
-  'Module Federation',
-  'Web Performance',
-  'Web Accessibility',
-  'NX Monorepo',
-  'Portfolio',
-];
+// Aligned on the home page promise (homeCopy.seo): the freelance offer, then the fields
+const baseKeywords: Record<Locale, string[]> = {
+  fr: [
+    'Adonai Nangui',
+    'Freelance',
+    'MVP SaaS',
+    'MVP en 21 jours',
+    'Ingénieur logiciel freelance',
+    'Architecte logiciel',
+    'Santé numérique',
+    'FHIR',
+    'IA',
+    'Architecture logicielle',
+    'Dakar',
+    'Sénégal',
+    'Mission à distance',
+  ],
+  en: [
+    'Adonai Nangui',
+    'Freelance',
+    'SaaS MVP',
+    'MVP in 21 days',
+    'Freelance software engineer',
+    'Software architect',
+    'Digital health',
+    'FHIR',
+    'AI',
+    'Software architecture',
+    'Dakar',
+    'Senegal',
+    'Remote',
+  ],
+};
 
 const keywordsContent = Array.from(
-  new Set([...baseKeywords, ...keywords].map((keyword) => keyword.trim()).filter(Boolean))
+  new Set([...baseKeywords[locale], ...keywords].map((keyword) => keyword.trim()).filter(Boolean))
 ).join(', ');
 
 const resolvedOgImage = ogImage
@@ -154,13 +168,16 @@ const ogImageType = getImageType(resolvedOgImage);
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Adonai Nangui",
-      "jobTitle": "Senior Frontend Engineer / Tech Lead",
+      "jobTitle": "Freelance Software Engineer",
       "url": "https://adonainangui.dev",
-      "sameAs": [
-        "https://linkedin.com/in/adonai-nangui",
-        "https://github.com/nangui"
-      ],
+      "address": { "@type": "PostalAddress", "addressLocality": "Dakar", "addressCountry": "SN" },
+      "sameAs": [site.linkedin, site.github],
       "knowsAbout": [
+        "Software Architecture",
+        "Digital Health",
+        "FHIR",
+        "Artificial Intelligence",
+        "SaaS MVP Development",
         "Frontend Development",
         "Backend Development",
         "React",
@@ -179,9 +196,9 @@ const ogImageType = getImageType(resolvedOgImage);
         "Kafka"
       ],
       "hasOccupation": [
-        { "@type": "Occupation", "name": "Senior Frontend Engineer" },
-        { "@type": "Occupation", "name": "Tech Lead" },
-        { "@type": "Occupation", "name": "Full Stack Engineer" }
+        { "@type": "Occupation", "name": "Freelance Software Engineer" },
+        { "@type": "Occupation", "name": "Software Architect" },
+        { "@type": "Occupation", "name": "Digital Health Engineer" }
       ]
     })} />
     
@@ -213,7 +230,6 @@ const ogImageType = getImageType(resolvedOgImage);
       <slot />
     </main>
     <Footer locale={locale} />
-    <FloatingSignatureBadge />
     
     <!-- External links icons -->
     <script>

@@ -1,12 +1,12 @@
 {
   "name": "Adonai Nangui Portfolio",
   "short_name": "Adonai",
-  "description": "Portfolio de Adonai Nangui, Senior Frontend Engineer / Tech Lead",
+  "description": "Adonai Nangui, ingénieur logiciel freelance : votre MVP SaaS en ligne en 21 jours",
   "start_url": "/fr/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0F1117",
-  "theme_color": "#0F1117",
+  "background_color": "#F2E8D5",
+  "theme_color": "#1B1F5E",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

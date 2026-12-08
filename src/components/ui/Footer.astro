@@ -1,94 +1,125 @@
 ---
+/**
+ * Poster footer: a woven band, then a single sand strip with the signature, the pages and the
+ * profiles. Indigo on sand only.
+ */
+import WovenBand from '@components/poster/WovenBand.astro';
 import { blogLocale, defaultLocale, offerLocale, type Locale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
 import { getTranslation } from '@i18n/translations';
 import { formatPath } from '@i18n/utils';
+import { site } from '../../config/site';
 
 interface Props {
   locale?: Locale;
 }
 
 const { locale = defaultLocale } = Astro.props;
-
+const { lab } = homeCopy[locale];
 const homePath = formatPath('/', locale);
-const navLinks = [
-  // The offer page is French only: on other languages the link says so
-  { key: 'offer', href: formatPath('/offre', offerLocale), hreflang: locale === offerLocale ? undefined : offerLocale },
-  { key: 'projects', href: `${homePath}#projects` },
-  { key: 'experience', href: `${homePath}#experience` },
-  // The blog is French only: on other languages the link says so
-  { key: 'blog', href: formatPath('/blog', blogLocale), hreflang: locale === blogLocale ? undefined : blogLocale },
-  { key: 'contact', href: `${homePath}#contact` },
+
+// The offer and the blog exist in French only: on other languages the link says so
+const pages = [
+  { label: getTranslation('nav', 'offer', locale), href: formatPath('/offre', offerLocale), hreflang: locale === offerLocale ? undefined : offerLocale },
+  { label: getTranslation('nav', 'blog', locale), href: formatPath('/blog', blogLocale), hreflang: locale === blogLocale ? undefined : blogLocale },
+  { label: getTranslation('nav', 'contact', locale), href: `${homePath}#contact`, hreflang: undefined },
+];
+const profiles = [
+  { label: getTranslation('footer', 'linkedin', locale), href: site.linkedin },
+  { label: getTranslation('footer', 'github', locale), href: site.github },
 ];
 
-const socialLinks = [
-  { key: 'linkedin', href: 'https://linkedin.com/in/adonai-nangui' },
-  { key: 'github', href: 'https://github.com/nangui' },
-];
-
-const currentYear = new Date().getFullYear();
-const copyright = getTranslation('footer', 'copyright', locale);
+const year = new Date().getFullYear();
+const place = getTranslation('footer', 'place', locale);
 const footerNavLabel = locale === 'fr' ? 'Navigation du pied de page' : 'Footer navigation';
-const socialNavLabel = locale === 'fr' ? 'Réseaux' : 'Social links';
-const backToTopLabel = locale === 'fr' ? 'Retour en haut' : 'Back to top';
+const backToTop = getTranslation('footer', 'backToTop', locale);
 ---
 
-<footer class="border-t border-border-default/70 bg-primary">
-  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-10 pb-8 flex flex-col gap-5 md:gap-7">
-    <!-- Stacked until lg: on tablet the three groups squeezed the title and wrapped the nav -->
-    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 lg:gap-8">
-      <div class="flex flex-col gap-1">
-        <p class="font-heading text-lg font-semibold text-primary">Adonai Nangui</p>
-        <p class="text-sm text-secondary">{getTranslation('hero', 'title', locale)}</p>
-      </div>
-
-      <nav aria-label={footerNavLabel}>
-        <ul class="flex flex-wrap gap-x-5 md:gap-x-7 gap-y-1" role="list">
-          {navLinks.map((link) => (
+<WovenBand tone="indigo" />
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="label">© {year} Adonai Nangui — {place}</p>
+    <nav aria-label={footerNavLabel}>
+      <ul>
+        {
+          pages.map((page) => (
             <li>
-              <a href={link.href} hreflang={link.hreflang} class="footer-link flex min-h-11 md:min-h-0 items-center text-sm font-medium">
-                {getTranslation('nav', link.key, locale)}{link.hreflang && ' (FR)'}
+              <a href={page.href} hreflang={page.hreflang}>
+                {page.label}
+                {page.hreflang && ' (FR)'}
               </a>
             </li>
-          ))}
-        </ul>
-      </nav>
-
-      <ul class="flex gap-5 md:gap-7" role="list" aria-label={socialNavLabel}>
-        {socialLinks.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="footer-link flex min-h-11 md:min-h-0 items-center text-sm font-medium"
-              data-no-external-icon
-            >
-              {getTranslation('footer', link.key, locale)}
-            </a>
-          </li>
-        ))}
+          ))
+        }
+        {
+          profiles.map((profile) => (
+            <li>
+              <a href={profile.href} target="_blank" rel="noopener" data-no-external-icon>
+                {profile.label}
+                <span class="sr-only"> ({lab.newTab})</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="#main-content">{backToTop} <span aria-hidden="true">↑</span></a>
+        </li>
       </ul>
-    </div>
-
-    <!-- Right padding keeps "back to top" clear of the fixed signature badge until the viewport
-         leaves enough margin beside the 1200px container for the badge (~1400px) -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 border-t border-border-default pt-4 md:pt-5 pr-20 sm:pr-24 lg:pr-28 min-[1400px]:pr-0">
-      <p class="text-xs md:text-[13px] text-text-tertiary">
-        © {currentYear} Adonai Nangui. {copyright}.
-      </p>
-      <a href="#main-content" class="footer-link flex w-fit min-h-11 md:min-h-0 items-center gap-1 whitespace-nowrap text-[13px] font-medium">
-        {backToTopLabel} <span aria-hidden="true">↑</span>
-      </a>
-    </div>
+    </nav>
   </div>
 </footer>
 
 <style>
-  .footer-link {
-    color: var(--color-text-secondary);
+  .site-footer {
+    background: var(--color-sand);
+    color: var(--color-indigo);
   }
-
-  .footer-link:hover {
-    color: var(--color-accent);
+  .wrap {
+    max-width: 1360px;
+    margin-inline: auto;
+    padding: 16px clamp(20px, 3.2vw, 48px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  p,
+  ul {
+    margin: 0;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+  }
+  .label {
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-indigo);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 2px;
   }
 </style>

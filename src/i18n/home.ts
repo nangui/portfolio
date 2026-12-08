@@ -95,6 +95,10 @@ export type HomeCopy = {
     intro: string;
     quote: string;
     mainBadge: string;
+    /** Label of the main offer's booking button */
+    book: string;
+    /** Link to the offer page (French only) */
+    details: string;
     items: { title: string; text: string }[];
     filter: { title: string; items: { title: string; text: string }[] };
   };
@@ -106,6 +110,9 @@ export type HomeCopy = {
     text: string;
     availabilityLead: string;
     book: string;
+    /** Copy-to-clipboard button; the motion layer swaps in "copied" for the live region */
+    copy: string;
+    copied: string;
     linkedin: string;
     github: string;
     about: { title: string; text: string };
@@ -333,6 +340,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       intro: 'Pas de grille tarifaire : chaque mission est chiffrée sur devis, après un premier appel.',
       quote: 'Sur devis',
       mainBadge: 'Nouveau — offre phare',
+      book: 'Réserver un appel',
+      details: "Le détail de l'offre",
       items: [
         {
           title: 'MVP SaaS en 21 jours',
@@ -368,6 +377,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       text: "Trente minutes pour comprendre votre projet et vous dire si les 21 jours sont réalistes.",
       availabilityLead: 'Prochain créneau de démarrage :',
       book: 'Réserver un appel de 30 min',
+      copy: "Copier l'adresse",
+      copied: 'Adresse copiée',
       linkedin: 'LinkedIn',
       github: 'GitHub',
       about: {
@@ -600,6 +611,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       intro: 'No price list: every engagement is quoted after a first call.',
       quote: 'Quoted on request',
       mainBadge: 'New — flagship offer',
+      book: 'Book a call',
+      details: 'Offer details (in French)',
       items: [
         {
           title: 'SaaS MVP in 21 days',
@@ -635,6 +648,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       text: 'Thirty minutes to understand your project and tell you whether 21 days is realistic.',
       availabilityLead: 'Next start slot:',
       book: 'Book a 30-minute call',
+      copy: 'Copy the address',
+      copied: 'Address copied',
       linkedin: 'LinkedIn',
       github: 'GitHub',
       about: {

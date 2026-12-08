@@ -55,3 +55,45 @@ test('lab links are the public repos and the demo', () => {
   expect(html).toContain('https://github.com/nangui/dicom2fhir');
   expect(html).not.toContain('github.com/nangui/form2fhir-studio');
 });
+
+test.each(['fr', 'en'])('%s: offers then contact, headline offer first', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  expect(html.indexOf('id="offres"')).toBeLessThan(html.indexOf('id="contact"'));
+  expect(html).toMatch(locale === 'fr' ? /MVP SaaS en 21 jours/ : /SaaS MVP in 21 days/);
+  expect(html).toContain('data-copy-email');
+});
+
+test('no leftovers of the old site', () => {
+  const html = readPage('fr/index.html');
+  for (const gone of ['data-thread-host', 'SignatureCoin', 'data-theme', 'Senior Frontend Engineer & Tech Lead']) expect(html).not.toContain(gone);
+});
+
+test.each(['fr', 'en'])('%s: no "Senior Frontend Engineer" wording, new occupations in JSON-LD', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  expect(html).not.toContain('Senior Frontend Engineer');
+  for (const job of ['Freelance Software Engineer', 'Software Architect', 'Digital Health Engineer']) expect(html).toContain(`"name":"${job}"`);
+});
+
+test.each(['fr', 'en'])('%s: the nav reaches every home section, the offer and the blog', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+  for (const anchor of ['#jours', '#realisations', '#labo', '#offres', '#contact']) expect(nav).toContain(`href="${anchor}"`);
+  expect(nav).toContain('href="/fr/offre"');
+  expect(nav).toContain('href="/fr/blog"');
+  expect(nav).toContain(`href="/${locale === 'fr' ? 'en' : 'fr'}"`);
+});
+
+test.each(['fr', 'en'])('%s: contact has a live region for the copy confirmation and both profiles', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  const contact = html.slice(html.indexOf('id="contact"'));
+  expect(contact).toMatch(/aria-live="polite"/);
+  expect(contact).toContain('https://linkedin.com/in/adonai-nangui');
+  expect(contact).toContain('https://github.com/nangui');
+});
+
+test('the offers link to the offer page and show no price', () => {
+  const html = readPage('fr/index.html');
+  const offers = html.slice(html.indexOf('id="offres"'), html.indexOf('id="contact"'));
+  expect(offers).toContain('href="/fr/offre"');
+  expect(offers).not.toMatch(/€|\$|FCFA|XOF/);
+});

@@ -1,0 +1,304 @@
+---
+/**
+ * Contact: booking button (mailto fallback while there is no booking tool), the e-mail address
+ * with a copy button, LinkedIn, GitHub, the availability line only when one is set, and the
+ * short "À propos". HTML and CSS only: the motion layer wires the copy button
+ * (data-copy-email) and writes its result into the polite live region.
+ * Colours: sand on indigo; ochre on indigo for large text only.
+ */
+import type { Locale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
+import { availabilityText, bookingHref, site } from '../../config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { contact, lab } = homeCopy[locale];
+const availability = availabilityText(locale);
+const profiles = [
+  { label: contact.linkedin, href: site.linkedin },
+  { label: contact.github, href: site.github },
+];
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="sun" aria-hidden="true"></div>
+    <p class="label">{contact.eyebrow}</p>
+    <h2 id="contact-title" class="display" data-reveal>
+      {contact.titleBefore}<span>{contact.titleNumber}</span>{contact.titleAfter}
+    </h2>
+
+    <div class="grid">
+      <div>
+        <div class="mail-row">
+          <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+          <button
+            type="button"
+            class="copy"
+            data-copy-email={site.email}
+            data-copied-label={contact.copied}
+            aria-describedby="copy-status"
+          >
+            {contact.copy}
+          </button>
+          <span id="copy-status" class="copy-status" aria-live="polite"></span>
+        </div>
+        <p class="text">
+          {contact.text}
+          {availability && <> {contact.availabilityLead} <strong>{availability}</strong></>}
+        </p>
+        <ul class="links">
+          {
+            profiles.map((profile) => (
+              <li>
+                <a href={profile.href} target="_blank" rel="noopener" data-no-external-icon>
+                  {profile.label}
+                  <span class="sr-only"> ({lab.newTab})</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="cta">
+        <a class="btn" href={bookingHref(locale)} data-magnetic>
+          {contact.book} <span class="arr" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    <aside class="about" aria-labelledby="about-title">
+      <h3 id="about-title" class="label">{contact.about.title}</h3>
+      <p>{contact.about.text}</p>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    background: var(--color-indigo);
+    color: var(--color-sand);
+    padding-block: clamp(64px, 8vw, 120px);
+    overflow: hidden;
+  }
+  .wrap {
+    position: relative;
+    max-width: 1360px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 3.2vw, 48px);
+  }
+  h2,
+  h3,
+  p,
+  ul {
+    margin: 0;
+    color: inherit;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  .label {
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  /* Decorative setting sun, kept clear of the text (hidden below 900px where it would sit under it) */
+  .sun {
+    position: absolute;
+    right: -6%;
+    bottom: -62%;
+    width: min(46vw, 600px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-brick);
+    pointer-events: none;
+  }
+
+  h2 {
+    position: relative;
+    margin-top: 16px;
+    font-size: clamp(56px, 10.5vw, 168px);
+  }
+  /* Ochre on indigo: large text only */
+  h2 span {
+    color: var(--color-ochre);
+  }
+
+  .grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 32px;
+    align-items: end;
+    margin-top: clamp(36px, 5vw, 64px);
+  }
+  .mail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+  }
+  .mail {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(22px, 3.2vw, 46px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    color: var(--color-sand);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+    text-decoration-color: var(--color-ochre);
+  }
+  .mail:hover {
+    text-decoration-color: var(--color-sand);
+  }
+  .copy {
+    font-family: var(--font-text);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    min-height: 44px;
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--color-sand);
+    border: 2px solid var(--color-sand);
+    cursor: pointer;
+  }
+  .copy:hover {
+    background: var(--color-sand);
+    color: var(--color-indigo);
+  }
+  /* Without JavaScript the button cannot copy: hide it, the address stays selectable */
+  :global(.no-js) .copy {
+    display: none;
+  }
+  .copy-status {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .copy-status:empty {
+    display: none;
+  }
+  .text {
+    margin-top: 18px;
+    max-width: 32em;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 18px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-sand);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .links a:hover {
+    text-decoration-color: var(--color-ochre);
+  }
+
+  .cta {
+    justify-self: end;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(16px, 1.5vw, 20px);
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 22px 28px;
+    background: var(--color-ochre);
+    border: 3px solid var(--color-ochre);
+    color: var(--color-indigo);
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    transform: translate(-4px, -4px);
+    box-shadow: 6px 6px 0 var(--color-sand);
+  }
+  .arr {
+    display: inline-block;
+    transition: transform 0.18s;
+  }
+  .btn:hover .arr {
+    transform: translateX(4px);
+  }
+
+  .about {
+    position: relative;
+    max-width: 46em;
+    margin-top: clamp(40px, 5vw, 72px);
+    padding-top: 16px;
+    border-top: 3px solid var(--color-sand);
+  }
+  .about p {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .contact :focus-visible {
+    outline: 3px solid var(--color-ochre);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .arr {
+      transition: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .cta {
+      justify-self: start;
+    }
+    .sun {
+      display: none;
+    }
+  }
+  @media (max-width: 520px) {
+    .btn {
+      white-space: normal;
+    }
+  }
+</style>
