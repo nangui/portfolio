@@ -56,22 +56,26 @@ export default defineConfig({
   // preloaded fonts are used when they arrive in time, and from cache on the next pages otherwise.
   fonts: [
     {
-      // Archivo (SIL Open Font License), latin subset, kept in src/assets/fonts. One file per
-      // weight, each variable in width (wdth 62-125): the width axis is what makes the poster
-      // titles condensed, without it every font-stretch in the CSS is a no-op. The single file
-      // variable in width and weight is 90 KB, and preloading it cost Lighthouse performance on
-      // the home page (0.99 and less); a page preloads only the weights it opens with.
+      // Archivo (SIL Open Font License), latin subset, kept in src/assets/fonts. Each file is
+      // variable in width (wdth 62-125): the width axis is what makes the poster titles
+      // condensed, without it every font-stretch in the CSS is a no-op. The single file variable
+      // in width and weight is 90 KB, and preloading it cost Lighthouse performance on the home
+      // page. So: one file at weight 900, which also answers 800 (a separate 800 file was one
+      // more request before the first paint, and arrived after the titles), and one at 700 for
+      // the headings of the article pages.
       name: 'Archivo',
       cssVariable: '--font-display',
       provider: fontProviders.local(),
       options: {
         variants: [
           { src: ['./src/assets/fonts/archivo-latin-wdth-700.woff2'], weight: 700, style: 'normal', stretch: '62% 125%', display: 'optional' },
-          { src: ['./src/assets/fonts/archivo-latin-wdth-800.woff2'], weight: 800, style: 'normal', stretch: '62% 125%', display: 'optional' },
-          { src: ['./src/assets/fonts/archivo-latin-wdth-900.woff2'], weight: 900, style: 'normal', stretch: '62% 125%', display: 'optional' },
+          { src: ['./src/assets/fonts/archivo-latin-wdth-900.woff2'], weight: '800 900', style: 'normal', stretch: '62% 125%', display: 'optional' },
         ],
       },
-      fallbacks: ['system-ui', 'sans-serif'],
+      // "Archivo Fallback" is declared in global.css: a bold system face scaled down so that a
+      // title is never wider in the fallback than in condensed Archivo
+      fallbacks: ['Archivo Fallback', 'system-ui', 'sans-serif'],
+      optimizedFallbacks: false,
     },
     {
       name: 'Instrument Sans',

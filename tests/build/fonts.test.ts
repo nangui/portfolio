@@ -22,8 +22,8 @@ for (const locale of ['fr', 'en'] as const) {
   test(`${locale}: Archivo is served with a width axis that covers 68%`, () => {
     const faces = [...css.matchAll(/@font-face\s*{[^}]*}/g)].map((m) => m[0]);
     const archivo = faces.filter((face) => /font-family:\s*"?Archivo-[^;]*;/.test(face) && /url\(/.test(face));
-    // One file per weight, each variable in width
-    expect(archivo.map((face) => /font-weight:\s*(\d+)/.exec(face)?.[1]).sort()).toEqual(['700', '800', '900']);
+    // Two files, each variable in width: 700, and 900 which also answers 800 (no third request)
+    expect(archivo.map((face) => /font-weight:\s*([\d ]+)/.exec(face)?.[1].trim()).sort()).toEqual(['700', '800 900']);
     for (const face of archivo) {
       const range = /font-stretch:\s*([\d.]+)%\s+([\d.]+)%/.exec(face);
       expect(range, face).not.toBeNull();
@@ -32,6 +32,16 @@ for (const locale of ['fr', 'en'] as const) {
       expect(face).toMatch(/font-display:\s*optional/);
       expect(face).toMatch(/url\("?\/_astro\/fonts\/[^)]+\.woff2"?\)/);
     }
+  });
+
+  test(`${locale}: the Archivo fallback is a scaled-down bold system face`, () => {
+    expect(css).toMatch(/--font-display:\s*"?Archivo-[^,;]+,\s*"?Archivo Fallback"?/);
+    const face = /@font-face\s*{[^}]*font-family:\s*"?Archivo Fallback"?[^}]*}/.exec(css)?.[0] ?? '';
+    expect(face).toMatch(/local\("?Arial Bold"?\)/);
+    const adjust = Number(/size-adjust:\s*([\d.]+)%/.exec(face)?.[1]);
+    expect(adjust).toBeGreaterThan(0);
+    // Measured: 84% is the widest setting at which no title leaves its box without Archivo
+    expect(adjust).toBeLessThanOrEqual(84);
   });
 
   test(`${locale}: the display type is condensed`, () => {
@@ -47,7 +57,7 @@ for (const locale of ['fr', 'en'] as const) {
     expect(monoFile).toMatch(/^\/_astro\/fonts\/.+\.woff2$/);
     // Preloaded: the text font and the 900 display file, nothing else
     const preloads = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((m) => m[1]);
-    const black = /@font-face\s*{[^}]*font-family:\s*"?Archivo-[^}]*url\("?([^)"]+)"?\)[^}]*font-weight:\s*900/.exec(css)?.[1];
+    const black = /@font-face\s*{[^}]*font-family:\s*"?Archivo-[^}]*url\("?([^)"]+)"?\)[^}]*font-weight:\s*800 900/.exec(css)?.[1];
     expect(preloads).toHaveLength(2);
     expect(preloads).toContain(black);
     expect(preloads).not.toContain(monoFile);

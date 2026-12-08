@@ -24,8 +24,8 @@ interface Props {
   noindex?: boolean;
   /** hreflang links to the other languages; off for pages that exist in one language only */
   alternates?: boolean;
-  /** Archivo weights to preload: 700 for the headings of the article pages, 900 for the poster type */
-  displayPreload?: Array<700 | 800 | 900>;
+  /** Archivo files to preload: 700 for the headings of the article pages, 900 (also used for 800) for the poster type */
+  displayPreload?: Array<700 | 900>;
 }
 
 const {

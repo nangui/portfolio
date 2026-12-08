@@ -275,7 +275,8 @@ const days = homeCopy[locale].days;
     font-family: var(--font-display);
     font-weight: 900;
     font-stretch: 72%;
-    /* Capped by the card width so the longest word fits (--fit: its width in em) */
+    /* Capped by the card width so the longest word fits. --fit is that word's width in em in
+       Archivo 900 at 72% width, plus a margin: 4.4 for "COMPTES" (fr), 5.1 for "ACCOUNTS" (en) */
     font-size: min(clamp(34px, 3.6vw, 52px), calc(100cqi / var(--fit, 4.4)));
     line-height: 0.9;
     text-transform: uppercase;

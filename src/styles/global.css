@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Fallback for Archivo (font-display: optional keeps it for the whole page view when Archivo is
+   late). Titles are set condensed and never break inside a word, so the fallback is scaled down
+   until its widest title fits where condensed Archivo fits. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"),
+    local("Helvetica Neue Bold"), local("Liberation Sans Bold");
+  font-weight: 700 900;
+  size-adjust: 80%;
+  ascent-override: 89%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
 @theme {
   /* Poster palette (src/design/palette.ts holds the same values and the contrast tests) */
   --color-sand: #F2E8D5;
