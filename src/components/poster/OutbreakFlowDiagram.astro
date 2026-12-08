@@ -602,4 +602,16 @@ const drawings = [build('landscape', landscape), build('portrait', portrait)].ma
       grid-template-columns: 1fr;
     }
   }
+  /* Under 360px the plate widens into the section padding, so the portrait drawing keeps
+     at least 288px and its 14-unit text stays at 12px or more (294px drawn at 320) */
+  @media (max-width: 359.98px) {
+    .of-plate {
+      margin-inline: -14px;
+      padding-inline: 4px;
+      box-shadow: 6px 6px 0 var(--color-indigo);
+    }
+    .of-flows {
+      padding-inline: 8px;
+    }
+  }
 </style>

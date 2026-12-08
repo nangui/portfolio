@@ -2,7 +2,8 @@
  * Geometry of the OutbreakFlow C4 container diagram, drawn by hand on an 8-unit grid.
  * Two compositions share the same nodes, relations and flow numbers:
  * - landscape (viewBox 1120 wide, text 17 units): still 12px when drawn 800px wide;
- * - portrait (viewBox 336 wide, text 14 units): still 12px when drawn 290px wide.
+ * - portrait (viewBox 336 wide, text 14 units): still 12px when drawn 288px wide; the plate
+ *   gives it 290px at a 360px viewport and 294px at 320px (see .of-plate under 360px).
  * Connectors are orthogonal polylines; none crosses another or passes through a container.
  * Labels come from homeCopy[locale].build.diagram, looked up by id.
  */
