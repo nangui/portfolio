@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright';
 import { launch, open, scrollThrough } from './browser';
-import { HOME_PAGES } from './pages';
+import { OFFER_PAGE, POSTER_PAGES } from './pages';
 
 // What axe cannot see: where focus goes, what user text spacing cuts off, what never stops moving.
 
@@ -20,7 +20,7 @@ const PHONE = { width: 390, height: 844 };
 const TEXT_SPACING = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
 p { margin-bottom: 2em !important; }`;
 
-describe.each(HOME_PAGES)('%s', (path) => {
+describe.each(POSTER_PAGES)('%s', (path) => {
   test.each([DESKTOP, PHONE])('the skip link shows on the first Tab, above the bar, at $width', async (viewport) => {
     const { ctx, page } = await open(browser, path, viewport);
     try {
@@ -141,6 +141,68 @@ describe.each(HOME_PAGES)('%s', (path) => {
       const at8 = await sample();
       expect(at8.bands).toBe(at6.bands);
       expect(at8.running).toBe(0);
+    } finally {
+      await ctx.close();
+    }
+  });
+});
+
+describe(`${OFFER_PAGE}: the questions`, () => {
+  test.each([DESKTOP, PHONE])('open and close with the keyboard, with a visible focus, at $width', async (viewport) => {
+    const { ctx, page } = await open(browser, OFFER_PAGE, viewport);
+    try {
+      const first = page.locator('#questions details').first();
+      const summary = first.locator('summary');
+      // Reached with Tab, from the link before it
+      await page.locator('#realisations a').last().focus();
+      await page.keyboard.press('Tab');
+      // The page scrolls smoothly to what takes the focus: measured once it has arrived
+      await page.waitForFunction(
+        () => {
+          const w = window as unknown as { lastY?: number };
+          const still = w.lastY === scrollY;
+          w.lastY = scrollY;
+          return still;
+        },
+        undefined,
+        { polling: 250 },
+      );
+      const focus = await summary.evaluate((el) => {
+        const style = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        const bar = document.querySelector('.site-nav')!.getBoundingClientRect();
+        return {
+          focused: document.activeElement === el && el.matches(':focus-visible'),
+          outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
+          // WCAG 2.4.11: not under the sticky bar; 2.5.8: a target of 24px at least (44 here)
+          clear: box.top >= bar.bottom && box.bottom <= innerHeight,
+          tall: box.height >= 44,
+        };
+      });
+      expect(focus).toEqual({ focused: true, outline: true, clear: true, tall: true });
+      await page.keyboard.press('Enter');
+      expect(await first.evaluate((el: HTMLDetailsElement) => el.open)).toBe(true);
+      expect(await first.locator('p').isVisible()).toBe(true);
+      await page.keyboard.press('Space');
+      expect(await first.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+      // Every question is a tab stop, in order
+      const count = await page.locator('#questions summary').count();
+      for (let i = 1; i < count; i++) {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => [...document.querySelectorAll('#questions summary')].indexOf(document.activeElement!))).toBe(i);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test.each([DESKTOP, { width: 390, height: 664 }])('the booking button is in the first screen, at $width x $height', async (viewport) => {
+    const { ctx, page } = await open(browser, OFFER_PAGE, viewport);
+    try {
+      const box = await page.locator('main .btn--primary').first().boundingBox();
+      expect(box!.y).toBeGreaterThan(0);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
     } finally {
       await ctx.close();
     }

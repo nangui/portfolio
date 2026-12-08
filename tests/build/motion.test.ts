@@ -20,14 +20,14 @@ function staticImports(file: string, seen = new Set<string>()): Set<string> {
 for (const locale of ['fr', 'en'] as const) {
   const html = readPage(`${locale}/index.html`);
   const scripts = [...html.matchAll(/<script type="module" src="\/_astro\/([^"]+)"/g)].map((m) => m[1]);
-  const entry = scripts.find((file) => file.startsWith('index.astro'));
+  const entry = scripts.find((file) => file.startsWith('PosterMotion.astro'));
 
   test(`${locale}: the hero numeral is "21" in the HTML, the count is only a script`, () => {
     expect(html).toMatch(/data-count-step[^>]*>\s*21\s*</);
   });
 
   test(`${locale}: one motion script, loaded as an external module`, () => {
-    expect(scripts.filter((file) => file.startsWith('index.astro'))).toHaveLength(1);
+    expect(scripts.filter((file) => file.startsWith('PosterMotion.astro'))).toHaveLength(1);
     expect(entry && existsSync(join(STATIC_DIR, '_astro', entry))).toBe(true);
   });
 

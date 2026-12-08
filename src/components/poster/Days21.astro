@@ -11,8 +11,10 @@ import WovenBand from './WovenBand.astro';
 
 interface Props {
   locale: Locale;
+  /** "À la fin, tout est à vous": off where the page says it in a section of its own */
+  owned?: boolean;
 }
-const { locale } = Astro.props;
+const { locale, owned = true } = Astro.props;
 const days = homeCopy[locale].days;
 ---
 
@@ -27,6 +29,8 @@ const days = homeCopy[locale].days;
       </div>
       <p class="lead">{days.intro}</p>
     </header>
+
+    <slot name="summary" />
 
     <div class="cal" data-calendar>
       {
@@ -70,19 +74,23 @@ const days = homeCopy[locale].days;
       }
     </ol>
 
-    <div class="owned">
-      <h3 class="display owned-title" data-reveal>{days.owned.title}</h3>
-      <ul class="owned-list">
-        {
-          days.owned.items.map((item) => (
-            <li class="own">
-              <h4>{item.title}</h4>
-              <p>{item.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    {
+      owned && (
+        <div class="owned">
+          <h3 class="display owned-title" data-reveal>{days.owned.title}</h3>
+          <ul class="owned-list">
+            {
+              days.owned.items.map((item) => (
+                <li class="own">
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      )
+    }
   </div>
 </section>
 <WovenBand thin />

@@ -52,10 +52,14 @@ const mail: Record<Locale, { subject: string; body: string[] }> = {
   },
 };
 
-export function bookingHref(locale: Locale, config: SiteConfig = site): string {
-  if (config.bookingUrl) return config.bookingUrl;
+/** The e-mail that asks for scope, deadline and budget: it filters enquiries without posting a price */
+export function projectMailHref(locale: Locale, config: SiteConfig = site): string {
   const { subject, body } = mail[locale];
   return `mailto:${config.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.join('\n'))}`;
+}
+
+export function bookingHref(locale: Locale, config: SiteConfig = site): string {
+  return config.bookingUrl ?? projectMailHref(locale, config);
 }
 
 export function availabilityText(locale: Locale, config: SiteConfig = site): string | null {

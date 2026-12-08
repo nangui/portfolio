@@ -1,0 +1,12 @@
+---
+/**
+ * The motion layer of the poster pages (home, offer). One script for every page that uses it,
+ * so the build ships it as a single file: imported from two pages it would be split into a
+ * page file and a shared one, and cost a second request in a chain.
+ */
+---
+
+<script>
+  // The only script of the page's motion: GSAP, Lenis and the rest are loaded from there
+  import '../../scripts/motion/boot';
+</script>

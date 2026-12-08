@@ -12,45 +12,53 @@ import WovenBand from './WovenBand.astro';
 
 interface Props {
   locale: Locale;
+  /** On the offer page, which is the flagship's own page: the other offers only, under that page's head */
+  othersOnly?: { id: string; eyebrow: string; title: string; intro: string };
 }
-const { locale } = Astro.props;
+const { locale, othersOnly } = Astro.props;
 const { offers, cta } = homeCopy[locale];
 const [main, ...others] = offers.items;
+const head = othersOnly ?? { id: 'offres', eyebrow: offers.eyebrow, title: offers.title, intro: offers.intro };
+const firstNumber = othersOnly ? 1 : 2;
 const offerHref = formatPath('/offre', offerLocale);
 const offerHreflang = locale === offerLocale ? undefined : offerLocale;
 ---
 
-<section class="offers" id="offres" aria-labelledby="offers-title">
+<section class="offers" id={head.id} aria-labelledby="offers-title">
   <div class="wrap">
     <header class="head head--stack">
       <div>
-        <p class="label eyebrow">{offers.eyebrow}</p>
-        <h2 id="offers-title" class="display" data-reveal>{offers.title}</h2>
+        <p class="label eyebrow">{head.eyebrow}</p>
+        <h2 id="offers-title" class="display" data-reveal>{head.title}</h2>
       </div>
-      <p class="lead">{offers.intro}</p>
+      <p class="lead">{head.intro}</p>
     </header>
 
     <div class="grid">
-      <article class="offer offer--main" aria-labelledby="offer-main-title">
-        <div class="xl" aria-hidden="true">21</div>
-        <div class="main-copy">
-          <p class="label badge">{offers.mainBadge}</p>
-          <h3 id="offer-main-title">{main.title}</h3>
-          <p>{main.text}</p>
-        </div>
-        <div class="main-actions">
-          <a class="btn btn--primary" href={bookingHref(locale)} data-magnetic>
-            {cta.book} <span class="arr" aria-hidden="true">→</span>
-          </a>
-          <a class="details" href={offerHref} hreflang={offerHreflang}>{offers.details}</a>
-        </div>
-      </article>
+      {
+        !othersOnly && (
+          <article class="offer offer--main" aria-labelledby="offer-main-title">
+            <div class="xl" aria-hidden="true">21</div>
+            <div class="main-copy">
+              <p class="label badge">{offers.mainBadge}</p>
+              <h3 id="offer-main-title">{main.title}</h3>
+              <p>{main.text}</p>
+            </div>
+            <div class="main-actions">
+              <a class="btn btn--primary" href={bookingHref(locale)} data-magnetic>
+                {cta.book} <span class="arr" aria-hidden="true">→</span>
+              </a>
+              <a class="details" href={offerHref} hreflang={offerHreflang}>{offers.details}</a>
+            </div>
+          </article>
+        )
+      }
 
       {
         others.map((item, index) => (
           <article class="offer offer--alt">
             <span class="label num" aria-hidden="true">
-              {String(index + 2).padStart(2, '0')}
+              {String(index + firstNumber).padStart(2, '0')}
             </span>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
@@ -59,22 +67,26 @@ const offerHreflang = locale === offerLocale ? undefined : offerLocale;
       }
     </div>
 
-    <div class="filter">
-      <h3 class="filter-title">{offers.filter.title}</h3>
-      <ol>
-        {
-          offers.filter.items.map((item, index) => (
-            <li>
-              <span class="label" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <strong>{item.title}</strong>
-              {item.text}
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+    {
+      !othersOnly && (
+        <div class="filter">
+          <h3 class="filter-title">{offers.filter.title}</h3>
+          <ol>
+            {
+              offers.filter.items.map((item, index) => (
+                <li>
+                  <span class="label" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <strong>{item.title}</strong>
+                  {item.text}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      )
+    }
   </div>
 </section>
 <WovenBand thin />

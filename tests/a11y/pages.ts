@@ -3,13 +3,19 @@ export const PORT = 4176;
 export const BASE = `https://localhost:${PORT}`;
 
 /**
- * Pages the gate holds to zero axe violations. Only the redesigned home pages for now:
- * Task 9 adds the offer, project, blog and 404 pages here as it restyles them.
+ * Pages the gate holds to zero axe violations: the redesigned home pages and the offer page.
+ * Task 9 adds the project, blog and 404 pages here as it restyles them.
  */
-export const PAGES = ['/fr', '/en'] as const;
+export const PAGES = ['/fr', '/en', '/fr/offre'] as const;
 
 /** Pages with the poster motion layers, where the keyboard, text-spacing and motion checks run. */
 export const HOME_PAGES = ['/fr', '/en'] as const;
+
+/** The offer page: French only, in the poster style, with the calendar but without the travelling sun. */
+export const OFFER_PAGE = '/fr/offre';
+
+/** Every page in the poster style: the keyboard, text-spacing and rest checks run on each. */
+export const POSTER_PAGES = [...HOME_PAGES, OFFER_PAGE] as const;
 
 export const VIEWPORTS = [
   { width: 1440, height: 900 },

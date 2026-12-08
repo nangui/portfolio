@@ -12,8 +12,12 @@ import { availabilityText, bookingHref, site } from '../../config/site';
 
 interface Props {
   locale: Locale;
+  /** Text under the address, where a page has its own to say */
+  text?: string;
+  /** Where the address leads: a plain mailto unless the page asks for the prefilled message */
+  mailHref?: string;
 }
-const { locale } = Astro.props;
+const { locale, text, mailHref = `mailto:${site.email}` } = Astro.props;
 const { contact, lab, cta } = homeCopy[locale];
 const availability = availabilityText(locale);
 const profiles = [
@@ -33,7 +37,7 @@ const profiles = [
     <div class="grid">
       <div>
         <div class="mail-row">
-          <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+          <a class="mail" href={mailHref}>{site.email}</a>
           <button
             type="button"
             class="copy"
@@ -46,7 +50,7 @@ const profiles = [
           <span id="copy-status" class="copy-status" aria-live="polite"></span>
         </div>
         <p class="text">
-          {contact.text}
+          {text ?? contact.text}
           {availability && <> {contact.availabilityLead} <strong>{availability}</strong></>}
         </p>
         <ul class="links">

@@ -1,7 +1,24 @@
 ---
+/**
+ * The offer page, « MVP SaaS en 21 jours », in the poster style of the home page. Nine
+ * sections, in the order approved on 2026-12-08: header, who it is for, the 21 days, what you
+ * receive, what is not included, the other offers, the proof, the questions, contact.
+ * HTML and CSS only; the motion layer is the home page's and the page is whole without it.
+ * Copy: src/i18n/offer.ts for what is said here only, src/i18n/home.ts for everything shared.
+ */
+import '../../styles/poster.css';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { isValidLocale, defaultLocale, offerLocale } from '@i18n/config';
-import { formatPath } from '@i18n/utils';
+import Contact from '@components/poster/Contact.astro';
+import Days21 from '@components/poster/Days21.astro';
+import Offers from '@components/poster/Offers.astro';
+import PosterMotion from '@components/poster/PosterMotion.astro';
+import PosterSun from '@components/poster/PosterSun.astro';
+import Work from '@components/poster/Work.astro';
+import WovenBand from '@components/poster/WovenBand.astro';
+import { offerLocale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
+import { offerCopy as copy } from '@i18n/offer';
+import { bookingHref, projectMailHref } from '../../config/site';
 
 export async function getStaticPaths() {
   return [
@@ -10,386 +27,650 @@ export async function getStaticPaths() {
   ];
 }
 
-const { locale: localeParam } = Astro.params;
-const locale = isValidLocale(localeParam || '') ? (localeParam as 'fr' | 'en') : defaultLocale;
+const locale = offerLocale;
+const home = homeCopy[locale];
+const days = home.days;
 
-const emailAddress = 'adonainangui03@gmail.com';
-// The message asks for scope, deadline and budget: it filters enquiries without posting a price
-const mailSubject = 'Projet web — prise de contact';
-const mailBody = [
-  'Bonjour Adonai,',
-  '',
-  'Voici mon projet :',
-  '- Ce que je veux faire :',
-  '- Pour quand :',
-  '- Budget envisagé :',
-  '- Mon entreprise ou mon site :',
-  '',
-  'Merci.',
-].join('\n');
-const mailtoHref = `mailto:${emailAddress}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
-
-const services = [
-  {
-    title: 'Mission longue',
-    audience: 'Votre produit avance en continu et vous avez besoin de renfort durable.',
-    detail:
-      'Je rejoins votre équipe comme développeur senior, du frontend au backend jusqu’à la mise en production. Temps plein ou partiel, sur plusieurs mois.',
-  },
-  {
-    title: 'Projet au forfait',
-    audience: 'Vous avez un périmètre défini et un budget à tenir.',
-    detail:
-      'Un cadrage écrit, un prix et un délai annoncés avant de commencer, puis des livraisons intermédiaires pour suivre l’avancement.',
-  },
-  {
-    title: 'Accompagnement d’équipe',
-    audience: 'Votre équipe avance, mais les choix techniques vous inquiètent.',
-    detail:
-      'Revues de code, décisions d’architecture tranchées et expliquées, montée en compétence des développeurs déjà en place. Quelques jours par mois.',
-  },
-  {
-    title: 'Audit ou conseil',
-    audience: 'Vous voulez un avis extérieur avant d’engager des dépenses.',
-    detail:
-      'Un rapport écrit en quelques jours : ce qui tient, ce qui coûte cher, et quoi traiter en premier.',
-  },
-];
-
-const steps = [
-  {
-    title: 'Un échange de 30 minutes',
-    detail: 'Vous décrivez votre besoin. Je vous dis franchement si je suis la bonne personne, ou non.',
-  },
-  {
-    title: 'Un cadrage écrit',
-    detail: 'Périmètre, étapes, hypothèses et ce qui n’est pas inclus. Vous validez avant que je commence.',
-  },
-  {
-    title: 'Des livraisons visibles',
-    detail: 'Vous voyez le produit avancer régulièrement, pas seulement à la fin.',
-  },
-  {
-    title: 'La mise en production',
-    detail: 'Le produit est en ligne, mesuré et documenté. Pas une maquette, ni une démo.',
-  },
-];
-
-const ownership = [
-  {
-    title: 'Le code',
-    detail: 'Il est poussé dès le premier jour sur un dépôt qui vous appartient, avec un historique lisible.',
-  },
-  {
-    title: 'Les accès',
-    detail:
-      'Hébergement, nom de domaine et services tiers sont ouverts à votre nom. Vous voyez ce que vous payez, et à qui.',
-  },
-  {
-    title: 'Le transfert',
-    detail:
-      'Documentation, décisions d’architecture et points de vigilance sont écrits. Un autre développeur peut reprendre après moi.',
-  },
-];
-
-const stack = [
-  'React / Next.js',
-  'Vue / Nuxt',
-  'Angular',
-  'TypeScript',
-  'NestJS',
-  'Laravel',
-  'PostgreSQL',
-  'Docker · CI/CD',
-];
-
-const faq = [
-  {
-    question: 'Vous travaillez à distance ?',
-    answer:
-      'Oui. Je travaille depuis Dakar avec des équipes réparties sur plusieurs fuseaux horaires, et je m’aligne sur vos horaires de réunion.',
-  },
-  {
-    question: 'Vous intervenez sur un projet déjà commencé ?',
-    answer:
-      'C’est le cas le plus fréquent : reprendre un existant, le stabiliser, puis le faire évoluer sans tout arrêter.',
-  },
-  {
-    question: 'Et si vous n’êtes pas la bonne personne ?',
-    answer:
-      'Je vous le dis dès le premier échange, et je vous oriente vers quelqu’un de plus adapté quand je le peux.',
-  },
-];
+// The three lines above the calendar: the labels are this page's, the text is the home hero's
+const summary = copy.days.labels.map((label, index) => ({ label, ...home.hero.foot[index] }));
+// What you receive: the product first, then the three things the home page already lists
+const received = [copy.received.product, ...days.owned.items];
+// The horizon of the header: one tick per day, the weeks' last days marked
+const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
 ---
 
 <BaseLayout
-  title="Offre — développement web pour clients directs - Adonai Nangui"
-  description="Développeur web senior indépendant : mission longue, projet au forfait, accompagnement d’équipe ou audit. Du frontend au backend, jusqu’à la mise en production."
+  title={copy.seo.title}
+  description={copy.seo.description}
   locale={locale}
   alternates={false}
-  keywords={[
-    'développeur web freelance',
-    'développeur senior indépendant',
-    'prestation développement web',
-    'mission freelance react',
-    'audit technique web',
-    'Dakar',
-  ]}
+  keywords={copy.seo.keywords}
+  displayPreload={[900]}
 >
-  <section class="pt-14 pb-section md:pt-20 bg-primary" aria-labelledby="offer-heading">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="offer-eyebrow">Offre</p>
-
-      <h1
-        id="offer-heading"
-        class="offer-title mt-5 max-w-[880px] font-heading font-semibold text-[2.5rem] sm:text-5xl md:text-6xl lg:text-[64px] text-primary"
-      >
-        Un seul interlocuteur, du premier écran à la mise en production.
-      </h1>
-
-      <div class="mt-7 max-w-[620px] flex flex-col gap-4">
-        <p class="text-base md:text-lg leading-relaxed text-secondary">
-          Je suis développeur web indépendant, avec plus de neuf ans d’expérience. Je prends en charge
-          l’interface, le serveur, la base de données et la mise en ligne, et vous savez à tout moment
-          où en est votre projet.
-        </p>
-        <p class="text-base md:text-lg leading-relaxed text-secondary">
-          Je ne publie pas de tarif : le prix dépend de ce qu’il y a à faire. Dites-moi ce que vous
-          voulez, pour quand, et le budget que vous avez en tête.
-        </p>
+  <section class="oh" aria-labelledby="offre-titre">
+    <div class="wrap">
+      <div class="oh-stage">
+        <div class="oh-copy">
+          <p class="label oh-badge">{home.offers.mainBadge}</p>
+          <h1 id="offre-titre" class="display">
+            {home.hero.titleBefore}<em>{home.hero.titleEmphasis.replace(' ', ' ')}</em>
+          </h1>
+          <p class="oh-lead">{copy.hero.lead}</p>
+          <div class="oh-cta">
+            <a
+              class="btn btn--primary"
+              href={bookingHref(locale)}
+              data-magnetic
+              data-analytics-event="offer_cta_click"
+              data-analytics-label="hero"
+            >
+              {home.cta.book} <span class="arr" aria-hidden="true">→</span>
+            </a>
+            <a class="btn btn--ghost" href="#jours" data-magnetic>{copy.hero.secondaryCta}</a>
+          </div>
+        </div>
+        <div class="oh-sky" aria-hidden="true">
+          <PosterSun class="oh-sun" />
+        </div>
       </div>
-
-      <div class="mt-8 flex flex-col sm:flex-row sm:items-center gap-3">
-        <a href={mailtoHref} class="offer-cta-secondary" data-analytics-event="offer_cta_click" data-analytics-label="hero">
-          Décrire mon projet
-        </a>
-        <p class="text-sm text-text-tertiary">Réponse en moins de 24 heures ouvrées.</p>
+      <div class="oh-horizon" aria-hidden="true">
+        {
+          ticks.map((day) => (
+            <i class:list={{ week: day % 7 === 0 || day === 1, last: day === 21 }}>
+              {(day % 7 === 0 || day === 1) && <b class="label">{`${days.dayPrefix}${day}`}</b>}
+            </i>
+          ))
+        }
       </div>
+    </div>
+    <WovenBand />
+  </section>
+
+  <section class="aud" id="pour-qui" aria-labelledby="pour-qui-titre">
+    <div class="wrap">
+      <header class="head">
+        <div>
+          <p class="label aud-eyebrow">{copy.audience.eyebrow}</p>
+          <h2 id="pour-qui-titre" class="display" data-reveal>{copy.audience.title}</h2>
+        </div>
+        <p class="lead">{copy.audience.intro}</p>
+      </header>
+      <div class="aud-grid">
+        <div class="aud-card aud-card--fit">
+          <h3>{copy.audience.fit.title}</h3>
+          <ul>
+            {copy.audience.fit.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+        <div class="aud-card aud-card--unfit">
+          <h3>{copy.audience.unfit.title}</h3>
+          <ul>
+            {copy.audience.unfit.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="aud-note">{home.contact.text}</p>
     </div>
   </section>
 
-  <section class="py-section bg-primary" aria-labelledby="services-heading">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="offer-eyebrow">Prestations</p>
-      <h2
-        id="services-heading"
-        class="offer-title mt-4 max-w-[760px] font-heading font-semibold text-[2rem] sm:text-4xl md:text-5xl text-primary"
-      >
-        Quatre façons de travailler ensemble.
-      </h2>
-      <p class="mt-5 max-w-[620px] text-base leading-relaxed text-secondary">
-        Si vous hésitez, décrivez simplement votre situation : je vous dirai laquelle convient.
-      </p>
-
-      <ul class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6" role="list">
-        {services.map((service) => (
-          <li class="flex flex-col gap-2.5 rounded-xl border border-border-default bg-secondary p-5 md:p-6">
-            <h3 class="font-heading text-[19px] md:text-[22px] font-semibold text-primary">{service.title}</h3>
-            <p class="text-sm md:text-[15px] font-medium text-primary">{service.audience}</p>
-            <p class="text-sm md:text-[15px] leading-relaxed text-secondary">{service.detail}</p>
+  <Days21 locale={locale} owned={false}>
+    <ul slot="summary" class="sum">
+      {
+        summary.map((item) => (
+          <li>
+            <span class="label">{item.label}</span>
+            <strong>{item.title}</strong>
+            {item.text}
           </li>
-        ))}
+        ))
+      }
+    </ul>
+  </Days21>
+
+  <section class="rec" id="livrables" aria-labelledby="livrables-titre">
+    <div class="wrap">
+      <header class="head head--stack">
+        <div>
+          <p class="label rec-eyebrow">{copy.received.eyebrow}</p>
+          <h2 id="livrables-titre" class="display" data-reveal>{days.owned.title}</h2>
+        </div>
+        <p class="lead">{copy.received.intro}</p>
+      </header>
+      <ul class="rec-list">
+        {
+          received.map((item) => (
+            <li>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
       </ul>
     </div>
   </section>
 
-  <section class="py-section bg-primary" aria-labelledby="process-heading">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="offer-eyebrow">Déroulé</p>
-      <h2
-        id="process-heading"
-        class="offer-title mt-4 max-w-[760px] font-heading font-semibold text-[2rem] sm:text-4xl md:text-5xl text-primary"
-      >
-        Comment un projet se passe.
-      </h2>
-      <p class="mt-5 max-w-[620px] text-base leading-relaxed text-secondary">
-        Pas de jargon ni de surprise en fin de projet. Vous savez ce qui est fait, ce qui reste à faire,
-        et ce que ça change pour vous.
-      </p>
-
-      <ol class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 xl:gap-x-16 gap-y-0" role="list">
-        {steps.map((step, index) => (
-          <li class="flex gap-5 border-t border-border-default py-5 md:py-6">
-            <span class="font-heading text-sm font-semibold text-accent pt-1">0{index + 1}</span>
-            <div class="flex flex-col gap-1.5">
-              <p class="font-heading text-[17px] md:text-lg font-semibold text-primary">{step.title}</p>
-              <p class="text-sm md:text-[15px] leading-relaxed text-secondary">{step.detail}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="py-section bg-primary" aria-labelledby="ownership-heading">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="offer-eyebrow">Ce qui vous appartient</p>
-      <h2
-        id="ownership-heading"
-        class="offer-title mt-4 max-w-[760px] font-heading font-semibold text-[2rem] sm:text-4xl md:text-5xl text-primary"
-      >
-        Vous n’êtes jamais dépendant de moi.
-      </h2>
-
-      <dl class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-        {ownership.map((item) => (
-          <div class="flex flex-col gap-2">
-            <dt class="font-heading text-[17px] md:text-lg font-semibold text-primary">{item.title}</dt>
-            <dd class="text-sm md:text-[15px] leading-relaxed text-secondary">{item.detail}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
-
-  <section class="py-section bg-primary" aria-labelledby="proof-heading">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="offer-eyebrow">Preuve</p>
-      <h2
-        id="proof-heading"
-        class="offer-title mt-4 max-w-[760px] font-heading font-semibold text-[2rem] sm:text-4xl md:text-5xl text-primary"
-      >
-        Un exemple concret.
-      </h2>
-      <p class="mt-5 max-w-[680px] text-base leading-relaxed text-secondary">
-        Pour l’Institut Pasteur de Dakar, j’ai remplacé le service de formulaires d’un programme national
-        de surveillance sanitaire, route par route et sans interruption. Quatre fiches sont en service au
-        Sénégal, et la dernière a été publiée sans écrire une ligne de code.
-      </p>
-
-      <div class="mt-7 flex flex-col sm:flex-row sm:items-center gap-3">
-        <a
-          href={formatPath('/projects/institut-pasteur-dakar', locale)}
-          class="inline-flex min-h-12 items-center justify-center rounded-lg border border-border-default bg-secondary px-5 text-[15px] font-medium text-primary hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Lire l’étude de cas
-        </a>
-        <a
-          href={`${formatPath('/', locale)}#realisations`}
-          class="inline-flex min-h-12 items-center justify-center rounded-lg px-2 text-[15px] font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Voir tous les projets →
-        </a>
-      </div>
-
-      <p class="offer-eyebrow mt-12">Les outils que j’utilise</p>
-      <ul class="mt-4 flex flex-wrap gap-2" role="list" aria-label="Technologies">
-        {stack.map((item) => (
-          <li class="rounded-full border border-border-default bg-bg-tertiary px-3 py-1.5 text-[13px] text-secondary">
-            {item}
-          </li>
-        ))}
+  <section class="exc" id="limites" aria-labelledby="limites-titre">
+    <div class="wrap">
+      <header class="head head--stack">
+        <div>
+          <p class="label exc-eyebrow">{copy.excluded.eyebrow}</p>
+          <h2 id="limites-titre" class="display" data-reveal>{copy.excluded.title}</h2>
+        </div>
+        <p class="lead">{copy.excluded.intro}</p>
+      </header>
+      <ul class="exc-list">
+        {
+          copy.excluded.items.map((item) => (
+            <li>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
       </ul>
     </div>
   </section>
+  <WovenBand thin />
 
-  <section class="py-section bg-primary" aria-labelledby="faq-heading">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="offer-eyebrow">Questions</p>
-      <h2
-        id="faq-heading"
-        class="offer-title mt-4 max-w-[760px] font-heading font-semibold text-[2rem] sm:text-4xl md:text-5xl text-primary"
-      >
-        Ce qu’on me demande souvent.
-      </h2>
+  <Offers locale={locale} othersOnly={{ id: 'autres-offres', ...copy.others }} />
 
-      <dl class="mt-10 border-t border-border-default">
-        {faq.map((item) => (
-          <div class="grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] gap-2 md:gap-10 border-b border-border-default py-5 md:py-6">
-            <dt class="font-heading text-[17px] md:text-lg font-semibold text-primary">{item.question}</dt>
-            <dd class="text-sm md:text-[15px] leading-relaxed text-secondary">{item.answer}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
+  <Work locale={locale} />
 
-  <section class="py-section bg-primary" aria-labelledby="offer-contact-heading">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <p class="offer-eyebrow">Contact</p>
-      <h2
-        id="offer-contact-heading"
-        class="offer-title mt-4 max-w-[820px] font-heading font-semibold text-[2rem] sm:text-4xl md:text-5xl text-primary"
-      >
-        Parlons de votre projet.
-      </h2>
-      <p class="mt-5 max-w-[620px] text-base md:text-lg leading-relaxed text-secondary">
-        Dites-moi ce que vous voulez faire, pour quand, et le budget que vous avez en tête. Je vous
-        réponds avec une proposition, ou je vous oriente vers quelqu’un de plus adapté.
-      </p>
-
-      <div class="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
-        <a href={mailtoHref} class="offer-cta" data-analytics-event="offer_cta_click" data-analytics-label="footer">
-          Décrire mon projet →
-        </a>
-        <a
-          href={`mailto:${emailAddress}`}
-          class="text-[15px] font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [overflow-wrap:anywhere]"
-          data-no-external-icon
-        >
-          {emailAddress}
-        </a>
+  <section class="faq" id="questions" aria-labelledby="questions-titre">
+    <div class="wrap faq-wrap">
+      <header class="faq-head">
+        <p class="label faq-eyebrow">{copy.faq.eyebrow}</p>
+        <h2 id="questions-titre" class="display" data-reveal>{copy.faq.title}</h2>
+      </header>
+      <div class="faq-list">
+        {
+          copy.faq.items.map((item) => (
+            <details>
+              <summary>
+                <span>{item.question}</span>
+                <i aria-hidden="true" />
+              </summary>
+              <p>{item.answer}</p>
+            </details>
+          ))
+        }
       </div>
     </div>
   </section>
+
+  <Contact locale={locale} text={copy.contact.text} mailHref={projectMailHref(locale)} />
+  <!-- The home page's motion layer: reveals, the calendar cascade, the figures, the copy button -->
+  <PosterMotion />
 </BaseLayout>
 
 <style>
-  /* Section labels, in the same vocabulary as the rest of the site */
-  .offer-eyebrow {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-text-tertiary);
+  h1,
+  h2,
+  h3,
+  p,
+  ul {
+    margin: 0;
+    color: inherit;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
   }
 
-  /* Short headlines, tight and readable on one or two lines */
-  .offer-title {
-    line-height: 1.04;
-    letter-spacing: -0.03em;
+  /* 1. Header: the promise in poster type, and day 21 as a sun rising on a 21-day horizon */
+  .oh {
+    --sun: clamp(132px, 25vw, 360px);
+    background: var(--color-sand);
+    color: var(--color-ink);
+    overflow: clip;
+  }
+  .oh-stage {
+    display: grid;
+    /* The sky keeps the sun and its halo: no line of text is ever printed over ochre */
+    grid-template-columns: minmax(0, 1fr) calc(var(--sun) * 1.3);
+    align-items: end;
+    padding-top: clamp(28px, 4.4vw, 64px);
+  }
+  /* Above the sky: on a narrow screen the halo reaches behind the last lines, never over them */
+  .oh-copy {
+    position: relative;
+    z-index: 1;
+    padding-bottom: clamp(28px, 3.6vw, 52px);
+  }
+  .oh-badge {
+    display: inline-block;
+    background: var(--color-brick-dark);
+    color: var(--color-cream);
+    padding: 5px 9px;
+    margin-bottom: var(--sp-stack-l);
+  }
+  h1 {
+    font-size: clamp(44px, 7vw, 104px);
+    line-height: 0.9;
+    color: var(--color-indigo);
     text-wrap: balance;
   }
-
-  /* Same blue as the other primary calls to action: #2563eb keeps white text at 5:1 */
-  .offer-cta {
-    display: inline-flex;
-    min-height: 3.25rem;
-    align-items: center;
+  h1 em {
+    font-style: normal;
+    color: var(--color-brick-dark);
+  }
+  .oh-lead {
+    margin-top: var(--sp-stack-l);
+    max-width: 34em;
+    font-size: clamp(17px, 1.5vw, 20px);
+    line-height: 1.5;
+  }
+  .oh-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: clamp(20px, 2.6vw, 32px);
+  }
+  .btn {
+    border: 3px solid var(--color-indigo);
     justify-content: center;
-    padding: 0 1.75rem;
-    border-radius: 0.5rem;
-    background: #2563eb;
-    color: #f8fbff;
-    font-size: 1rem;
-    font-weight: 500;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    box-shadow: 6px 6px 0 var(--color-ochre);
+  }
+  /* Indigo on sand, 12:1 */
+  .btn:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+  .btn--primary {
+    background: var(--color-brick-dark);
+    border-color: var(--color-brick-dark);
+    color: var(--color-cream);
+  }
+  .btn--primary:hover,
+  .btn--primary:focus-visible {
+    box-shadow: 6px 6px 0 var(--color-indigo);
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--color-indigo);
+  }
+  /* Half a disc: the horizon cuts it, and nothing else does. The halo fades out by itself */
+  .oh-sky {
+    position: relative;
+    height: calc(var(--sun) * 0.8);
+    clip-path: inset(-100vmax -100vmax 0 -100vmax);
+    /* The halo is drawn under the disc (z-index -1): kept inside the sky, above the paper */
+    isolation: isolate;
+  }
+  .oh-sky :global(.oh-sun) {
+    position: absolute;
+    right: 0;
+    top: calc(var(--sun) * 0.3);
+    width: var(--sun);
+  }
+  /* 21 ticks, the last one under the centre of the sun */
+  .oh-horizon {
+    display: flex;
+    justify-content: space-between;
+    padding-right: calc(var(--sun) / 2 - 1.5px);
+    border-top: 3px solid var(--color-indigo);
+    height: 46px;
+    color: var(--color-indigo);
+  }
+  .oh-horizon i {
+    position: relative;
+    width: 3px;
+    height: 8px;
+    background: currentColor;
+  }
+  .oh-horizon i.week {
+    height: 16px;
+  }
+  .oh-horizon i.last {
+    background: var(--color-brick-dark);
+  }
+  .oh-horizon b {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    translate: -50% 0;
+    font-style: normal;
+  }
+  .oh-horizon i:first-child b {
+    left: 0;
+    translate: none;
   }
 
-  .offer-cta:hover {
-    background: #1d4ed8;
+  /* 2. Who it is for */
+  .aud {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    padding-block: var(--sp-section);
+  }
+  .aud-eyebrow,
+  .rec-eyebrow,
+  .exc-eyebrow,
+  .faq-eyebrow {
+    margin-bottom: var(--sp-stack-m);
+    color: var(--color-brick-dark);
+  }
+  .aud h2,
+  .rec h2,
+  .exc h2,
+  .faq h2 {
+    color: var(--color-indigo);
+  }
+  .aud-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-tile);
+  }
+  .aud-card {
+    padding: var(--sp-card);
+  }
+  .aud-card h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 74%;
+    font-size: clamp(28px, 3vw, 44px);
+    line-height: 0.95;
+    text-transform: uppercase;
+    margin-bottom: var(--sp-stack-l);
+  }
+  .aud-card li {
+    position: relative;
+    padding: 14px 0 14px 34px;
+    border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: var(--measure);
+  }
+  /* The mark of each line is drawn: a sun for yes, a bar for no. The headings say it in words */
+  .aud-card li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 20px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-ochre);
+  }
+  .aud-card--fit {
+    background: var(--color-indigo);
+    color: var(--color-sand);
+  }
+  /* Ochre on indigo: large text only */
+  .aud-card--fit h3 {
+    color: var(--color-ochre);
+  }
+  .aud-card--unfit {
+    box-shadow: inset 0 0 0 3px var(--color-indigo);
+    color: var(--color-indigo);
+  }
+  .aud-card--unfit h3 {
+    color: var(--color-brick-dark);
+  }
+  .aud-card--unfit li::before {
+    top: 25px;
+    height: 4px;
+    border-radius: 0;
+    background: var(--color-brick-dark);
+  }
+  .aud-note {
+    margin-top: var(--sp-note);
+    max-width: var(--measure);
+    font-size: 17px;
+    line-height: 1.55;
+    font-weight: 600;
+    color: var(--color-indigo);
   }
 
-  .offer-cta-secondary {
-    display: inline-flex;
-    min-height: 3rem;
+  /* 3. The three lines above the calendar (slotted into Days21, on indigo) */
+  .sum {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: var(--sp-block);
+    border-top: 3px solid var(--color-sand);
+  }
+  .sum li {
+    padding: 16px 24px 4px 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .sum li + li {
+    padding-left: 24px;
+    border-left: 1px solid color-mix(in srgb, var(--color-sand) 35%, transparent);
+  }
+  .sum .label {
+    display: block;
+  }
+  .sum strong {
+    display: block;
+    margin: 4px 0 6px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 82%;
+    font-size: 25px;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  /* 4. What you receive: four posters that touch */
+  .rec {
+    background: var(--color-sand);
+    color: var(--color-ink);
+    padding-block: var(--sp-section);
+  }
+  .rec-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-tile);
+  }
+  .rec-list li {
+    padding: var(--sp-card);
+    background: var(--color-indigo);
+    color: var(--color-sand);
+    container-type: inline-size;
+  }
+  .rec-list h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 72%;
+    /* Capped by the card so that "COMPTES" and "PRODUIT" fit (4.4em in Archivo 900 at 72%) */
+    font-size: min(clamp(34px, 3.6vw, 52px), calc(100cqi / 4.4));
+    line-height: 0.9;
+    text-transform: uppercase;
+    margin-bottom: var(--sp-stack-m);
+  }
+  .rec-list p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  /* Ochre on indigo: large text only */
+  .rec-list li:first-child h3 {
+    color: var(--color-ochre);
+  }
+  .rec-list li:nth-child(2) {
+    background: var(--color-cream);
+    color: var(--color-indigo);
+    box-shadow: inset 0 0 0 3px var(--color-indigo);
+  }
+  .rec-list li:nth-child(3) {
+    background: var(--color-ochre);
+    color: var(--color-indigo);
+  }
+  .rec-list li:nth-child(4) {
+    background: var(--color-brick-dark);
+    color: var(--color-cream);
+  }
+
+  /* 5. What is not included: a ruled list, the title of each limit beside its text */
+  .exc {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    padding-block: var(--sp-section);
+  }
+  .exc-list {
+    border-top: 3px solid var(--color-indigo);
+  }
+  .exc-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 12px 32px;
+    align-items: baseline;
+    padding-block: 22px 24px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-indigo) 35%, transparent);
+  }
+  .exc-list h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 76%;
+    font-size: clamp(24px, 2.6vw, 36px);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-indigo);
+  }
+  .exc-list p {
+    max-width: var(--measure);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  /* 8. Questions: native <details>, one rule between two questions */
+  .faq {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    padding-block: var(--sp-section);
+  }
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--sp-head) 32px;
+    align-items: start;
+  }
+  .faq h2 {
+    font-size: clamp(48px, 5.6vw, 84px);
+  }
+  .faq-list {
+    border-top: 3px solid var(--color-indigo);
+  }
+  details {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-indigo) 35%, transparent);
+  }
+  summary {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 0 1.25rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--color-border-light);
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
-    font-size: 0.9375rem;
-    font-weight: 500;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 64px;
+    padding-block: 16px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: clamp(19px, 1.7vw, 23px);
+    line-height: 1.2;
+    color: var(--color-indigo);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--color-brick-dark);
+  }
+  summary:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+  /* A drawn plus; open, its upright bar lies down and it reads as a minus */
+  summary i {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  summary i::before,
+  summary i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 20px;
+    height: 4px;
+    background: currentColor;
+  }
+  summary i::after {
+    rotate: 90deg;
+    transition: rotate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  details[open] summary i::after {
+    rotate: 0deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    summary i::after {
+      transition: none;
+    }
+  }
+  details p {
+    max-width: var(--measure);
+    padding-bottom: 22px;
+    font-size: 17px;
+    line-height: 1.55;
   }
 
-  .offer-cta-secondary:hover {
-    border-color: var(--color-accent);
+  @media (max-width: 1199px) {
+    .rec-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-
-  .offer-cta:focus-visible,
-  .offer-cta-secondary:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+  @media (max-width: 900px) {
+    /* One column: the copy, then a low sky for the sun */
+    .oh-stage {
+      grid-template-columns: 1fr;
+    }
+    .oh-copy {
+      padding-bottom: 0;
+    }
+    .oh-sky {
+      height: calc(var(--sun) * 0.62);
+    }
+    .oh-sky :global(.oh-sun) {
+      top: calc(var(--sun) * 0.12);
+    }
+    .aud-grid,
+    .faq-wrap {
+      grid-template-columns: 1fr;
+    }
+    .sum {
+      grid-template-columns: 1fr;
+    }
+    .sum li,
+    .sum li + li {
+      padding: 14px 0 16px;
+      border-left: 0;
+    }
+    .sum li + li {
+      border-top: 1px solid color-mix(in srgb, var(--color-sand) 35%, transparent);
+    }
+    .exc-list li {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    h1 {
+      font-size: clamp(38px, 12.4vw, 56px);
+    }
+    .oh-cta {
+      display: grid;
+    }
+    .btn {
+      text-wrap: balance;
+    }
+    .rec-list {
+      grid-template-columns: 1fr;
+    }
+    .oh-horizon b {
+      letter-spacing: 0.02em;
+    }
   }
 </style>
