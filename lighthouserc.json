@@ -8,7 +8,7 @@
         "https://localhost:4173/en/index.html",
         "https://localhost:4173/fr/offre/index.html"
       ],
-      "numberOfRuns": 3,
+      "numberOfRuns": 5,
       "settings": {
         "chromeFlags": "--ignore-certificate-errors"
       }
