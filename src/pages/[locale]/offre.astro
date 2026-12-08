@@ -2,7 +2,7 @@
 /**
  * The offer page, « MVP SaaS en 21 jours », in the poster style of the home page. Nine
  * sections, in the order approved on 2026-12-08: header, who it is for, the 21 days, what you
- * receive, what is not included, the other offers, the proof, the questions, contact.
+ * receive (and, under it, the price), what is not included, the other offers, the proof, the questions, contact.
  * HTML and CSS only; the motion layer is the home page's and the page is whole without it.
  * Copy: src/i18n/offer.ts for what is said here only, src/i18n/home.ts for everything shared.
  */
@@ -17,7 +17,7 @@ import Work from '@components/poster/Work.astro';
 import WovenBand from '@components/poster/WovenBand.astro';
 import { offerLocale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
-import { offerCopy as copy } from '@i18n/offer';
+import { offerCopy as copy, offerPrice } from '@i18n/offer';
 import { bookingHref, projectMailHref } from '../../config/site';
 
 export async function getStaticPaths() {
@@ -35,6 +35,27 @@ const days = home.days;
 const summary = copy.days.labels.map((label, index) => ({ label, ...home.hero.foot[index] }));
 // What you receive: the product first, then the three things the home page already lists
 const received = [copy.received.product, ...days.owned.items];
+// The flagship is the first of the home page's offers: its title and its price are said once
+const flagship = home.offers.items[0];
+const pageUrl = new URL(`/${locale}/offre`, Astro.site).href;
+const service = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: flagship.title,
+  description: copy.seo.description,
+  url: pageUrl,
+  provider: { '@type': 'Person', name: 'Adonai Nangui', url: new URL('/', Astro.site).href },
+  offers: {
+    '@type': 'Offer',
+    url: pageUrl,
+    priceCurrency: offerPrice.currency,
+    priceSpecification: {
+      '@type': 'PriceSpecification',
+      minPrice: offerPrice.min,
+      priceCurrency: offerPrice.currency,
+    },
+  },
+};
 // The horizon of the header: one tick per day, the weeks' last days marked
 const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
 ---
@@ -47,6 +68,7 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
   keywords={copy.seo.keywords}
   displayPreload={[900]}
 >
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(service)} />
   <section class="oh" aria-labelledby="offre-titre">
     <div class="wrap">
       <div class="oh-stage">
@@ -56,6 +78,7 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
             {home.hero.titleBefore}<em>{home.hero.titleEmphasis.replace(' ', ' ')}</em>
           </h1>
           <p class="oh-lead">{copy.hero.lead}</p>
+          <p class="oh-price">{flagship.price}</p>
           <div class="oh-cta">
             <a
               class="btn btn--primary"
@@ -146,6 +169,36 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
           ))
         }
       </ul>
+
+      <div class="price" id="prix" role="group" aria-labelledby="prix-titre">
+        <div class="price-main">
+          <h3 id="prix-titre" class="label">{copy.price.title}</h3>
+          <p class="price-fig">{flagship.price}</p>
+          <p class="price-note">{copy.price.note}</p>
+        </div>
+        <div class="price-pay">
+          <h4 class="label">{copy.price.schedule.title}</h4>
+          <ol>
+            {
+              copy.price.schedule.items.map((item) => (
+                <li>
+                  <strong>{item.amount}</strong> {item.text}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <ul class="price-more">
+          {
+            copy.price.more.map((item) => (
+              <li>
+                <h4>{item.title}</h4>
+                <p>{item.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -207,12 +260,15 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
   h1,
   h2,
   h3,
+  h4,
   p,
-  ul {
+  ul,
+  ol {
     margin: 0;
     color: inherit;
   }
-  ul {
+  ul,
+  ol {
     list-style: none;
     padding: 0;
   }
@@ -260,11 +316,22 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
     font-size: clamp(17px, 1.5vw, 20px);
     line-height: 1.5;
   }
+  /* The price, just above the button: Archivo figures, indigo on sand */
+  .oh-price {
+    margin-top: var(--sp-stack-l);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 76%;
+    font-size: clamp(26px, 2.6vw, 38px);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-indigo);
+  }
   .oh-cta {
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    margin-top: clamp(20px, 2.6vw, 32px);
+    margin-top: var(--sp-stack-m);
   }
   .btn {
     border: 3px solid var(--color-indigo);
@@ -503,6 +570,82 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
     color: var(--color-cream);
   }
 
+  /* The price, under what it buys: one indigo poster, the figure in ochre (large text only),
+     then the three payments and the two things that hold the figure in place */
+  .price {
+    margin-top: var(--sp-block);
+    padding: var(--sp-card);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--sp-block) 32px;
+    align-items: end;
+    background: var(--color-indigo);
+    color: var(--color-sand);
+  }
+  .price .label {
+    font-size: 12px;
+    margin-bottom: var(--sp-stack-m);
+  }
+  .price-fig {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 72%;
+    font-size: clamp(46px, 6.4vw, 96px);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--color-ochre);
+    text-wrap: balance;
+  }
+  .price-note {
+    margin-top: var(--sp-stack-m);
+    max-width: 28em;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .price-pay ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-stack-l);
+  }
+  .price-pay li {
+    border-top: 3px solid var(--color-sand);
+    padding-top: 10px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .price-pay strong {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 76%;
+    font-size: clamp(28px, 2.8vw, 40px);
+    line-height: 1;
+  }
+  .price-more {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-stack-l) 32px;
+    padding-top: var(--sp-stack-l);
+    border-top: 1px solid color-mix(in srgb, var(--color-sand) 35%, transparent);
+  }
+  .price-more h4 {
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: 18px;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .price-more p {
+    max-width: var(--measure);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
   /* 5. What is not included: a ruled list, the title of each limit beside its text */
   .exc {
     background: var(--color-cream);
@@ -638,7 +781,8 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
       top: calc(var(--sun) * 0.12);
     }
     .aud-grid,
-    .faq-wrap {
+    .faq-wrap,
+    .price {
       grid-template-columns: 1fr;
     }
     .sum {
@@ -666,8 +810,13 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
     .btn {
       text-wrap: balance;
     }
-    .rec-list {
+    .rec-list,
+    .price-pay ol,
+    .price-more {
       grid-template-columns: 1fr;
+    }
+    .price-pay ol {
+      gap: var(--sp-stack-m);
     }
     .oh-horizon b {
       letter-spacing: 0.02em;

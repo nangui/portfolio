@@ -40,13 +40,71 @@ test('the e-mail is prefilled with scope, deadline and budget', () => {
   for (const line of ['Ce que je veux faire', 'Pour quand', 'Budget envisagé']) expect(body).toContain(line);
 });
 
-test('« Projet au forfait » is gone, and no price is printed', () => {
+/** Tags out, ordinary white space collapsed: the no-break spaces of the figures stay as they are */
+const plain = (markup: string) => markup.replace(/<[^>]+>/g, '').replace(/[ \t\n]+/g, ' ');
+
+test('« Projet au forfait » is gone, and the only price is the approved one, in dollars', () => {
   expect(html).not.toMatch(/Projet au forfait/i);
-  expect(html).not.toMatch(/projet au forfait/i);
-  expect(text(main)).not.toMatch(/€|\$|F\s?CFA|XOF|\bEUR\b|\bUSD\b/);
-  // « Sur devis » is said once
-  expect(text(main).match(/sur devis/gi)).toHaveLength(1);
+  expect(text(main)).not.toMatch(/€|F\s?CFA|XOF|\bEUR\b|\bHT\b|\bTTC\b|\bTVA\b|remise|réduction|prix de lancement/i);
+  // Every amount printed is one of the approved grid
+  const amounts = [...main.matchAll(/(\d[\d\u202f\u00a0 ]*)\u00a0\$/g)].map((m) => m[1]);
+  expect(amounts.length).toBeGreaterThanOrEqual(7);
+  expect(new Set(amounts)).toEqual(new Set(['7\u202f500', '2\u202f250', '3\u202f000', '1\u202f500']));
+  expect(main).not.toMatch(/\$\s?\d/);
+  // « Sur devis »: the three other offers, and the answer about the cost
+  expect(text(main).match(/sur devis/gi)).toHaveLength(4);
 });
+
+test('the header says the price above the booking button', () => {
+  const header = main.slice(main.indexOf('id="offre-titre"'), main.indexOf('id="pour-qui"'));
+  const price = header.indexOf('>À partir de 7\u202f500\u00a0$</p>');
+  expect(price).toBeGreaterThan(0);
+  expect(price).toBeLessThan(header.indexOf('class="btn'));
+});
+
+test('the price block: the figure, three payments, the scoping alone and the fixed scope', () => {
+  const at = ['id="livrables"', 'id="prix"', 'id="limites"'].map((id) => main.indexOf(id));
+  expect(at.every((index) => index > 0)).toBe(true);
+  expect([...at].sort((a, b) => a - b)).toEqual(at);
+  const block = plain(main.slice(at[1], at[2]));
+  expect(block).toContain('À partir de 7\u202f500\u00a0$');
+  expect(block).toContain('Paiement en trois fois');
+  for (const line of [
+    '2\u202f250\u00a0$ à la signature',
+    '3\u202f000\u00a0$ à la validation du cadrage (J7)',
+    '2\u202f250\u00a0$ à la mise en production (J21)',
+    '1\u202f500\u00a0$, déduits du prix si vous continuez',
+  ]) expect(block).toContain(line);
+  expect(block).toMatch(/périmètre validé au jour 7 est chiffré à part, ou passe en phase 2/);
+  // The three payments are an ordered list
+  expect(main.slice(at[1], at[2]).match(/<ol[\s\S]*?<\/ol>/)![0].match(/<li[\s>]/g)).toHaveLength(3);
+});
+
+test('« Combien ça coûte ? » gives the price, the three payments and the quote for the rest', () => {
+  const item = main.match(/<details[^>]*>(?:(?!<\/details>)[\s\S])*Combien ça coûte[\s\S]*?<\/details>/)![0];
+  const answer = plain(item);
+  expect(answer).toContain('À partir de 7\u202f500\u00a0$ pour le MVP en 21 jours');
+  expect(answer).toMatch(/trois fois/);
+  expect(answer).toMatch(/fixé au cadrage/);
+  expect(answer).toMatch(/sur devis/);
+  expect(answer).not.toMatch(/Pas de grille tarifaire/);
+});
+
+test('structured data: a Service whose offer starts at 7500 USD', () => {
+  const head = html.slice(0, html.indexOf('</head>'));
+  const blocks = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const service = blocks.find((block) => block['@type'] === 'Service');
+  expect(service).toBeDefined();
+  expect(service['@context']).toBe('https://schema.org');
+  expect(service.name).toBe('MVP SaaS en 21 jours');
+  expect(service.url).toBe('https://adonainangui.dev/fr/offre');
+  expect(service.provider).toMatchObject({ '@type': 'Person', name: 'Adonai Nangui' });
+  expect(service.offers['@type']).toBe('Offer');
+  expect(service.offers.priceSpecification).toEqual({ '@type': 'PriceSpecification', minPrice: 7500, priceCurrency: 'USD' });
+  // The home pages carry no Service: the price is the offer page's
+  for (const page of ['fr/index.html', 'en/index.html']) expect(readPage(page)).not.toContain('"@type":"Service"');
+});
+
 
 test('the copy decisions of the home page hold here', () => {
   expect(main).not.toMatch(/N°\s*0\d/);
@@ -64,7 +122,7 @@ test('the calendar and its legend are the home page’s', () => {
 });
 
 test('what you receive: the product, the code, the accounts and the docs', () => {
-  const block = main.slice(main.indexOf('id="livrables"'), main.indexOf('id="limites"'));
+  const block = main.slice(main.indexOf('id="livrables"'), main.indexOf('id="prix"'));
   expect([...block.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(['Le produit', 'Le code', 'Les comptes', 'Les docs']);
 });
 

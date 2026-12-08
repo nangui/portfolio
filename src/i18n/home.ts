@@ -143,7 +143,8 @@ export type HomeCopy = {
     mainBadge: string;
     /** Link to the offer page (French only) */
     details: string;
-    items: { title: string; text: string }[];
+    /** `price`: the 21-day MVP shows its starting price (approved 2026-12-08), the others are quoted */
+    items: { title: string; text: string; price: string }[];
     filter: { title: string; items: { title: string; text: string }[] };
   };
   contact: {
@@ -435,25 +436,29 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     offers: {
       eyebrow: 'Quatre façons de commencer',
       title: 'Travailler ensemble',
-      intro: 'Pas de grille tarifaire : chaque mission est chiffrée sur devis, après un premier appel.',
+      intro: 'Le MVP en 21 jours démarre à 7 500 $ ; les autres missions sont chiffrées après un premier appel.',
       mainBadge: 'Offre phare',
       details: "Le détail de l'offre",
       items: [
         {
           title: 'MVP SaaS en 21 jours',
           text: 'Un cadrage que vous validez, puis un produit mis en production au jour 21. Le code, les comptes et la documentation sont à votre nom.',
+          price: 'À partir de 7 500 $',
         },
         {
           title: 'Mission longue',
           text: "J'intègre votre équipe comme ingénieur senior ou tech lead, à distance, sur la durée.",
+          price: 'Sur devis',
         },
         {
           title: "Accompagnement d'équipe",
           text: "Revues de code et décisions d'architecture, aux côtés de l'équipe qui construit.",
+          price: 'Sur devis',
         },
         {
           title: 'Audit ou conseil',
           text: 'Un regard extérieur sur votre code ou votre architecture. Un rapport écrit en quelques jours.',
+          price: 'Sur devis',
         },
       ],
       filter: {
@@ -756,25 +761,29 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     offers: {
       eyebrow: 'Four ways to start',
       title: 'Work together',
-      intro: 'No price list: every engagement is quoted on request, after a first call.',
+      intro: 'The 21-day MVP starts at $7,500; the other engagements are quoted after a first call.',
       mainBadge: 'Flagship offer',
       details: 'Offer details (in French)',
       items: [
         {
           title: 'SaaS MVP in 21 days',
           text: 'A scoping that you approve, then a product in production on day 21. The code, the accounts and the documentation are in your name.',
+          price: 'From $7,500',
         },
         {
           title: 'Long-term engagement',
           text: 'I join your team as a senior engineer or tech lead, remotely, for the long run.',
+          price: 'Quoted on request',
         },
         {
           title: 'Team coaching',
           text: 'Code reviews and architecture decisions, alongside the team that is building.',
+          price: 'Quoted on request',
         },
         {
           title: 'Audit or consulting',
           text: 'An outside view of your code or your architecture. A written report within a few days.',
+          price: 'Quoted on request',
         },
       ],
       filter: {

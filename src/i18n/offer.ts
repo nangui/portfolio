@@ -5,8 +5,12 @@
  * Only what the page says and the home page does not. The promise, the calendar, the phases,
  * the three things that are yours, the other offers, the missions and the booking label come
  * from src/i18n/home.ts and the project files: one source, so the two pages cannot disagree.
- * No price, no figure, no guarantee that is not already in one of those sources.
+ * The price of the 21-day offer is here and in home.ts, as the user approved it on 2026-12-08:
+ * no other figure, no discount, no tax wording, no guarantee.
  */
+
+/** The starting price of the 21-day MVP, for the structured data of the page */
+export const offerPrice = { min: 7500, currency: 'USD' } as const;
 
 export type OfferCopy = {
   seo: { title: string; description: string; keywords: string[] };
@@ -31,6 +35,15 @@ export type OfferCopy = {
     intro: string;
     /** The product itself; the code, the accounts and the docs are the home page’s */
     product: { title: string; text: string };
+  };
+  /** The price of the 21 days: the figure itself is the home page's offer card's */
+  price: {
+    title: string;
+    /** The final price is set at the scoping */
+    note: string;
+    schedule: { title: string; items: { amount: string; text: string }[] };
+    /** The scoping alone, and what the fixed scope does for the price */
+    more: { title: string; text: string }[];
   };
   excluded: {
     eyebrow: string;
@@ -96,6 +109,28 @@ export const offerCopy: OfferCopy = {
       text: 'En ligne au jour 21, sur votre domaine. Pas une maquette, ni une démo.',
     },
   },
+  price: {
+    title: 'Le prix',
+    note: 'Le prix final est fixé au cadrage, selon le périmètre.',
+    schedule: {
+      title: 'Paiement en trois fois',
+      items: [
+        { amount: '2 250 $', text: 'à la signature' },
+        { amount: '3 000 $', text: 'à la validation du cadrage (J7)' },
+        { amount: '2 250 $', text: 'à la mise en production (J21)' },
+      ],
+    },
+    more: [
+      {
+        title: 'Le cadrage seul (semaine 1)',
+        text: '1 500 $, déduits du prix si vous continuez.',
+      },
+      {
+        title: 'Un périmètre fixe protège le prix',
+        text: 'Ce qui n’est pas dans le périmètre validé au jour 7 est chiffré à part, ou passe en phase 2.',
+      },
+    ],
+  },
   excluded: {
     eyebrow: "Les limites d’un MVP",
     title: "Ce qui n’est pas inclus",
@@ -131,7 +166,7 @@ export const offerCopy: OfferCopy = {
       {
         question: 'Combien ça coûte ?',
         answer:
-          "Pas de grille tarifaire : chaque mission est chiffrée sur devis, après un premier appel. Le prix dépend de ce qu’il y a à faire.",
+          'À partir de 7 500 $ pour le MVP en 21 jours, payés en trois fois : à la signature, au jour 7 et au jour 21. Le prix final est fixé au cadrage, selon le périmètre. Les autres missions sont sur devis.',
       },
       {
         question: 'Que se passe-t-il avant le jour 1 ?',

@@ -1,7 +1,7 @@
 ---
 /**
- * "Travailler ensemble": four offers as posters, the 21-day MVP first. No price anywhere:
- * the intro says once that every engagement is quoted on request. HTML and CSS only.
+ * "Travailler ensemble": four offers as posters, the 21-day MVP first. One price, the starting
+ * price of the 21 days (approved 2026-12-08); the three others are quoted. HTML and CSS only.
  * Colours: cream on brick-dark, indigo on sand, sand on indigo (ochre only for large text).
  */
 import { offerLocale, type Locale } from '@i18n/config';
@@ -45,6 +45,7 @@ const offerHreflang = locale === offerLocale ? undefined : offerLocale;
               <p>{main.text}</p>
             </div>
             <div class="main-actions">
+              <p class="price">{main.price}</p>
               <a class="btn btn--primary" href={bookingHref(locale)} data-magnetic>
                 {cta.book} <span class="arr" aria-hidden="true">→</span>
               </a>
@@ -62,6 +63,7 @@ const offerHreflang = locale === offerLocale ? undefined : offerLocale;
             </span>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
+            <p class="price">{item.price}</p>
           </article>
         ))
       }
@@ -210,8 +212,25 @@ const offerHreflang = locale === offerLocale ? undefined : offerLocale;
     outline-offset: 3px;
   }
 
+  /* The price line: Archivo figures, never broken inside the amount (no-break spaces) */
+  .offer .price {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 76%;
+    font-size: clamp(26px, 2.6vw, 38px);
+    line-height: 1;
+    text-transform: uppercase;
+  }
   .offer--alt {
+    display: flex;
+    flex-direction: column;
     border: 3px solid var(--color-cream);
+  }
+  /* « Sur devis » on one line across the three cards, whatever the length of their text */
+  .offer--alt .price {
+    margin-top: auto;
+    padding-top: var(--sp-stack-l);
+    font-size: 22px;
   }
   .offer--alt:hover {
     background: var(--color-indigo);

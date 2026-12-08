@@ -110,12 +110,27 @@ test.each(['fr', 'en'])('%s: contact has a live region for the copy confirmation
   expect(contact).toContain('https://github.com/nangui');
 });
 
-test('the offers link to the offer page and show no price', () => {
-  const html = readPage('fr/index.html');
+// The price approved on 2026-12-08: French figures with a narrow no-break space in the
+// thousands and a no-break space before the dollar sign, English ones as $7,500.
+test.each([
+  ['fr', 'À partir de 7\u202f500\u00a0$', 'démarre à 7\u202f500\u00a0$', 'Sur devis'],
+  ['en', 'From $7,500', 'starts at $7,500', 'Quoted on request'],
+])('%s: the 21-day offer shows its price, the three others are quoted', (locale, price, intro, quoted) => {
+  const html = readPage(`${locale}/index.html`);
   const offers = html.slice(html.indexOf('id="offres"'), html.indexOf('id="labo"'));
   expect(offers).toContain('href="/fr/offre"');
-  expect(offers).not.toMatch(/€|\$|FCFA|XOF/);
+  const flagship = offers.match(/<article class="offer offer--main[\s\S]*?<\/article>/)![0];
+  expect(flagship).toContain(`<p class="price"`);
+  expect(flagship).toContain(`>${price}</p>`);
+  expect(offers.match(/<header[\s\S]*?<\/header>/)![0]).toContain(intro);
+  const cards = offers.match(/<article class="offer offer--alt[\s\S]*?<\/article>/g)!;
+  expect(cards).toHaveLength(3);
+  for (const card of cards) expect(card).toContain(`>${quoted}</p>`);
+  // One figure, one currency, no tax wording, no discount
+  expect(offers.match(/\$/g)).toHaveLength(2);
+  expect(offers).not.toMatch(/€|FCFA|XOF|\bEUR\b|\bHT\b|\bTTC\b|\bTVA\b|\bVAT\b|remise|discount|lancement|launch price/i);
 });
+
 
 test.each(['fr', 'en'])('%s: architecture diagram is a C4 container view with its boundaries and flows', (locale) => {
   const html = readPage(`${locale}/index.html`);
@@ -204,10 +219,10 @@ test.each(['fr', 'en'])('%s: no section number in the eyebrows', (locale) => {
 test.each([
   ['fr', /sur devis/gi, 'Offre phare', 'Nouveau'],
   ['en', /quoted on request/gi, 'Flagship offer', 'New —'],
-])('%s: "on request" is said once, and the flagship badge is not "new"', (locale, quote, badge, gone) => {
+])('%s: "on request" is said on the three quoted offers only, and the flagship badge is not "new"', (locale, quote, badge, gone) => {
   const html = readPage(`${locale}/index.html`);
   const offers = html.slice(html.indexOf('id="offres"'), html.indexOf('id="labo"'));
-  expect(offers.match(quote)).toHaveLength(1);
+  expect(offers.match(quote)).toHaveLength(3);
   expect(offers).toContain(badge);
   expect(offers).not.toContain(gone);
 });
