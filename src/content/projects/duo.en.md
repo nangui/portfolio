@@ -2,8 +2,8 @@
 slug: "duo-en"
 title_fr: "Duo - Application mobile de budget à deux"
 title_en: "Duo - A Budgeting App for Two"
-description_fr: "Projet personnel en cours de développement : une application mobile où un couple ou un foyer tient son budget ensemble, comme un jeu coopératif. Conception du produit, application Expo et backend Supabase."
-description_en: "Personal project in development: a mobile app where a couple or a household keeps its budget together, as a cooperative game. Product design, Expo app and Supabase backend."
+description_fr: "Projet personnel, en cours de revue chez Apple : une application mobile où un couple ou un foyer tient son budget ensemble, comme un jeu coopératif. Conception du produit, application Expo et backend Supabase."
+description_en: "Personal project, in review with Apple: a mobile app where a couple or a household keeps its budget together, as a cooperative game. Product design, Expo app and Supabase backend."
 stack: ["React Native", "Expo", "TypeScript", "Reanimated", "Skia", "TanStack Query", "Supabase", "PostgreSQL"]
 featured: false
 role_fr: "Conception et développement - Projet personnel"
@@ -39,7 +39,7 @@ decisions_en:
 
 Duo is a personal project: a mobile app for keeping a budget as a pair. Every expense logged moves the household forward, with a shared streak, quests and a creature that grows. Entry is manual and fast, with no bank link, so it suits cash and mobile money as well as cards.
 
-**Project status.** The app is in development and is not yet published on the stores. The name is provisional.
+**Project status.** The app is in review with Apple ahead of its App Store release. The name is provisional.
 
 ## My role
 
