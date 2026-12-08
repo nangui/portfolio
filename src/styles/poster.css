@@ -204,7 +204,7 @@ html.lenis body {
 }
 /* Sized once to the hero disc (the script sets --d); after that only `transform` changes.
    Hidden until the script has measured where it rests: until then the hero's own disc shows. */
-.sun {
+.sun-travel {
   --d: 0px;
   position: absolute;
   left: 0;
@@ -214,24 +214,24 @@ html.lenis body {
   visibility: hidden;
   will-change: transform;
 }
-html.sun-live .sun {
+html.sun-live .sun-travel {
   visibility: visible;
 }
 html.sun-live [data-poster-sun] {
   visibility: hidden;
 }
-.sun > span {
+.sun-travel > span {
   position: absolute;
   border-radius: 50%;
 }
-.sun-disc {
+.sun-travel-disc {
   inset: 0;
   background: var(--color-ochre);
 }
 /* The halo breathes out and in, twice, when the sun appears, then holds still: nothing on the
    page moves by itself for more than five seconds (WCAG 2.2.2). The disc edge is at 62.5% of
-   the gradient's radius. */
-.sun-halo {
+   the gradient's radius. Its opacity belongs to the script: the halo fades on the way. */
+.sun-travel-halo {
   inset: -30%;
   background: var(--sun-halo);
   filter: blur(calc(var(--d) * 0.025));
@@ -240,11 +240,9 @@ html.sun-live [data-poster-sun] {
 @keyframes sun-breathe {
   from {
     transform: none;
-    opacity: 1;
   }
   to {
     transform: scale(1.07);
-    opacity: 0.7;
   }
 }
 @media (prefers-reduced-motion: reduce) {

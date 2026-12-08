@@ -29,7 +29,12 @@ export type SunGeometry = {
   travel: number;
   /** Horizontal route: x at given progresses, eased from one to the next */
   keys: SunKey[];
+  /** The halo is whole up to the first progress and gone at the second (default: always whole) */
+  halo?: [from: number, to: number];
 };
+
+/** Reach of the halo from the centre of the sun, in diameters (poster.css: inset -30%) */
+export const HALO_REACH = 0.8;
 
 /** The share of the journey spent rising: the rest is the way down to day 21 */
 const ZENITH_AT = 0.45;
@@ -78,7 +83,23 @@ export function sunAt(g: SunGeometry, scroll: number): { p: number; x: number; y
 
 /** Adds a key to a route if it comes after the last one and before the end */
 export function addKey(keys: SunKey[], p: number, x: number): void {
-  if (p > keys[keys.length - 1][0] + 0.02 && p < 0.97) keys.push([p, x]);
+  if (p > keys[keys.length - 1][0] + 0.02 && p < 0.995) keys.push([p, x]);
+}
+
+/** Centre of the sun on the page at a progress */
+export const sunPageY = (g: SunGeometry, p: number): number => sunScreenY(g, p) + p * g.travel;
+
+/** Opacity of the halo: it is spent by the time the sun reaches text it could not sit behind */
+export function sunHalo(g: SunGeometry, p: number): number {
+  if (!g.halo) return 1;
+  const [from, to] = g.halo;
+  return clamp((to - p) / (to - from || 1), 0, 1);
+}
+
+/** First progress, in steps of 0.005, at which `test` holds; 1 if it never does */
+export function firstProgress(test: (p: number) => boolean, from = 0): number {
+  for (let i = Math.ceil(from * 200); i <= 200; i++) if (test(i / 200)) return i / 200;
+  return 1;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -92,6 +113,8 @@ export function startSun(readScroll: () => number): void {
   const calendar = document.querySelector<HTMLElement>('[data-calendar]');
   if (!sun || !rest || !dock || !calendar) return;
   const head = calendar.parentElement?.querySelector<HTMLElement>('.head');
+  const copy = document.querySelector<HTMLElement>('.hero-copy');
+  const halo = sun.querySelector<HTMLElement>('[data-sun-halo]');
   const bar = document.querySelector<HTMLElement>('.site-nav');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
@@ -128,33 +151,45 @@ export function startSun(readScroll: () => number): void {
     g.zenithY = Math.min(a.y, g.dockY, Math.max(barBottom + dz / 2 + 16, 0.2 * vh));
     g.travel = Math.max(1, Math.min(b.y - g.dockY, root.scrollHeight - vh));
 
-    // The route. Ochre behind sand text cannot be read, so the sun keeps clear of the text:
-    //   1. between the headline of the 21 days and its lead, when the gap is wide enough;
-    //   2. then down the right edge of the calendar, where no label is printed, half in the
-    //      margin, until day 21, which is in the last column.
-    const keys: SunKey[] = [[0, a.x]];
+    // The route. Ochre behind sand, cream or brick text cannot be read, so the sun never goes
+    // under such text:
+    //   1. it stays where the hero has it, behind the numeral, until the hero's copy (brick
+    //      kicker and headline) has scrolled above it, halo included;
+    //   2. it then crosses to the right at the top of its arc, over the hero's foot (ink, which
+    //      reads on ochre), the woven band and the empty top of the 21 days, and is in the
+    //      margin right of the calendar before the title of the 21 days is level with it.
+    //      The halo fades along that crossing: from there on the sun is the disc alone;
+    //   3. it goes down in the margin, outside the calendar, and enters day 21, the last cell of
+    //      the last column, from the side, once it is level with it.
+    const size = (p: number) => g.d0 * sunScale(g, p);
     const at = (pageY: number) => clamp(sunProgressAt(g, pageY), 0, 1);
-    const edge = (p: number) => cal.right + window.scrollX + (g.d0 * sunScale(g, p)) / 2 - 6;
-    if (head) {
-      const box = head.getBoundingClientRect();
-      const title = head.querySelector('h2');
-      const lead = head.querySelector('.lead');
-      const pTop = at(box.top + window.scrollY - a.d * 0.2);
-      if (title && lead) {
-        const t = textBox(title);
-        const l = lead.getBoundingClientRect();
-        const pMid = at((Math.min(t.top, l.top) + Math.max(t.bottom, l.bottom)) / 2 + window.scrollY);
-        const sameRow = l.top < t.bottom;
-        if (sameRow && l.left - t.right > g.d0 * sunScale(g, pMid) + 8) {
-          addKey(keys, pMid, (t.right + l.left) / 2 + window.scrollX);
-        } else {
-          addKey(keys, pTop, edge(pTop));
-        }
-      }
+    const edge = (p: number) => cal.right + window.scrollX + size(p) / 2 + 4;
+    const PAD = 8;
+
+    let pHold = 0;
+    if (copy) {
+      const box = copy.getBoundingClientRect();
+      // A copy with a ground of its own (small screens) hides the sun: nothing to wait for
+      const bare = /\b0\)$|transparent/.test(getComputedStyle(copy).backgroundColor);
+      const copyBottom = box.bottom + window.scrollY;
+      if (bare) pHold = firstProgress((p) => sunPageY(g, p) - size(p) * HALO_REACH >= copyBottom + PAD);
     }
-    const pIn = at(calTop - b.d);
-    addKey(keys, pIn, edge(pIn));
-    const pLast = at(b.y - cal.height / 3);
+    let pEdge = at(calTop - b.d);
+    if (head) {
+      const tops = [...head.children].map((el) => textBox(el).top + window.scrollY);
+      const headTop = Math.min(...tops);
+      // The last progress at which the disc is still wholly above the head of the 21 days
+      const past = firstProgress((p) => sunPageY(g, p) + size(p) / 2 + PAD > headTop);
+      pEdge = Math.max(0.02, past - 0.005);
+    }
+    // Not enough of the journey between the two: the crossing keeps a minimum length
+    if (pHold > pEdge - 0.06) pHold = Math.max(0, pEdge - 0.06);
+    g.halo = [pHold, pEdge];
+
+    const keys: SunKey[] = [[0, a.x]];
+    if (pHold > 0) keys.push([pHold, a.x]);
+    addKey(keys, pEdge, edge(pEdge));
+    const pLast = at(b.y - b.d * 0.45);
     addKey(keys, pLast, edge(pLast));
     keys.push([1, b.x]);
     g.keys = keys;
@@ -204,6 +239,7 @@ export function startSun(readScroll: () => number): void {
 
     const tx = x - g.d0 / 2 + offset.x;
     const ty = y - g.d0 / 2 + offset.y;
+    if (halo) halo.style.opacity = sunHalo(g, p).toFixed(3);
     sun!.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${s.toFixed(4)})`;
     root.dataset.sun = p === 0 ? 'rest' : p === 1 ? 'docked' : 'travel';
     if (moving) request();

@@ -133,6 +133,10 @@ const days = homeCopy[locale].days;
   .week-head h3 {
     font: inherit;
   }
+  /* A ground of their own: the sun enters day 21 from the side, just under the last of them */
+  .week-head > * {
+    background: var(--color-indigo);
+  }
   .week-days {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));

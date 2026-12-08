@@ -369,7 +369,7 @@ const drawings = [build('landscape', landscape), build('portrait', portrait)].ma
               markerUnits="userSpaceOnUse"
               orient="auto"
             >
-              <path d="M0 0 10 5 0 10Z" class="head" />
+              <path d="M0 0 10 5 0 10Z" class="tip" />
             </marker>
           </defs>
           <Fragment set:html={body} />
@@ -554,7 +554,7 @@ const drawings = [build('landscape', landscape), build('portrait', portrait)].ma
     stroke-dasharray: 2 4;
     stroke-linecap: round;
   }
-  .of-diagram .head {
+  .of-diagram .tip {
     fill: var(--color-ink);
   }
   /* Relation labels sit on a cream backing (a halo) so lines never run through them */

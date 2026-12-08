@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addKey, sunAt, sunProgressAt, sunScale, sunScreenY, sunX, type SunGeometry, type SunKey } from '../../src/scripts/motion/sun';
+import { addKey, firstProgress, sunAt, sunHalo, sunPageY, sunProgressAt, sunScale, sunScreenY, sunX, type SunGeometry, type SunKey } from '../../src/scripts/motion/sun';
 
 // 1440 x 900: the hero sun at (530, 330), 428px wide; day 21 at (1300, 1900), 82px wide
 const g: SunGeometry = {
@@ -80,9 +80,40 @@ test('addKey keeps the route in order: nothing before the last key, nothing at t
   addKey(keys, 0.4, 20);
   addKey(keys, 0.41, 30);
   addKey(keys, 0.2, 40);
-  addKey(keys, 0.99, 50);
+  addKey(keys, 0.999, 50);
   expect(keys).toEqual([
     [0, 10],
     [0.4, 20],
   ]);
+});
+
+test('the halo is whole until the crossing starts and gone when it ends', () => {
+  const withHalo: SunGeometry = { ...g, halo: [0.4, 0.6] };
+  expect(sunHalo(withHalo, 0)).toBe(1);
+  expect(sunHalo(withHalo, 0.4)).toBe(1);
+  expect(sunHalo(withHalo, 0.5)).toBeCloseTo(0.5);
+  expect(sunHalo(withHalo, 0.6)).toBe(0);
+  expect(sunHalo(withHalo, 1)).toBe(0);
+  // No crossing measured: the halo stays
+  expect(sunHalo(g, 0.9)).toBe(1);
+});
+
+test('firstProgress finds where a condition starts to hold along the journey', () => {
+  expect(firstProgress((p) => p >= 0.31)).toBeCloseTo(0.31, 2);
+  expect(firstProgress((p) => p >= 0.1, 0.5)).toBe(0.5);
+  expect(firstProgress(() => false)).toBe(1);
+  // The sun goes down the page all the way: the page line under its centre only grows
+  let last = -Infinity;
+  for (let p = 0; p <= 1; p += 0.05) {
+    expect(sunPageY(g, p)).toBeGreaterThan(last);
+    last = sunPageY(g, p);
+  }
+});
+
+test('a key just before the end is kept: the sun enters day 21 at the last moment', () => {
+  const keys: SunKey[] = [[0, 530]];
+  addKey(keys, 0.98, 1400);
+  expect(keys).toHaveLength(2);
+  addKey(keys, 0.999, 1400);
+  expect(keys).toHaveLength(2);
 });
