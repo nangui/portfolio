@@ -19,12 +19,15 @@ export interface Visit {
   motion?: 'no-preference' | 'reduce';
   /** Emulate a phone: touch and a coarse pointer */
   touch?: boolean;
+  /** The colour scheme the visitor's system asks for (light when left out) */
+  scheme?: 'light' | 'dark';
 }
 
 export async function open(browser: Browser, path: string, visit: Visit): Promise<{ ctx: BrowserContext; page: Page }> {
   const ctx = await browser.newContext({
     viewport: { width: visit.width, height: visit.height },
     reducedMotion: visit.motion ?? 'no-preference',
+    colorScheme: visit.scheme ?? 'light',
     hasTouch: visit.touch ?? false,
     isMobile: visit.touch ?? false,
     ignoreHTTPSErrors: true,

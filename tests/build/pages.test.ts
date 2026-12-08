@@ -157,4 +157,7 @@ test('the interactive figure has one h1 and no label below 4.5:1', () => {
   expect(html).toMatch(/<h1[^>]*>Duo · le trajet d'un tap<\/h1>/);
   // #8c8c90 was 2.98:1 on the page and 3.23:1 on the plate
   expect(html).not.toMatch(/#8c8c90/i);
+  // One palette: nothing in the page follows the system's colour scheme or a stored theme
+  expect(html).not.toMatch(/prefers-color-scheme|color-scheme:\s*dark|localStorage/);
+  expect(html).toContain('<meta name="color-scheme" content="light">');
 });
