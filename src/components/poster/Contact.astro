@@ -87,9 +87,6 @@ const profiles = [
   }
   .wrap {
     position: relative;
-    max-width: 1360px;
-    margin-inline: auto;
-    padding-inline: clamp(20px, 3.2vw, 48px);
   }
   h2,
   h3,
@@ -102,38 +99,28 @@ const profiles = [
     list-style: none;
     padding: 0;
   }
-  .label {
-    font-family: var(--font-text);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1.4;
-  }
   .display {
-    font-family: var(--font-display);
-    font-weight: 900;
     line-height: 0.9;
-    letter-spacing: -0.03em;
-    text-transform: uppercase;
   }
 
   /* Decorative setting sun, kept clear of the text (hidden below 900px where it would sit under it) */
   .sun {
     position: absolute;
     right: -6%;
-    bottom: -62%;
-    width: min(46vw, 600px);
+    /* -30% of this taller block (it also holds "À propos") puts the disc behind the button, as on the poster */
+    bottom: -30%;
+    width: min(52vw, 640px);
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--color-brick);
+    opacity: 0.95;
     pointer-events: none;
   }
 
   h2 {
     position: relative;
     margin-top: 16px;
-    font-size: clamp(56px, 10.5vw, 168px);
+    font-size: clamp(60px, 11vw, 176px);
   }
   /* Ochre on indigo: large text only */
   h2 span {
@@ -157,9 +144,9 @@ const profiles = [
   .mail {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(22px, 3.2vw, 46px);
+    font-stretch: 78%;
+    font-size: clamp(22px, 3.3vw, 48px);
     line-height: 1.2;
-    overflow-wrap: anywhere;
     color: var(--color-sand);
     text-decoration: underline;
     text-decoration-thickness: 3px;
@@ -170,10 +157,10 @@ const profiles = [
     text-decoration-color: var(--color-sand);
   }
   .copy {
-    font-family: var(--font-text);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     min-height: 44px;
     padding: 8px 14px;
@@ -229,36 +216,15 @@ const profiles = [
     justify-self: end;
   }
   .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--font-display);
-    font-weight: 800;
     font-size: clamp(16px, 1.5vw, 20px);
-    letter-spacing: 0.02em;
-    line-height: 1.2;
-    text-transform: uppercase;
-    text-decoration: none;
-    white-space: nowrap;
     padding: 22px 28px;
     background: var(--color-ochre);
     border: 3px solid var(--color-ochre);
     color: var(--color-indigo);
-    transition:
-      transform 0.18s,
-      box-shadow 0.18s;
   }
   .btn:hover,
   .btn:focus-visible {
-    transform: translate(-4px, -4px);
     box-shadow: 6px 6px 0 var(--color-sand);
-  }
-  .arr {
-    display: inline-block;
-    transition: transform 0.18s;
-  }
-  .btn:hover .arr {
-    transform: translateX(4px);
   }
 
   .about {
@@ -279,12 +245,6 @@ const profiles = [
     outline-offset: 3px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .btn,
-    .arr {
-      transition: none;
-    }
-  }
   @media (max-width: 900px) {
     .grid {
       grid-template-columns: 1fr;
@@ -294,11 +254,6 @@ const profiles = [
     }
     .sun {
       display: none;
-    }
-  }
-  @media (max-width: 520px) {
-    .btn {
-      white-space: normal;
     }
   }
 </style>

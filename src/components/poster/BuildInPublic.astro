@@ -9,7 +9,6 @@ import type { Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
 import { site } from '../../config/site';
 import OutbreakFlowDiagram from './OutbreakFlowDiagram.astro';
-import WovenBand from './WovenBand.astro';
 
 interface Props {
   locale: Locale;
@@ -62,7 +61,6 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
     </div>
   </div>
 </section>
-<WovenBand tone="indigo" thin />
 
 <style is:global>
   /* Global but prefixed (.build): scoped styles would stamp an attribute on every element */
@@ -72,11 +70,6 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
     color: var(--color-indigo);
     padding-block: clamp(64px, 8vw, 120px);
   }
-  .build .wrap {
-    max-width: 1360px;
-    margin-inline: auto;
-    padding-inline: clamp(20px, 3.2vw, 48px);
-  }
   .build h2,
   .build h3,
   .build p,
@@ -85,29 +78,7 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
     margin: 0;
     color: inherit;
   }
-  .build .label {
-    font-family: var(--font-text);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1.4;
-  }
-  .build .display {
-    font-family: var(--font-display);
-    font-weight: 900;
-    line-height: 0.9;
-    letter-spacing: -0.03em;
-    text-transform: uppercase;
-  }
 
-  .build .head {
-    display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: 32px;
-    align-items: end;
-    margin-bottom: clamp(36px, 5vw, 64px);
-  }
   .build .status {
     display: inline-flex;
     align-items: center;
@@ -128,16 +99,11 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
   .build .title-block {
     container-type: inline-size;
   }
-  .build h2 {
-    font-size: min(128px, calc(100cqi / 9.3));
+  /* 7.15: the headline is 7em wide in condensed Archivo 900 (75%), plus a margin */
+  .build .title-block h2 {
+    font-size: min(clamp(54px, 9.2vw, 142px), calc(100cqi / 7.15));
     white-space: nowrap;
     hyphens: none;
-  }
-  .build .lead {
-    font-size: 18px;
-    line-height: 1.55;
-    max-width: 30em;
-    padding-bottom: 8px;
   }
 
   .build .grid {
@@ -169,6 +135,7 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
     line-height: 1.4;
   }
   .build .spec dt {
+    letter-spacing: 0.06em;
     padding-top: 2px;
   }
 
@@ -181,7 +148,8 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
   .build .follow h3 {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 24px;
+    font-stretch: 82%;
+    font-size: 22px;
     line-height: 1.05;
     text-transform: uppercase;
   }
@@ -191,28 +159,15 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
     margin-top: 8px;
   }
   .build .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
     margin-top: 16px;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 16px;
-    letter-spacing: 0.02em;
-    line-height: 1.2;
-    text-transform: uppercase;
-    text-decoration: none;
-    padding: 14px 18px;
+    font-size: 14px;
+    padding: 12px 16px;
     background: var(--color-ochre);
     border: 3px solid var(--color-ochre);
     color: var(--color-indigo);
-    transition:
-      transform 0.18s,
-      box-shadow 0.18s;
   }
   .build .btn:hover,
   .build .btn:focus-visible {
-    transform: translate(-4px, -4px);
     box-shadow: 6px 6px 0 var(--color-brick);
   }
   .build .btn:focus-visible {
@@ -224,13 +179,7 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
     margin-top: clamp(40px, 5vw, 72px);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .build .btn {
-      transition: none;
-    }
-  }
   @media (max-width: 1000px) {
-    .build .head,
     .build .grid {
       grid-template-columns: 1fr;
     }

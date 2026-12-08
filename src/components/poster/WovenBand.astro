@@ -1,68 +1,73 @@
 ---
 /**
- * A woven band, drawn in CSS only (repeating gradients). Decorative: hidden from
- * assistive technology. The motion layer finds every band by data-poster-band.
+ * The woven band that runs through the page: one repeated tile (a diamond, then four warp
+ * threads crossed by a weft). Decorative: hidden from assistive technology. The motion layer
+ * finds every band by data-poster-band.
+ *
+ * Drawn with CSS gradients only. An SVG tile in a data URI is shorter, but Lighthouse counts it
+ * as a request made before the first paint and the home page loses its performance score.
  */
 interface Props {
-  tone?: 'brick' | 'ochre' | 'indigo';
   thin?: boolean;
 }
-const { tone = 'indigo', thin = false } = Astro.props;
+const { thin = false } = Astro.props;
 ---
 
-<div class:list={['band', `band--${tone}`, { 'band--thin': thin }]} data-poster-band aria-hidden="true">
-</div>
+<div class:list={['band', { 'band--thin': thin }]} data-poster-band aria-hidden="true"></div>
 
 <style>
+  /* The tile is 2u wide and u high: a diamond in the first half, the threads in the second */
   .band {
-    --unit: 60px;
-    --base: var(--color-indigo);
-    --edge: var(--color-ochre);
-    --a: var(--color-ochre);
+    --u: 60px;
+    --i: var(--color-indigo);
+    --o: var(--color-ochre);
     --b: var(--color-brick);
-    --c: var(--color-sand);
-    height: var(--unit);
-    border-block: 4px solid var(--edge);
-    background:
-      /* weft: a single thread across the middle */
-      linear-gradient(var(--a), var(--a)) 0 50% / 100% 2px no-repeat,
-      /* warp: short vertical threads, colours swapped between the top and bottom halves */
-      repeating-linear-gradient(
-          90deg,
-          transparent 0 calc(var(--unit) * 0.1),
-          var(--c) 0 calc(var(--unit) * 0.233),
-          transparent 0 calc(var(--unit) * 0.333),
-          var(--b) 0 calc(var(--unit) * 0.466),
-          transparent 0 calc(var(--unit) * 0.5)
-        )
-        0 calc(var(--unit) * 0.07) / 100% 40% no-repeat,
-      repeating-linear-gradient(
-          90deg,
-          transparent 0 calc(var(--unit) * 0.1),
-          var(--b) 0 calc(var(--unit) * 0.233),
-          transparent 0 calc(var(--unit) * 0.333),
-          var(--c) 0 calc(var(--unit) * 0.466),
-          transparent 0 calc(var(--unit) * 0.5)
-        )
-        0 calc(100% - var(--unit) * 0.07) / 100% 40% no-repeat,
-      var(--base);
+    --s: var(--color-sand);
+    --t: transparent;
+    height: var(--u);
+    border-block: 4px solid var(--o);
+    background-color: var(--s);
+    background-repeat: repeat-x;
+    background-image:
+      /* weft: one ochre thread across the second half */
+      linear-gradient(90deg, var(--t) 50%, var(--o) 0),
+      /* warp: four threads, sand and brick, swapped between the top and the bottom rows */
+      linear-gradient(90deg, var(--t) 53.33%, var(--s) 0 60%, var(--t) 0 65%, var(--b) 0 71.67%, var(--t) 0 76.67%, var(--s) 0 83.33%, var(--t) 0 88.33%, var(--b) 0 95%, var(--t) 0),
+      linear-gradient(90deg, var(--t) 53.33%, var(--b) 0 60%, var(--t) 0 65%, var(--s) 0 71.67%, var(--t) 0 76.67%, var(--b) 0 83.33%, var(--t) 0 88.33%, var(--s) 0 95%, var(--t) 0),
+      /* the second half is plain indigo under the threads */
+      linear-gradient(90deg, var(--t) 50%, var(--i) 0),
+      /* diamond: three nested squares on their point, each cut by two diagonal bands */
+      linear-gradient(45deg, var(--i) 28.33%, var(--t) 0 71.67%, var(--i) 0),
+      linear-gradient(135deg, var(--i) 28.33%, var(--t) 0 71.67%, var(--i) 0),
+      linear-gradient(45deg, var(--o) 38.33%, var(--t) 0 61.67%, var(--o) 0),
+      linear-gradient(135deg, var(--o) 38.33%, var(--t) 0 61.67%, var(--o) 0),
+      linear-gradient(45deg, var(--b) 45%, var(--t) 0 55%, var(--b) 0),
+      linear-gradient(135deg, var(--b) 45%, var(--t) 0 55%, var(--b) 0);
+    background-position:
+      0 calc(var(--u) * 29 / 60),
+      0 calc(var(--u) / 15),
+      0 calc(var(--u) * 32 / 60),
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0;
+    background-size:
+      calc(var(--u) * 2) calc(var(--u) / 30),
+      calc(var(--u) * 2) calc(var(--u) * 0.4),
+      calc(var(--u) * 2) calc(var(--u) * 0.4),
+      calc(var(--u) * 2) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u);
   }
   .band--thin {
-    --unit: 30px;
+    --u: 30px;
     border-block-width: 3px;
-  }
-  .band--brick {
-    --base: var(--color-brick);
-    --edge: var(--color-indigo);
-    --a: var(--color-ochre);
-    --b: var(--color-indigo);
-    --c: var(--color-sand);
-  }
-  .band--ochre {
-    --base: var(--color-ochre);
-    --edge: var(--color-indigo);
-    --a: var(--color-indigo);
-    --b: var(--color-brick);
-    --c: var(--color-sand);
   }
 </style>

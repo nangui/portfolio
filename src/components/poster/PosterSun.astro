@@ -16,16 +16,12 @@ const { class: className } = Astro.props;
     width: clamp(180px, 30vw, 430px);
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(
-      circle at 38% 34%,
-      color-mix(in srgb, var(--color-ochre) 70%, var(--color-cream)) 0%,
-      var(--color-ochre) 46%,
-      color-mix(in srgb, var(--color-ochre) 86%, var(--color-brick)) 100%
-    );
+    /* A flat disc, as printed on the poster */
+    background: var(--color-ochre);
   }
   @media (max-width: 900px) {
     .poster-sun {
-      width: clamp(150px, 44vw, 320px);
+      width: 44vw;
     }
   }
 </style>

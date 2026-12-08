@@ -1,4 +1,5 @@
 ---
+import '../../styles/poster.css';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Hero from '@components/poster/Hero.astro';
 import Days21 from '@components/poster/Days21.astro';
@@ -19,7 +20,7 @@ const locale: Locale = isValidLocale(localeParam || '') ? (localeParam as Locale
 const { seo } = homeCopy[locale];
 ---
 
-<BaseLayout title={seo.title} description={seo.description} locale={locale}>
+<BaseLayout title={seo.title} description={seo.description} locale={locale} displayPreload={[900]}>
   <Hero locale={locale} />
   <Days21 locale={locale} />
   <Work locale={locale} />

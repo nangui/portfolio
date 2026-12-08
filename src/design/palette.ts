@@ -21,6 +21,8 @@ export interface TextPair {
 export const textPairs: ReadonlyArray<TextPair> = [
   { fg: 'ink', bg: 'sand', large: false },
   { fg: 'ink', bg: 'cream', large: false },
+  { fg: 'indigo', bg: 'cream', large: false },
+  { fg: 'brickDark', bg: 'cream', large: false },
   { fg: 'indigo', bg: 'sand', large: false },
   { fg: 'cream', bg: 'indigo', large: false },
   { fg: 'sand', bg: 'indigo', large: false },
