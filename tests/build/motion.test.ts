@@ -55,8 +55,27 @@ for (const locale of ['fr', 'en'] as const) {
     expect(html).toMatch(/id="copy-status"[^>]*aria-live="polite"/);
     expect(html).toContain(`data-copied-label="${locale === 'fr' ? 'Adresse copiée' : 'Address copied'}"`);
   });
+
+  test(`${locale}: the first render is the hero's, decided in the head and never on a reload or an anchor`, () => {
+    const head = html.slice(0, html.indexOf('</head>'));
+    const inline = [...head.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((code) => code.includes('render-later'));
+    expect(inline).toBeDefined();
+    expect(inline).toContain("nav.type === 'navigate'");
+    expect(inline).toContain('!location.hash');
+    expect(inline).toContain("CSS.supports('content-visibility', 'auto')");
+    // The class is set before the stylesheets are read, so before anything is laid out
+    expect(head.indexOf('render-later')).toBeLessThan(head.indexOf('rel="stylesheet"'));
+    const css = [...html.matchAll(/<link rel="stylesheet" href="\/_astro\/([^"]+)"/g)]
+      .map((m) => readFileSync(join(STATIC_DIR, '_astro', m[1]), 'utf8'))
+      .join('');
+    expect(css).toMatch(/html\.render-later main>\*\+\*,html\.render-later \.site-footer\{content-visibility:auto/);
+    // and the motion script is what renders the rest
+    expect(readFileSync(join(STATIC_DIR, '_astro', entry!), 'utf8')).toContain('render-later');
+  });
 }
 
-test('the offer page does not load the motion script', () => {
+test('the offer page does not load the motion script, and is rendered in one go', () => {
+  expect(readPage('fr/offre/index.html')).not.toContain('classList.add("render-later")');
+  expect(readPage('fr/offre/index.html')).not.toContain("classList.add('render-later')");
   expect(readPage('fr/offre/index.html')).not.toMatch(/src="\/_astro\/index\.astro/);
 });

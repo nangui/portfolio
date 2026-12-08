@@ -21,6 +21,20 @@ const { seo } = homeCopy[locale];
 ---
 
 <BaseLayout title={seo.title} description={seo.description} locale={locale} displayPreload={[900]}>
+  <Fragment slot="head">
+    <!-- First render: the hero only (poster.css, html.render-later). The sections under it are
+         rendered right after, one per frame, by scripts/motion/render.ts. Not on a reload, a
+         back navigation or a link to an anchor: there the browser needs the real heights at once
+         to put the page where it was. -->
+    <script is:inline>
+      (function () {
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (nav && nav.type === 'navigate' && !location.hash && window.CSS && CSS.supports('content-visibility', 'auto')) {
+          document.documentElement.classList.add('render-later');
+        }
+      })();
+    </script>
+  </Fragment>
   <Hero locale={locale} />
   <Days21 locale={locale} />
   <Work locale={locale} />

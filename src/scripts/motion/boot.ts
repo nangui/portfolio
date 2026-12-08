@@ -8,6 +8,7 @@
 import { initCopyEmail } from './copy';
 import { upgradePlan, type MotionEnv } from './gate';
 import { startScrollMotions } from './light';
+import { renderRest } from './render';
 import { onFirstInteraction, onIdle } from './schedule';
 
 type DeviceNavigator = Navigator & {
@@ -40,6 +41,8 @@ const plan = upgradePlan({ ...env, webgl: true });
 const later = env.coarsePointer ? onFirstInteraction : onIdle;
 
 initCopyEmail();
+// For every visitor, reduced motion included: it is rendering, not motion
+const rendered = renderRest();
 
 if (plan.motion) {
   startScrollMotions();
@@ -54,6 +57,8 @@ if (plan.motion) {
           import('lenis'),
           import('./interactions'),
         ]);
+      // ScrollTrigger measures the page: not before it is laid out in full
+      await rendered;
       initInteractions(gsap, ScrollTrigger, SplitText, { Lenis });
     } catch {
       // Offline or a blocked request: the page stays as it is, complete and readable

@@ -140,3 +140,14 @@ html.lenis body {
   background: transparent;
   box-shadow: 0 0 0 1px var(--color-ochre);
 }
+
+/* First render of the home page. While <html> has .render-later (set in the head, see
+   pages/[locale]/index.astro), what is under the hero is not laid out until it comes near the
+   screen: the first frame costs the hero, not the whole page. scripts/motion/render.ts then
+   renders each block, one per frame, and removes the class: after a few frames the page is
+   exactly what it is without this rule. */
+html.render-later main > * + *,
+html.render-later .site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
+}
