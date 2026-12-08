@@ -257,6 +257,15 @@ textarea,
 .prose > :is(p, ul, ol, blockquote) {
   max-width: var(--measure);
 }
+/* A quote is set larger, in another face: its own `ch` would take it past the text around it.
+   34.5rem is the measure of the 18px text. */
+.prose > blockquote {
+  max-width: min(var(--measure), 34.5rem);
+}
+/* A word longer than the line (a URL) breaks rather than leave the page */
+.prose :is(p, li) {
+  overflow-wrap: anywhere;
+}
 .prose > pre,
 .prose > .code-block,
 .prose > figure,

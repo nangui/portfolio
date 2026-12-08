@@ -698,6 +698,10 @@ const slug = Astro.params.slug;
   .pj-proof h2 {
     color: var(--color-ochre);
   }
+  /* The running text of the proof keeps the reading measure; the large line takes the block */
+  .pj-proof > p:not(.pj-proof-lead) {
+    max-width: var(--measure);
+  }
   .pj-proof-lead {
     font-family: var(--font-display);
     font-weight: 800;
