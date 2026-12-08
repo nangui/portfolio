@@ -90,7 +90,7 @@ const ogImageType = getImageType(resolvedOgImage);
 ---
 
 <!doctype html>
-<html lang={htmlLang} class="no-js" data-theme="dark">
+<html lang={htmlLang} class="no-js">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -101,13 +101,13 @@ const ogImageType = getImageType(resolvedOgImage);
       name="robots"
       content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
     />
-    <meta name="theme-color" content="#0F1117" />
+    <meta name="theme-color" content="#1B1F5E" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- Self-hosted fonts: preload the latin file of each family. Both are variable fonts (one file
          per subset for every weight), and Astro records a single weight per preloaded file, so the
          filter matches on style and subset rather than on a weight -->
-    <Font cssVariable="--font-inter" preload={[{ style: 'normal', subset: 'latin' }]} />
-    <Font cssVariable="--font-space-grotesk" preload={[{ style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-text" preload={[{ style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-display" preload={[{ style: 'normal', subset: 'latin' }]} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -196,14 +196,6 @@ const ogImageType = getImageType(resolvedOgImage);
     <!-- Remove no-js class si JavaScript est activé -->
     <script is:inline>
       document.documentElement.classList.remove('no-js');
-      
-      // Initialize theme before page renders to prevent flash
-      (function() {
-        const stored = localStorage.getItem('theme');
-        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-        const theme = stored || (prefersLight ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
     </script>
     
   </head>

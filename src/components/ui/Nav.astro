@@ -1,6 +1,5 @@
 ---
 import LanguageSwitcher from '@components/i18n/LanguageSwitcher.astro';
-import ThemeToggle from '@components/ui/ThemeToggle.astro';
 import { defaultLocale, locales, localeCodes, offerLocale, type Locale } from '@i18n/config';
 import { getTranslation } from '@i18n/translations';
 import { formatPath, getLocaleSwitchPath } from '@i18n/utils';
@@ -23,7 +22,6 @@ const openMenuLabel = getTranslation('nav', 'openMenu', locale);
 const closeMenuLabel = getTranslation('nav', 'closeMenu', locale);
 const navLabel = locale === 'fr' ? 'Navigation principale' : 'Main navigation';
 const contactLabel = getTranslation('hero', 'ctaContact', locale);
-const themeLabel = locale === 'fr' ? 'Thème' : 'Theme';
 const languageLabel = locale === 'fr' ? 'Langue' : 'Language';
 const currentPathname = Astro.url.pathname;
 const homePath = formatPath('/', locale);
@@ -108,7 +106,6 @@ const contactHref = buildHref('#contact');
         <span class="h-5 w-px bg-border-light" aria-hidden="true"></span>
 
         <div class="flex items-center gap-1">
-          <ThemeToggle />
           <LanguageSwitcher currentLocale={locale} currentPath={Astro.url.pathname} />
         </div>
 
@@ -185,11 +182,6 @@ const contactHref = buildHref('#contact');
                 {localeCodes[targetLocale]}
               </a>
             ))}
-          </div>
-
-          <div class="flex items-center gap-1 rounded-full border border-border-default pl-4 pr-1 text-sm text-secondary">
-            <span>{themeLabel}</span>
-            <ThemeToggle />
           </div>
         </div>
       </div>

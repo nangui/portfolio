@@ -56,22 +56,23 @@ export default defineConfig({
   // preloaded fonts are used when they arrive in time, and from cache on the next pages otherwise.
   fonts: [
     {
-      name: 'Inter',
-      cssVariable: '--font-inter',
+      name: 'Archivo',
+      cssVariable: '--font-display',
       provider: fontProviders.google(),
-      weights: [400, 500, 600],
+      // Weights only: the Astro Fonts API google provider exposes no width (wdth) axis
+      weights: [700, 800, 900],
       styles: ['normal'],
-      subsets: ['latin', 'latin-ext'],
+      subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
       display: 'optional',
     },
     {
-      name: 'Space Grotesk',
-      cssVariable: '--font-space-grotesk',
+      name: 'Instrument Sans',
+      cssVariable: '--font-text',
       provider: fontProviders.google(),
-      weights: [500, 600, 700],
+      weights: [400, 500, 600],
       styles: ['normal'],
-      subsets: ['latin', 'latin-ext'],
+      subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
       display: 'optional',
     },
@@ -93,8 +94,6 @@ export default defineConfig({
     shikiConfig: {
       themes: {
         light: 'github-light',
-        // github-dark-default keeps code comments readable (4.5:1+); github-dark comments were 3:1
-        dark: 'github-dark-default',
       },
       defaultColor: false,
       wrap: true,
