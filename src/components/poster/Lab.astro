@@ -2,7 +2,7 @@
 /**
  * "Le labo": personal experiments, never client missions. One poster per lab entry of the
  * locale, in order, with its status badge; figures and links come from the entry (its README).
- * OutbreakFlow has its own section (BuildInPublic), so it is left out here. Then the Duo line.
+ * OutbreakFlow has its own section (BuildInPublic), so it is left out here. Then the Kola Duo line.
  */
 import { getCollection } from 'astro:content';
 import type { Locale } from '@i18n/config';
@@ -81,6 +81,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <p class="duo">
       {lab.duo.text}
       <a class="more" href={`/${locale}/projects/duo`}>{lab.duo.linkLabel}<span aria-hidden="true"> →</span></a>
+      <a class="more" href="https://koladuo.app" target="_blank" rel="noopener">
+        koladuo.app
+        <span class="sr-only">{` (${lab.newTab})`}</span>
+        <span aria-hidden="true"> ↗</span>
+      </a>
     </p>
     <p class="label note">{lab.note}</p>
   </div>

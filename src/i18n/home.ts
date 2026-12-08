@@ -323,8 +323,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       entryLabel: 'Expérience',
       newTab: 's’ouvre dans un nouvel onglet',
       duo: {
-        text: "Duo — une application mobile de budget à deux, conçue comme un jeu coopératif (Expo, Supabase). Projet personnel, en cours de revue chez Apple avant sa sortie sur l'App Store.",
-        linkLabel: "Lire la fiche de Duo",
+        text: "Kola Duo — une application mobile de budget à deux, conçue comme un jeu coopératif (Expo, Supabase). Projet personnel : bêta ouverte sur iPhone, en revue chez Apple pour l'App Store.",
+        linkLabel: "Lire la fiche de Kola Duo",
       },
     },
     build: {
@@ -644,8 +644,8 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       entryLabel: 'Experiment',
       newTab: 'opens in a new tab',
       duo: {
-        text: 'Duo — a mobile budgeting app for two, designed as a cooperative game (Expo, Supabase). A personal project, in review with Apple ahead of its App Store release.',
-        linkLabel: 'Read about Duo',
+        text: 'Kola Duo — a mobile budgeting app for two, designed as a cooperative game (Expo, Supabase). A personal project: open beta on iPhone, in review with Apple for the App Store.',
+        linkLabel: 'Read about Kola Duo',
       },
     },
     build: {
