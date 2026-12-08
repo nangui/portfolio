@@ -178,6 +178,89 @@ html.lenis body {
   box-shadow: 0 0 0 1px var(--color-ochre);
 }
 
+/* The sun. --sun-halo is the same ochre, thinner and thinner: no new hue. */
+:root {
+  --sun-halo: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-ochre) 55%, transparent) 0 62%,
+    color-mix(in srgb, var(--color-ochre) 30%, transparent) 74%,
+    color-mix(in srgb, var(--color-ochre) 12%, transparent) 88%,
+    transparent 100%
+  );
+}
+/* The travelling sun (SunTravel.astro, scripts/motion/sun.ts): one layer over the page, above
+   every background and under every text (the sections give their text z-index 2). */
+/* As wide as the window and as tall as the sun's journey (the script sets the height). What
+   goes past its edge is cut, not scrolled to: along the calendar the sun is half in the margin. */
+.sun-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  overflow: clip;
+  z-index: 1;
+  pointer-events: none;
+}
+/* Sized once to the hero disc (the script sets --d); after that only `transform` changes.
+   Hidden until the script has measured where it rests: until then the hero's own disc shows. */
+.sun {
+  --d: 0px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d);
+  height: var(--d);
+  visibility: hidden;
+  will-change: transform;
+}
+html.sun-live .sun {
+  visibility: visible;
+}
+html.sun-live [data-poster-sun] {
+  visibility: hidden;
+}
+.sun > span {
+  position: absolute;
+  border-radius: 50%;
+}
+.sun-disc {
+  inset: 0;
+  background: var(--color-ochre);
+}
+/* The halo breathes out and in, twice, when the sun appears, then holds still: nothing on the
+   page moves by itself for more than five seconds (WCAG 2.2.2). The disc edge is at 62.5% of
+   the gradient's radius. */
+.sun-halo {
+  inset: -30%;
+  background: var(--sun-halo);
+  filter: blur(calc(var(--d) * 0.025));
+  animation: sun-breathe 1.2s ease-in-out 4 alternate;
+}
+@keyframes sun-breathe {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.07);
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-layer {
+    display: none;
+  }
+}
+@media print {
+  .sun-layer {
+    display: none;
+  }
+  html.sun-live [data-poster-sun] {
+    visibility: visible;
+  }
+}
+
 /* First render of the home page. While <html> has .render-later (set in the head, see
    pages/[locale]/index.astro), what is under the hero is not laid out until it comes near the
    screen: the first frame costs the hero, not the whole page. scripts/motion/render.ts then

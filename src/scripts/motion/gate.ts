@@ -4,28 +4,18 @@
  */
 export type MotionEnv = {
   reducedMotion: boolean;
-  webgl: boolean;
   coarsePointer: boolean;
-  saveData: boolean;
-  /** navigator.deviceMemory in GB. Chromium only: absent in Safari and Firefox. */
-  deviceMemory?: number;
 };
 
 export type MotionPlan = {
-  /** Animations (the scroll motions, GSAP, Lenis) */
+  /** Animations (the scroll motions, the sun, GSAP, Lenis) */
   motion: boolean;
-  /** When the WebGL scene may load, if at all */
-  webgl: 'none' | 'idle' | 'first-interaction';
+  /** When GSAP, Lenis and the micro-interactions load, if at all */
+  load: 'none' | 'idle' | 'first-interaction';
 };
 
-/** A device is weak at 2 GB or less. An unknown memory is not counted as weak. */
-const WEAK_DEVICE_MEMORY = 2;
-
 export function upgradePlan(env: MotionEnv): MotionPlan {
-  if (env.reducedMotion) return { motion: false, webgl: 'none' };
-
-  const weak = env.deviceMemory !== undefined && env.deviceMemory <= WEAK_DEVICE_MEMORY;
-  if (!env.webgl || env.saveData || weak) return { motion: true, webgl: 'none' };
-
-  return { motion: true, webgl: env.coarsePointer ? 'first-interaction' : 'idle' };
+  if (env.reducedMotion) return { motion: false, load: 'none' };
+  // On a touch screen nothing heavy is loaded before the visitor does something
+  return { motion: true, load: env.coarsePointer ? 'first-interaction' : 'idle' };
 }

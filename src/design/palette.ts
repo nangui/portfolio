@@ -30,6 +30,8 @@ export const textPairs: ReadonlyArray<TextPair> = [
   { fg: 'indigo', bg: 'ochre', large: false },
   { fg: 'cream', bg: 'brickDark', large: false },
   { fg: 'brickDark', bg: 'sand', large: false },
+  // Hero copy while the travelling sun passes behind it
+  { fg: 'ink', bg: 'ochre', large: false },
 ];
 
 const channel = (value: number): number => {

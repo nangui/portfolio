@@ -27,9 +27,11 @@ export function afterNextFrame(cb: () => void): void {
   requestAnimationFrame(() => setTimeout(cb, 0));
 }
 
-const INTERACTIONS = ['scroll', 'pointerdown', 'touchstart', 'keydown'] as const;
+// What the visitor does, not what the browser does: a `scroll` event also comes from a link to
+// an anchor (/fr#contact) and from a reloaded page going back to where it was
+const INTERACTIONS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
 
-/** Runs `cb` once, at the visitor's first scroll, press, touch or key. Passive listeners. */
+/** Runs `cb` once, at the visitor's first wheel, touch, press or key. Passive listeners. */
 export function onFirstInteraction(cb: () => void): void {
   let done = false;
   const run = () => {
@@ -39,4 +41,23 @@ export function onFirstInteraction(cb: () => void): void {
     cb();
   };
   for (const type of INTERACTIONS) window.addEventListener(type, run, { passive: true });
+}
+
+/**
+ * Runs `cb` once the page has not scrolled for `quiet` ms: at once (after `quiet`) on a page
+ * at rest, and after the end of a scroll in progress, such as the browser's own smooth scroll
+ * to an anchor.
+ */
+export function whenScrollRests(cb: () => void, quiet = 160): void {
+  let timer: ReturnType<typeof setTimeout>;
+  const done = () => {
+    window.removeEventListener('scroll', wait);
+    cb();
+  };
+  const wait = () => {
+    clearTimeout(timer);
+    timer = setTimeout(done, quiet);
+  };
+  window.addEventListener('scroll', wait, { passive: true });
+  wait();
 }

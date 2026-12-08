@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
 import { renderRest } from '../../src/scripts/motion/render';
 
@@ -59,4 +60,14 @@ test('renderRest does nothing when the page was rendered in full (reload, anchor
   const { blocks } = page(2, false);
   await renderRest();
   expect(blocks.map((block) => block.style.contentVisibility)).toEqual([undefined, undefined]);
+});
+
+test('the boot script renders the rest of the page before anything that can throw', () => {
+  const boot = readFileSync('src/scripts/motion/boot.ts', 'utf8');
+  const body = boot.slice(boot.lastIndexOf("from './schedule';"));
+  const render = body.indexOf('renderRest()');
+  expect(render).toBeGreaterThan(-1);
+  for (const call of ['upgradePlan(', 'matchMedia(', 'initCopyEmail(', 'startScrollMotions(']) {
+    expect(body.indexOf(call), call).toBeGreaterThan(render);
+  }
 });

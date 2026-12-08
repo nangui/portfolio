@@ -1,24 +1,21 @@
 import { expect, test } from 'vitest';
 import { upgradePlan, type MotionEnv } from '../../src/scripts/motion/gate';
 
-const base: MotionEnv = { reducedMotion: false, webgl: true, coarsePointer: false, saveData: false, deviceMemory: 8 };
+const base: MotionEnv = { reducedMotion: false, coarsePointer: false };
 
 test('reduced motion turns everything off', () => {
-  expect(upgradePlan({ ...base, reducedMotion: true })).toEqual({ motion: false, webgl: 'none' });
+  expect(upgradePlan({ ...base, reducedMotion: true })).toEqual({ motion: false, load: 'none' });
+  expect(upgradePlan({ reducedMotion: true, coarsePointer: true })).toEqual({ motion: false, load: 'none' });
 });
 
-test('desktop loads WebGL when idle', () => expect(upgradePlan(base).webgl).toBe('idle'));
-
-test('touch devices wait for the first interaction', () =>
-  expect(upgradePlan({ ...base, coarsePointer: true }).webgl).toBe('first-interaction'));
-
-test('no WebGL, data saver or a weak device keep the CSS version', () => {
-  expect(upgradePlan({ ...base, webgl: false }).webgl).toBe('none');
-  expect(upgradePlan({ ...base, saveData: true }).webgl).toBe('none');
-  expect(upgradePlan({ ...base, deviceMemory: 2 }).webgl).toBe('none');
-  expect(upgradePlan({ ...base, webgl: false }).motion).toBe(true);
+test('a computer loads the interactions when idle', () => {
+  expect(upgradePlan(base)).toEqual({ motion: true, load: 'idle' });
 });
 
-test('an unknown device memory (Safari, Firefox) is not a weak device', () => {
-  expect(upgradePlan({ ...base, deviceMemory: undefined }).webgl).toBe('idle');
+test('a touch screen waits for the first interaction', () => {
+  expect(upgradePlan({ ...base, coarsePointer: true })).toEqual({ motion: true, load: 'first-interaction' });
+});
+
+test('the plan knows nothing of WebGL any more: the sun is CSS', () => {
+  expect(Object.keys(upgradePlan(base)).sort()).toEqual(['load', 'motion']);
 });

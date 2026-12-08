@@ -1,18 +1,17 @@
 /**
- * The four scroll motions of the approved mockup, in plain DOM code (IntersectionObserver and
+ * The scroll motions that need no library, in plain DOM code (IntersectionObserver and
  * requestAnimationFrame): they run as soon as the page boots, before and without GSAP.
- *   1. the hero sun drifts up while the page scrolls;
- *   2. the hero numeral counts 01, 02 … 21;
- *   3. the 21 calendar cells come in one after the other;
- *   4. the poster figures count up from 0.
+ *   1. the hero numeral counts 01, 02 … 21;
+ *   2. the 21 calendar cells come in one after the other;
+ *   3. the poster figures count up from 0;
+ *   4. the sun travels from the hero to day 21 (sun.ts), once the page is laid out in full.
  * Values are the mockup's (docs/superpowers/specs/assets/2026-12-08-page-c-affiche.html).
  * Never called when the visitor asks for reduced motion.
  */
 import { countValue, padStep, parseFigure } from './figures';
 import { afterNextFrame } from './schedule';
+import { startSun } from './sun';
 
-const SUN_MAX_SCROLL = 900;
-const SUN_FACTOR = 0.14;
 const STEP_MS = 55;
 const COUNT_MS = 900;
 const VISIBLE = 0.25;
@@ -24,28 +23,12 @@ export function readScrollFrom(reader: () => number): void {
   readScroll = reader;
 }
 
-function sunParallax(): void {
-  const sun = document.querySelector<HTMLElement>('[data-poster-sun]');
-  if (!sun) return;
-  let queued = false;
-  const move = () => {
-    queued = false;
-    sun.style.transform = `translateY(${-Math.min(readScroll(), SUN_MAX_SCROLL) * SUN_FACTOR}px)`;
-  };
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(move);
-    },
-    { passive: true },
-  );
-  // A page reloaded half-way down starts with the sun where the scroll puts it. Read after
-  // the first frame: scrollY needs the layout
-  afterNextFrame(() => {
-    if (window.scrollY > 0) move();
-  });
+/**
+ * The sun measures the hero and the calendar: it starts when the whole page is laid out
+ * (`ready`, see render.ts), after a frame, so that nothing is measured while the script boots.
+ */
+export function startSunWhen(ready: Promise<void>): void {
+  void ready.then(() => afterNextFrame(() => startSun(() => readScroll())));
 }
 
 /**
@@ -105,10 +88,8 @@ function prepareCalendar(calendar: HTMLElement): HTMLElement[] {
   return days;
 }
 
-/** Starts the four motions. */
+/** Starts the count, the cascade and the count-ups. */
 export function startScrollMotions(): void {
-  sunParallax();
-
   // The count starts at once, as in the mockup. Measured: it adds no largest-contentful-paint
   // entry (same element, same size in tabular figures), so it does not need to wait.
   const stepped = document.querySelector<HTMLElement>('[data-count-step]');

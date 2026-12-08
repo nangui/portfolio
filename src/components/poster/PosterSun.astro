@@ -1,7 +1,9 @@
 ---
 /**
- * The poster sun: a CSS disc with a fixed aspect-ratio, sized by its parent, so the WebGL
- * scene (later task) can sit exactly on top of it. Exactly one per page (data-poster-sun).
+ * The poster sun, in the hero: a CSS disc with its halo, sized by its parent. Exactly one per
+ * page (data-poster-sun). It is what shows without JavaScript and under reduced motion. With
+ * motion, the travelling sun (SunTravel.astro) takes its place, at the same spot and size,
+ * then leaves for day 21.
  */
 interface Props {
   class?: string;
@@ -12,10 +14,21 @@ const { class: className } = Astro.props;
 <div class:list={['poster-sun', className]} data-poster-sun aria-hidden="true"></div>
 
 <style>
-  /* A flat disc, as printed on the poster. Whoever places it gives it its width. */
+  /* A flat disc, as printed on the poster. Whoever places it gives it its width.
+     The halo (poster.css, .sun-halo) is the same ochre, soft, around it. */
   .poster-sun {
+    position: relative;
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--color-ochre);
+  }
+  .poster-sun::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--sun-halo);
+    filter: blur(8px);
   }
 </style>

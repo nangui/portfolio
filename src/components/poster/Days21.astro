@@ -39,7 +39,11 @@ const days = homeCopy[locale].days;
             <ol class="week-days" start={week.cells[0].day} aria-labelledby={`week-${index + 1}`}>
               {week.cells.map((cell) => (
                 <li class={`day p${cell.phase}`} data-day={cell.day}>
-                  {cell.phase === 6 && <span class="deco" aria-hidden="true" />}
+                  {cell.phase === 6 && (
+                    <span class="deco" aria-hidden="true">
+                      <span class="dock" data-sun-dock />
+                    </span>
+                  )}
                   <span class="sr-only">{`${days.dayName} ${cell.day}, `}</span>
                   <span class="n" aria-hidden="true"><small>{days.dayPrefix}</small>{cell.day}</span>
                   <span class="l">{cell.label}</span>
@@ -271,11 +275,38 @@ const days = homeCopy[locale].days;
     border-radius: 50%;
     background: var(--color-brick);
   }
+  /* Where the sun comes to rest: on the brick disc, like a second, smaller print pass.
+     Only measured, except under reduced motion, where it is the still sun of day 21. */
+  .dock {
+    position: absolute;
+    right: 4%;
+    top: 0;
+    margin-top: 4%;
+    width: 48%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock {
+      visibility: visible;
+      background: var(--color-ochre);
+    }
+  }
+  /* The travelling sun passes at z-index 1: over the cells' colours, under what is written */
+  .head > *,
+  .week-head,
+  .phases,
+  .owned {
+    position: relative;
+    z-index: 2;
+  }
   .sw.p6 {
     background: radial-gradient(circle at 100% 0, var(--color-brick) 62%, var(--color-ochre) 0);
   }
   .day > :not(.deco) {
     position: relative;
+    z-index: 2;
   }
 
   /* Steps */
@@ -428,6 +459,17 @@ const days = homeCopy[locale].days;
     .day {
       padding: 3px 1px;
       aspect-ratio: 1;
+    }
+    /* A cell is 45px wide: a larger brick disc, and a sun that fills it, to be seen */
+    .deco::before {
+      right: -34%;
+      top: -34%;
+      width: 112%;
+    }
+    .dock {
+      right: 2%;
+      margin-top: 2%;
+      width: 60%;
     }
     /* Sized so that two digits fit the narrowest cell (320px wide screens) */
     .n {

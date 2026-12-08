@@ -7,6 +7,7 @@ import Work from '@components/poster/Work.astro';
 import Lab from '@components/poster/Lab.astro';
 import Offers from '@components/poster/Offers.astro';
 import Contact from '@components/poster/Contact.astro';
+import SunTravel from '@components/poster/SunTravel.astro';
 import { isValidLocale, defaultLocale, type Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
 
@@ -29,11 +30,20 @@ const { seo } = homeCopy[locale];
       (function () {
         var nav = performance.getEntriesByType('navigation')[0];
         if (nav && nav.type === 'navigate' && !location.hash && window.CSS && CSS.supports('content-visibility', 'auto')) {
-          document.documentElement.classList.add('render-later');
+          var root = document.documentElement;
+          root.classList.add('render-later');
+          // Safety net: if the motion script never runs (blocked, failed, an error at boot),
+          // the page is rendered in full shortly after the load all the same
+          addEventListener('load', function () {
+            setTimeout(function () {
+              root.classList.remove('render-later');
+            }, 1500);
+          });
         }
       })();
     </script>
   </Fragment>
+  <SunTravel slot="overlay" />
   <Hero locale={locale} />
   <Days21 locale={locale} />
   <!-- The offer comes right after the proof; the lab, with OutbreakFlow, after the offer -->

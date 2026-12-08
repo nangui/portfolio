@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { readPage } from './helpers';
 
 const STATIC_DIR = join(process.cwd(), '.vercel', 'output', 'static');
-const HEAVY = /gsap|ScrollTrigger|SplitText|lenis|interactions|three/i;
+const HEAVY = /gsap|ScrollTrigger|SplitText|lenis|interactions/i;
 
 /** Files a script loads before it runs: its static imports, followed recursively. */
 function staticImports(file: string, seen = new Set<string>()): Set<string> {
@@ -47,7 +47,29 @@ for (const locale of ['fr', 'en'] as const) {
     for (const name of ['gsap', 'ScrollTrigger', 'SplitText', 'lenis', 'interactions']) {
       expect(code).toMatch(new RegExp(`import\\(["'\`]\\./${name}\\.`));
     }
-    expect(code).toContain('poster:webgl');
+  });
+
+  test(`${locale}: no WebGL hook is left: the sun is CSS`, () => {
+    const initial = scripts.flatMap((file) => [...staticImports(file)]);
+    for (const file of initial) {
+      const code = readFileSync(join(STATIC_DIR, '_astro', file), 'utf8');
+      expect(code).not.toContain('poster:webgl');
+      expect(code).not.toMatch(/getContext\(["']webgl/);
+    }
+    expect(html).not.toMatch(/<canvas[\s>]/);
+  });
+
+  test(`${locale}: one still sun in the hero, one travelling sun outside <main>, a dock in day 21`, () => {
+    expect(html.match(/data-poster-sun/g)).toHaveLength(1);
+    expect(html.match(/data-sun(?=[\s>])/g)).toHaveLength(1);
+    expect(html.match(/data-sun-dock/g)).toHaveLength(1);
+    const layer = html.indexOf('class="sun-layer"');
+    expect(layer).toBeGreaterThan(html.indexOf('<body'));
+    expect(layer).toBeLessThan(html.indexOf('<main'));
+    expect(html.slice(layer - 5, layer + 60)).toContain('aria-hidden="true"');
+    // The dock is in the cell of day 21
+    const day21 = html.match(/<li[^>]*data-day="21"[\s\S]*?<\/li>/)?.[0] ?? '';
+    expect(day21).toContain('data-sun-dock');
   });
 
   test(`${locale}: the calendar and the copy button carry their hooks`, () => {
@@ -63,6 +85,8 @@ for (const locale of ['fr', 'en'] as const) {
     expect(inline).toContain("nav.type === 'navigate'");
     expect(inline).toContain('!location.hash');
     expect(inline).toContain("CSS.supports('content-visibility', 'auto')");
+    // Safety net: without the motion script the class still goes, after the load
+    expect(inline).toMatch(/addEventListener\('load'[\s\S]*setTimeout\([\s\S]*classList\.remove\('render-later'\)/);
     // The class is set before the stylesheets are read, so before anything is laid out
     expect(head.indexOf('render-later')).toBeLessThan(head.indexOf('rel="stylesheet"'));
     const css = [...html.matchAll(/<link rel="stylesheet" href="\/_astro\/([^"]+)"/g)]

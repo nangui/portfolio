@@ -225,9 +225,10 @@ const ogImageType = getImageType(resolvedOgImage);
     <slot name="head" />
   </head>
   <body>
-    <!-- Skip to main content link for keyboard navigation -->
-    <!-- Above the navigation bar (z-index 50), which would otherwise cover it -->
+    {/* Skip link: styled in global.css, above the navigation bar, which would otherwise cover it */}
     <a href="#main-content" class="skip-link">{skipToContent}</a>
+    {/* What a page lays over itself, outside the main element (the home page's travelling sun) */}
+    <slot name="overlay" />
     <Nav locale={locale} />
     <main id="main-content" role="main">
       <slot />

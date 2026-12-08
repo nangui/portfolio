@@ -118,7 +118,7 @@ const availability = availabilityText(locale);
   }
   .numeral {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     width: 0.836em;
     height: 0.7em;
     /* room for the sun, which rises 0.115em above the numeral */
@@ -163,7 +163,7 @@ const availability = availabilityText(locale);
     white-space: nowrap;
   }
   /* The sun: 0.63em, centred on the ink of the "1", its centre 0.2em under the top of the
-     numeral. Placed with left and bottom: `transform` belongs to the scroll parallax. */
+     numeral. The travelling sun (SunTravel) is measured on it. */
   .figure :global(.figure-sun) {
     position: absolute;
     z-index: 0;
@@ -172,9 +172,15 @@ const availability = availabilityText(locale);
     bottom: calc(var(--hang) + 0.185 * var(--num));
   }
 
+  /* The travelling sun passes at z-index 1: over the paper, under everything printed on it */
+  .hero-meta,
+  .hero > :global(.band) {
+    position: relative;
+    z-index: 2;
+  }
   .hero-copy {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     margin-bottom: var(--hang); /* bottom of the buttons = baseline of the "21" */
   }
   .kicker {
@@ -253,7 +259,7 @@ const availability = availabilityText(locale);
 
   .hero-foot {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     border-top: 3px solid var(--color-indigo);
@@ -286,8 +292,14 @@ const availability = availabilityText(locale);
       grid-template-columns: 1fr;
       row-gap: clamp(18px, 3.4 * var(--vh), 40px);
     }
+    /* One column: the copy is under the numeral, on the way of the sun. It is printed on
+       opaque paper, so the sun goes behind it and no line of text ever has ochre under it */
     .hero-copy {
       margin-bottom: 0;
+      background: var(--color-sand);
+    }
+    .hero-foot {
+      background: var(--color-sand);
     }
     /* Room for both buttons on one line */
     .cta-row {
