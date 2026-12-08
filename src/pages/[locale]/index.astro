@@ -1,96 +1,20 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Hero from '@components/sections/Hero.astro';
-import About from '@components/sections/About.astro';
-import StackSection from '@components/sections/StackSection.astro';
-import Projects from '@components/sections/Projects.astro';
-import Experience from '@components/sections/Experience.astro';
-import BlogPreview from '@components/sections/BlogPreview.astro';
-import Contact from '@components/sections/Contact.astro';
-import ScrollAnimations from '@components/ui/ScrollAnimations.astro';
-import SignatureCoin from '@components/ui/SignatureCoin.astro';
-import ScrollThread from '@components/ui/ScrollThread.astro';
-import { isValidLocale, defaultLocale } from '@i18n/config';
+import Hero from '@components/poster/Hero.astro';
+import Days21 from '@components/poster/Days21.astro';
+import { isValidLocale, defaultLocale, type Locale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
 
 export async function getStaticPaths() {
-  return [
-    { params: { locale: 'fr' } },
-    { params: { locale: 'en' } },
-  ];
-}
-
-interface Props {
-  locale: string;
+  return [{ params: { locale: 'fr' } }, { params: { locale: 'en' } }];
 }
 
 const { locale: localeParam } = Astro.params;
-const locale = isValidLocale(localeParam || '') ? localeParam as 'fr' | 'en' : defaultLocale;
-
-const title = locale === 'fr' 
-  ? "Adonai Nangui - Senior Frontend Engineer & Tech Lead"
-  : "Adonai Nangui - Senior Frontend Engineer & Tech Lead";
-
-const description = locale === 'fr'
-  ? "Portfolio professionnel d'Adonai Nangui. Expertise en développement frontend et backend, architecture et systèmes scalables."
-  : "Professional portfolio of Adonai Nangui. Expertise in frontend and backend development, architecture and scalable systems.";
-
-const homepageKeywords = locale === 'fr'
-  ? [
-      'développeur frontend senior',
-      'tech lead',
-      'architecte frontend',
-      'micro frontend',
-      'module federation',
-      'react',
-      'vue',
-      'angular',
-      'next.js',
-      'typescript',
-      'laravel',
-      'nest.js',
-      'accessibilité web',
-      'performance web',
-      'expérience professionnelle',
-      'dakar sénégal',
-    ]
-  : [
-      'senior frontend engineer',
-      'tech lead',
-      'frontend architect',
-      'micro frontend',
-      'module federation',
-      'react',
-      'vue',
-      'angular',
-      'next.js',
-      'typescript',
-      'laravel',
-      'nest.js',
-      'web accessibility',
-      'web performance',
-      'professional experience',
-      'dakar senegal',
-    ];
+const locale: Locale = isValidLocale(localeParam || '') ? (localeParam as Locale) : defaultLocale;
+const { seo } = homeCopy[locale];
 ---
 
-<BaseLayout 
-  title={title}
-  description={description}
-  locale={locale}
-  keywords={homepageKeywords}
->
-  <div class="relative" data-thread-host>
-    <ScrollThread />
-    <div class="max-w-[1200px] mx-auto">
-      <Hero locale={locale} />
-      <StackSection locale={locale} />
-      <Projects locale={locale} />
-      <Experience locale={locale} />
-      <About locale={locale} />
-      <BlogPreview locale={locale} />
-      <Contact locale={locale} />
-    </div>
-  </div>
-  <ScrollAnimations />
-  <SignatureCoin locale={locale} />
+<BaseLayout title={seo.title} description={seo.description} locale={locale}>
+  <Hero locale={locale} />
+  <Days21 locale={locale} />
 </BaseLayout>

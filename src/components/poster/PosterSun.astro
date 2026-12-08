@@ -1,0 +1,31 @@
+---
+/**
+ * The poster sun: a CSS disc, sized with clamp() and aspect-ratio so the WebGL scene
+ * (later task) can sit exactly on top of it. Exactly one per page (data-poster-sun).
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['poster-sun', className]} data-poster-sun aria-hidden="true"></div>
+
+<style>
+  .poster-sun {
+    width: clamp(180px, 30vw, 430px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 38% 34%,
+      color-mix(in srgb, var(--color-ochre) 70%, var(--color-cream)) 0%,
+      var(--color-ochre) 46%,
+      color-mix(in srgb, var(--color-ochre) 86%, var(--color-brick)) 100%
+    );
+  }
+  @media (max-width: 900px) {
+    .poster-sun {
+      width: clamp(150px, 44vw, 320px);
+    }
+  }
+</style>

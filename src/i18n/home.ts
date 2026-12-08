@@ -37,6 +37,8 @@ export type HomeCopy = {
     titleAfter: string;
     intro: string;
     dayPrefix: string;
+    /** Spelled-out word read by screen readers before each day number */
+    dayName: string;
     weeks: { title: string; note: string; cells: DayCell[] }[];
     steps: { range: string; title: string; text: string }[];
     owned: { title: string; items: { title: string; text: string }[] };
@@ -142,6 +144,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       intro:
         'Une semaine pour décider, deux semaines pour construire. Le produit est développé en 2 semaines parce que tout a été tranché avant. Chaque case est une journée.',
       dayPrefix: 'J',
+      dayName: 'Jour',
       weeks: [
         {
           title: 'Semaine 1 — Cadrage',
@@ -391,6 +394,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       intro:
         'One week to decide, two weeks to build. The product is built in 2 weeks because everything was settled beforehand. Each cell is one day.',
       dayPrefix: 'D',
+      dayName: 'Day',
       weeks: [
         {
           title: 'Week 1 — Scoping',

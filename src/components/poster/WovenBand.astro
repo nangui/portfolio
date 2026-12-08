@@ -1,0 +1,68 @@
+---
+/**
+ * A woven band, drawn in CSS only (repeating gradients). Decorative: hidden from
+ * assistive technology. The motion layer finds every band by data-poster-band.
+ */
+interface Props {
+  tone?: 'brick' | 'ochre' | 'indigo';
+  thin?: boolean;
+}
+const { tone = 'indigo', thin = false } = Astro.props;
+---
+
+<div class:list={['band', `band--${tone}`, { 'band--thin': thin }]} data-poster-band aria-hidden="true">
+</div>
+
+<style>
+  .band {
+    --unit: 60px;
+    --base: var(--color-indigo);
+    --edge: var(--color-ochre);
+    --a: var(--color-ochre);
+    --b: var(--color-brick);
+    --c: var(--color-sand);
+    height: var(--unit);
+    border-block: 4px solid var(--edge);
+    background:
+      /* weft: a single thread across the middle */
+      linear-gradient(var(--a), var(--a)) 0 50% / 100% 2px no-repeat,
+      /* warp: short vertical threads, colours swapped between the top and bottom halves */
+      repeating-linear-gradient(
+          90deg,
+          transparent 0 calc(var(--unit) * 0.1),
+          var(--c) 0 calc(var(--unit) * 0.233),
+          transparent 0 calc(var(--unit) * 0.333),
+          var(--b) 0 calc(var(--unit) * 0.466),
+          transparent 0 calc(var(--unit) * 0.5)
+        )
+        0 calc(var(--unit) * 0.07) / 100% 40% no-repeat,
+      repeating-linear-gradient(
+          90deg,
+          transparent 0 calc(var(--unit) * 0.1),
+          var(--b) 0 calc(var(--unit) * 0.233),
+          transparent 0 calc(var(--unit) * 0.333),
+          var(--c) 0 calc(var(--unit) * 0.466),
+          transparent 0 calc(var(--unit) * 0.5)
+        )
+        0 calc(100% - var(--unit) * 0.07) / 100% 40% no-repeat,
+      var(--base);
+  }
+  .band--thin {
+    --unit: 30px;
+    border-block-width: 3px;
+  }
+  .band--brick {
+    --base: var(--color-brick);
+    --edge: var(--color-indigo);
+    --a: var(--color-ochre);
+    --b: var(--color-indigo);
+    --c: var(--color-sand);
+  }
+  .band--ochre {
+    --base: var(--color-ochre);
+    --edge: var(--color-indigo);
+    --a: var(--color-indigo);
+    --b: var(--color-brick);
+    --c: var(--color-sand);
+  }
+</style>

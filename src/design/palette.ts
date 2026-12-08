@@ -27,6 +27,7 @@ export const textPairs: ReadonlyArray<TextPair> = [
   { fg: 'ochre', bg: 'indigo', large: true },
   { fg: 'indigo', bg: 'ochre', large: false },
   { fg: 'cream', bg: 'brickDark', large: false },
+  { fg: 'brickDark', bg: 'sand', large: false },
 ];
 
 const channel = (value: number): number => {
