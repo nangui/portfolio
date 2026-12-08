@@ -14,7 +14,7 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const hero = homeCopy[locale].hero;
+const { hero, cta } = homeCopy[locale];
 const availability = availabilityText(locale);
 ---
 
@@ -44,7 +44,7 @@ const availability = availabilityText(locale);
         </p>
         <div class="cta-row">
           <a class="btn btn--primary" href={bookingHref(locale)} data-magnetic>
-            {hero.primaryCta} <span class="arr" aria-hidden="true">→</span>
+            {cta.book} <span class="arr" aria-hidden="true">→</span>
           </a>
           <a class="btn btn--ghost" href="#realisations" data-magnetic>{hero.secondaryCta}</a>
         </div>
@@ -180,6 +180,7 @@ const availability = availabilityText(locale);
   .kicker {
     color: var(--color-brick-dark);
     margin: 0 0 clamp(10px, 2.2 * var(--vh), 18px);
+    text-wrap: balance;
   }
   h1 {
     margin: 0;
@@ -215,21 +216,25 @@ const availability = availabilityText(locale);
     color: var(--color-indigo);
   }
 
+  /* The two buttons stack beside the numeral: one width, the wider one's */
   .cta-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    width: max-content;
+    max-width: 100%;
     gap: 14px;
     margin-top: clamp(16px, 3.6 * var(--vh), 30px);
   }
   .btn {
     border: 3px solid var(--color-indigo);
+    justify-content: center;
   }
   .btn:hover,
   .btn:focus-visible {
     box-shadow: 6px 6px 0 var(--color-ochre);
   }
+  /* Indigo on sand, 12:1. An ochre ring on sand is 1.8:1: not a focus indicator */
   .btn:focus-visible {
-    outline: 3px solid var(--color-ochre);
+    outline: 3px solid var(--color-indigo);
     outline-offset: 3px;
   }
   .btn--primary {
@@ -284,6 +289,12 @@ const availability = availabilityText(locale);
     .hero-copy {
       margin-bottom: 0;
     }
+    /* Room for both buttons on one line */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      width: auto;
+    }
     .hero-meta li:nth-child(n + 3) {
       display: none;
     }
@@ -303,9 +314,12 @@ const availability = availabilityText(locale);
       --num: clamp(150px, min(62vw, (100 * var(--vh) - 400px) * 1.176), 480px);
     }
     .hero-meta {
-      font-size: min(12px, 3.1vw);
       letter-spacing: 0.04em;
       white-space: nowrap;
+    }
+    .cta-row {
+      display: grid;
+      width: 100%;
     }
     .hero-copy {
       display: flex;
@@ -324,6 +338,12 @@ const availability = availabilityText(locale);
     }
     .cta-row {
       margin-top: clamp(16px, 3.4 * var(--vh), 26px);
+    }
+  }
+  /* Two labels of 12px do not fit under 380px: the place goes */
+  @media (max-width: 379px) {
+    .hero-meta li:nth-child(n + 2) {
+      display: none;
     }
   }
 </style>

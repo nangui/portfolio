@@ -1,0 +1,482 @@
+{
+ "fr-1440": {
+  "total": 11666,
+  "hScroll": false,
+  "sections": [
+   {
+    "id": "hero",
+    "top": 71,
+    "h": 901,
+    "pct": 1,
+    "gaps": [
+     "hero-meta→hero-grid: 0",
+     "hero-grid→hero-foot: 0"
+    ]
+   },
+   {
+    "id": "jours",
+    "top": 972,
+    "h": 1838,
+    "pct": 8,
+    "gaps": [
+     "head→cal: 64",
+     "cal→phases: 72",
+     "phases→owned: 86"
+    ]
+   },
+   {
+    "id": "realisations",
+    "top": 2840,
+    "h": 2106,
+    "pct": 24,
+    "gaps": [
+     "head→poster: 64",
+     "poster→grid: 8",
+     "grid→label: 18"
+    ]
+   },
+   {
+    "id": "labo",
+    "top": 4976,
+    "h": 1574,
+    "pct": 43,
+    "gaps": [
+     "head→grid: 64",
+     "grid→duo: 8",
+     "duo→label: 18"
+    ]
+   },
+   {
+    "id": "architecture",
+    "top": 6550,
+    "h": 2473,
+    "pct": 56,
+    "gaps": [
+     "head→grid: 64",
+     "grid→diagram-wrap: 72"
+    ]
+   },
+   {
+    "id": "offres",
+    "top": 9023,
+    "h": 1388,
+    "pct": 77,
+    "gaps": [
+     "head→grid: 64",
+     "grid→filter: 8"
+    ]
+   },
+   {
+    "id": "contact",
+    "top": 10440,
+    "h": 1082,
+    "pct": 89,
+    "gaps": [
+     "label→display: 16",
+     "display→grid: 64",
+     "grid→about: 72"
+    ]
+   }
+  ]
+ },
+ "fr-1024": {
+  "total": 10346,
+  "hScroll": false,
+  "sections": [
+   {
+    "id": "hero",
+    "top": 71,
+    "h": 813,
+    "pct": 1,
+    "gaps": [
+     "hero-meta→hero-grid: 0",
+     "hero-grid→hero-foot: 0"
+    ]
+   },
+   {
+    "id": "jours",
+    "top": 884,
+    "h": 1643,
+    "pct": 9,
+    "gaps": [
+     "head→cal: 51",
+     "cal→phases: 51",
+     "phases→owned: 61"
+    ]
+   },
+   {
+    "id": "realisations",
+    "top": 2557,
+    "h": 1961,
+    "pct": 25,
+    "gaps": [
+     "head→poster: 51",
+     "poster→grid: 8",
+     "grid→label: 18"
+    ]
+   },
+   {
+    "id": "labo",
+    "top": 4548,
+    "h": 1501,
+    "pct": 44,
+    "gaps": [
+     "head→grid: 51",
+     "grid→duo: 8",
+     "duo→label: 18"
+    ]
+   },
+   {
+    "id": "architecture",
+    "top": 6049,
+    "h": 2062,
+    "pct": 58,
+    "gaps": [
+     "head→grid: 51",
+     "grid→diagram-wrap: 51"
+    ]
+   },
+   {
+    "id": "offres",
+    "top": 8111,
+    "h": 1178,
+    "pct": 78,
+    "gaps": [
+     "head→grid: 51",
+     "grid→filter: 8"
+    ]
+   },
+   {
+    "id": "contact",
+    "top": 9319,
+    "h": 883,
+    "pct": 90,
+    "gaps": [
+     "label→display: 16",
+     "display→grid: 51",
+     "grid→about: 51"
+    ]
+   }
+  ]
+ },
+ "fr-390": {
+  "total": 17825,
+  "hScroll": false,
+  "sections": [
+   {
+    "id": "hero",
+    "top": 71,
+    "h": 1198,
+    "pct": 0,
+    "gaps": [
+     "hero-meta→hero-grid: 0",
+     "hero-grid→hero-foot: 0"
+    ]
+   },
+   {
+    "id": "jours",
+    "top": 1269,
+    "h": 2646,
+    "pct": 7,
+    "gaps": [
+     "head→cal: 36",
+     "cal→phases: 40",
+     "phases→owned: 48"
+    ]
+   },
+   {
+    "id": "realisations",
+    "top": 3945,
+    "h": 3385,
+    "pct": 22,
+    "gaps": [
+     "head→poster: 36",
+     "poster→grid: 8",
+     "grid→label: 18"
+    ]
+   },
+   {
+    "id": "labo",
+    "top": 7360,
+    "h": 2817,
+    "pct": 41,
+    "gaps": [
+     "head→grid: 36",
+     "grid→duo: 8",
+     "duo→label: 18"
+    ]
+   },
+   {
+    "id": "architecture",
+    "top": 10176,
+    "h": 4192,
+    "pct": 57,
+    "gaps": [
+     "head→grid: 36",
+     "grid→diagram-wrap: 40"
+    ]
+   },
+   {
+    "id": "offres",
+    "top": 14368,
+    "h": 2217,
+    "pct": 81,
+    "gaps": [
+     "head→grid: 36",
+     "grid→filter: 8"
+    ]
+   },
+   {
+    "id": "contact",
+    "top": 16615,
+    "h": 996,
+    "pct": 93,
+    "gaps": [
+     "label→display: 16",
+     "display→grid: 36",
+     "grid→about: 40"
+    ]
+   }
+  ]
+ },
+ "en-1440": {
+  "total": 11651,
+  "hScroll": false,
+  "sections": [
+   {
+    "id": "hero",
+    "top": 71,
+    "h": 899,
+    "pct": 1,
+    "gaps": [
+     "hero-meta→hero-grid: 0",
+     "hero-grid→hero-foot: 0"
+    ]
+   },
+   {
+    "id": "jours",
+    "top": 970,
+    "h": 1834,
+    "pct": 8,
+    "gaps": [
+     "head→cal: 64",
+     "cal→phases: 72",
+     "phases→owned: 86"
+    ]
+   },
+   {
+    "id": "realisations",
+    "top": 2835,
+    "h": 2084,
+    "pct": 24,
+    "gaps": [
+     "head→poster: 64",
+     "poster→grid: 8",
+     "grid→label: 18"
+    ]
+   },
+   {
+    "id": "labo",
+    "top": 4949,
+    "h": 1548,
+    "pct": 42,
+    "gaps": [
+     "head→grid: 64",
+     "grid→duo: 8",
+     "duo→label: 18"
+    ]
+   },
+   {
+    "id": "architecture",
+    "top": 6496,
+    "h": 2473,
+    "pct": 56,
+    "gaps": [
+     "head→grid: 64",
+     "grid→diagram-wrap: 72"
+    ]
+   },
+   {
+    "id": "offres",
+    "top": 8969,
+    "h": 1427,
+    "pct": 77,
+    "gaps": [
+     "head→grid: 64",
+     "grid→filter: 8"
+    ]
+   },
+   {
+    "id": "contact",
+    "top": 10426,
+    "h": 1082,
+    "pct": 89,
+    "gaps": [
+     "label→display: 16",
+     "display→grid: 64",
+     "grid→about: 72"
+    ]
+   }
+  ]
+ },
+ "en-1024": {
+  "total": 10120,
+  "hScroll": false,
+  "sections": [
+   {
+    "id": "hero",
+    "top": 71,
+    "h": 769,
+    "pct": 1,
+    "gaps": [
+     "hero-meta→hero-grid: 0",
+     "hero-grid→hero-foot: 0"
+    ]
+   },
+   {
+    "id": "jours",
+    "top": 840,
+    "h": 1594,
+    "pct": 8,
+    "gaps": [
+     "head→cal: 51",
+     "cal→phases: 51",
+     "phases→owned: 61"
+    ]
+   },
+   {
+    "id": "realisations",
+    "top": 2464,
+    "h": 1888,
+    "pct": 24,
+    "gaps": [
+     "head→poster: 51",
+     "poster→grid: 8",
+     "grid→label: 18"
+    ]
+   },
+   {
+    "id": "labo",
+    "top": 4382,
+    "h": 1446,
+    "pct": 43,
+    "gaps": [
+     "head→grid: 51",
+     "grid→duo: 8",
+     "duo→label: 18"
+    ]
+   },
+   {
+    "id": "architecture",
+    "top": 5827,
+    "h": 2058,
+    "pct": 58,
+    "gaps": [
+     "head→grid: 51",
+     "grid→diagram-wrap: 51"
+    ]
+   },
+   {
+    "id": "offres",
+    "top": 7885,
+    "h": 1178,
+    "pct": 78,
+    "gaps": [
+     "head→grid: 51",
+     "grid→filter: 8"
+    ]
+   },
+   {
+    "id": "contact",
+    "top": 9093,
+    "h": 883,
+    "pct": 90,
+    "gaps": [
+     "label→display: 16",
+     "display→grid: 51",
+     "grid→about: 51"
+    ]
+   }
+  ]
+ },
+ "en-390": {
+  "total": 17258,
+  "hScroll": false,
+  "sections": [
+   {
+    "id": "hero",
+    "top": 71,
+    "h": 1134,
+    "pct": 0,
+    "gaps": [
+     "hero-meta→hero-grid: 0",
+     "hero-grid→hero-foot: 0"
+    ]
+   },
+   {
+    "id": "jours",
+    "top": 1205,
+    "h": 2542,
+    "pct": 7,
+    "gaps": [
+     "head→cal: 36",
+     "cal→phases: 40",
+     "phases→owned: 48"
+    ]
+   },
+   {
+    "id": "realisations",
+    "top": 3776,
+    "h": 3359,
+    "pct": 22,
+    "gaps": [
+     "head→poster: 36",
+     "poster→grid: 8",
+     "grid→label: 18"
+    ]
+   },
+   {
+    "id": "labo",
+    "top": 7165,
+    "h": 2579,
+    "pct": 42,
+    "gaps": [
+     "head→grid: 36",
+     "grid→duo: 8",
+     "duo→label: 18"
+    ]
+   },
+   {
+    "id": "architecture",
+    "top": 9744,
+    "h": 4187,
+    "pct": 56,
+    "gaps": [
+     "head→grid: 36",
+     "grid→diagram-wrap: 40"
+    ]
+   },
+   {
+    "id": "offres",
+    "top": 13932,
+    "h": 2138,
+    "pct": 81,
+    "gaps": [
+     "head→grid: 36",
+     "grid→filter: 8"
+    ]
+   },
+   {
+    "id": "contact",
+    "top": 16100,
+    "h": 944,
+    "pct": 93,
+    "gaps": [
+     "label→display: 16",
+     "display→grid: 36",
+     "grid→about: 40"
+    ]
+   }
+  ]
+ }
+}

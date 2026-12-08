@@ -42,7 +42,7 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
 
 <section class="work" id="realisations" aria-labelledby="work-title">
   <div class="wrap">
-    <header class="head">
+    <header class="head head--stack">
       <div>
         <p class="label eyebrow">{work.eyebrow}</p>
         <h2 id="work-title" class="display" data-reveal>{work.title}</h2>
@@ -67,9 +67,10 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
             </a>
           </div>
           <p class="stat">
-            <span class="stat-value" data-count={lead.poster.figure}>
+            <span class="stat-value" data-count={lead.poster.figure} aria-hidden="true">
               {lead.poster.figure}
             </span>
+            <span class="sr-only">{lead.poster.figure} </span>
             <span class="stat-caption">{lead.poster.caption}</span>
           </p>
         </article>
@@ -84,10 +85,10 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
             style={`view-transition-name: project-${mission.slug}`}
           >
             <p class="big">
-              <span data-count={mission.poster.figure}>{mission.poster.figure}</span>
-              <span class="sr-only"> {mission.poster.caption}</span>
+              <span data-count={mission.poster.figure} aria-hidden="true">{mission.poster.figure}</span>
+              <span class="sr-only">{mission.poster.figure} {mission.poster.caption}</span>
             </p>
-            <div>
+            <div class="card-copy">
               <ul class="tags">
                 <li class="chip">{mission.period}</li>
                 <li class="chip">{mission.role}</li>
@@ -116,7 +117,7 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
   .work {
     background: var(--color-sand);
     color: var(--color-ink);
-    padding-block: clamp(64px, 8vw, 120px);
+    padding-block: var(--sp-section);
   }
   ul {
     list-style: none;
@@ -131,7 +132,7 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
   }
 
   .eyebrow {
-    margin-bottom: 16px;
+    margin-bottom: var(--sp-stack-m);
     color: var(--color-brick-dark);
   }
   h2 {
@@ -140,14 +141,12 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
 
   /* Posters */
   .poster {
-    position: relative;
-    padding: clamp(24px, 3vw, 44px);
-    overflow: hidden;
+    padding: var(--sp-card);
   }
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--sp-stack-s);
     margin-bottom: 20px;
   }
   .chip {
@@ -170,14 +169,17 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
     text-transform: uppercase;
   }
   .summary {
-    margin-top: 16px;
+    margin-top: var(--sp-stack-m);
     font-size: 16.5px;
     line-height: 1.55;
-    max-width: 36em;
+    max-width: var(--measure);
   }
+  /* 44px tall to the finger, 26px to the eye */
   .more {
     display: inline-block;
-    margin-top: 22px;
+    margin-top: 13px;
+    margin-bottom: -9px;
+    padding-block: 9px;
     font-weight: 700;
     font-size: 16px;
     color: inherit;
@@ -190,7 +192,7 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
   }
   .more:focus-visible {
     outline: 3px solid currentColor;
-    outline-offset: 4px;
+    outline-offset: 2px;
   }
 
   /* Lead mission: indigo, sand text, ochre title (large text only) */
@@ -198,7 +200,7 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
     background: var(--color-indigo);
     color: var(--color-sand);
     display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: clamp(24px, 4vw, 64px);
   }
   .poster--lead .summary {
@@ -213,15 +215,14 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
     color: var(--color-indigo);
     padding: 20px 22px 24px;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 24px;
+    align-items: end;
+    gap: 20px;
   }
   .stat-value {
     font-family: var(--font-display);
     font-weight: 900;
     font-stretch: 66%;
-    font-size: clamp(150px, 20vw, 300px);
+    font-size: clamp(150px, 20vw, 280px);
     line-height: 0.76;
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
@@ -239,15 +240,24 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
   .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 8px;
+    gap: var(--sp-tile);
+    margin-top: var(--sp-tile);
   }
+  /* The same figure column in every card, so that titles and chips line up from one card to
+     the next; the link sits at the bottom, so what a shorter card has to spare is above it */
   .poster--card {
     display: grid;
-    grid-template-columns: minmax(120px, auto) minmax(0, 1fr);
+    grid-template-columns: clamp(120px, 14vw, 200px) minmax(0, 1fr);
     gap: clamp(18px, 2.4vw, 36px);
-    align-items: start;
-    min-height: 320px;
+  }
+  .card-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .card-copy .more {
+    margin-top: auto;
+    padding-top: 22px;
   }
   .big {
     font-family: var(--font-display);
@@ -292,17 +302,19 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
   }
 
   .note {
-    margin-top: 18px;
+    margin-top: var(--sp-note);
     color: var(--color-indigo);
   }
 
-  @media (max-width: 1000px) {
-    .poster--lead,
+  /* One card per row from here: the text keeps a readable line */
+  @media (max-width: 1199px) {
     .grid {
       grid-template-columns: 1fr;
     }
-    .poster--card {
-      min-height: 0;
+  }
+  @media (max-width: 1000px) {
+    .poster--lead {
+      grid-template-columns: 1fr;
     }
   }
   @media (max-width: 560px) {

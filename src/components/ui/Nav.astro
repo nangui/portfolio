@@ -2,10 +2,13 @@
 /**
  * Poster navigation: the home sections, the offer page, the blog and the language switch.
  * The mobile menu is a native <details>: it opens and closes with the keyboard and without
- * JavaScript. A few lines of script only close it after a link is followed or on Escape.
+ * JavaScript. Its panel covers the page, so the script makes it modal while it is open: the
+ * page behind is inert, Tab stays in the menu, Escape closes it from anywhere and gives the
+ * focus back to the button.
  */
 import { blogLocale, defaultLocale, localeCodes, localeLabels, locales, offerLocale, type Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
+import { bookingHref } from '../../config/site';
 import { getTranslation } from '@i18n/translations';
 import { formatPath, getLocaleSwitchPath } from '@i18n/utils';
 
@@ -15,6 +18,7 @@ interface Props {
 
 const { locale = defaultLocale } = Astro.props;
 const copy = homeCopy[locale].nav;
+const { cta } = homeCopy[locale];
 
 const normalizePath = (path: string): string => (path !== '/' && path.endsWith('/') ? path.slice(0, -1) : path);
 const currentPath = normalizePath(Astro.url.pathname);
@@ -26,8 +30,8 @@ const anchor = (id: string): string => (isHome ? `#${id}` : `${homePath}#${id}`)
 const sections = [
   { label: copy.days, href: anchor('jours') },
   { label: copy.work, href: anchor('realisations') },
-  { label: copy.lab, href: anchor('labo') },
   { label: copy.offers, href: anchor('offres') },
+  { label: copy.lab, href: anchor('labo') },
 ];
 
 const offerHref = formatPath('/offre', offerLocale);
@@ -56,7 +60,8 @@ const languages = locales.map((target) => ({
   current: target === locale,
 }));
 
-const contactHref = anchor('contact');
+// The same destination as every other booking button of the site
+const bookHref = bookingHref(locale);
 const languageLabel = locale === 'fr' ? 'Langue' : 'Language';
 const homeLabel = locale === 'fr' ? 'Adonai Nangui — accueil' : 'Adonai Nangui — home';
 const menuLabel = 'Menu';
@@ -88,13 +93,13 @@ const menuLabel = 'Menu';
             <li>
               <a href={lang.href} hreflang={lang.target} aria-current={lang.current ? 'true' : undefined}>
                 {lang.code}
-                <span class="sr-only"> — {lang.name}</span>
+                <span class="sr-only" lang={lang.target}> — {lang.name}</span>
               </a>
             </li>
           ))
         }
       </ul>
-      <a class="cta" href={contactHref} data-magnetic>{copy.book}</a>
+      <a class="cta" href={bookHref} data-magnetic>{cta.bookShort}</a>
     </div>
 
     <details class="menu" data-nav-menu>
@@ -119,14 +124,14 @@ const menuLabel = 'Menu';
             ))
           }
         </ul>
-        <a class="cta cta--wide" href={contactHref}>{copy.book}</a>
+        <a class="cta cta--wide" href={bookHref}>{cta.book}</a>
         <ul class="langs" aria-label={languageLabel}>
           {
             languages.map((lang) => (
               <li>
                 <a href={lang.href} hreflang={lang.target} aria-current={lang.current ? 'true' : undefined}>
                   {lang.code}
-                  <span class="sr-only"> — {lang.name}</span>
+                  <span class="sr-only" lang={lang.target}> — {lang.name}</span>
                 </a>
               </li>
             ))
@@ -173,14 +178,19 @@ const menuLabel = 'Menu';
     display: flex;
     align-items: center;
     gap: 12px;
-    flex: none;
+    /* May shrink, and its name wrap, when the reader widens the text spacing */
+    min-width: 0;
     font-family: var(--font-display);
     font-weight: 900;
     font-stretch: 85%;
     font-size: 20px;
+    line-height: 1;
     letter-spacing: 0.01em;
     text-transform: uppercase;
     text-decoration: none;
+  }
+  .logo span {
+    white-space: nowrap;
   }
   /* Ochre sun and brick sun, side by side */
   .logo i {
@@ -200,7 +210,7 @@ const menuLabel = 'Menu';
   }
   .links {
     display: flex;
-    gap: 22px;
+    gap: 20px;
   }
   .links a {
     display: block;
@@ -225,7 +235,7 @@ const menuLabel = 'Menu';
     align-items: center;
     justify-content: center;
     min-width: 44px;
-    min-height: 36px;
+    min-height: 44px;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -268,6 +278,12 @@ const menuLabel = 'Menu';
   /* Mobile menu */
   .menu {
     display: none;
+  }
+  .panel {
+    overscroll-behavior: contain;
+  }
+  .menu {
+    flex: none;
   }
   .menu summary {
     display: flex;
@@ -338,12 +354,15 @@ const menuLabel = 'Menu';
       transition: none;
     }
   }
-  @media (max-width: 1199px) {
+  @media (max-width: 1279px) {
     .desktop {
       display: none;
     }
     .menu {
       display: block;
+    }
+    .logo span {
+      white-space: normal;
     }
   }
   @media (max-width: 380px) {
@@ -354,15 +373,45 @@ const menuLabel = 'Menu';
 </style>
 
 <script>
-  // Close the menu once a link is followed (same-page anchors keep the page loaded) or on Escape
+  // The open menu is modal: its panel covers the page
   document.querySelectorAll<HTMLDetailsElement>('[data-nav-menu]').forEach((menu) => {
+    const summary = menu.querySelector('summary');
+    const behind = document.querySelectorAll<HTMLElement>('main, .site-footer');
+    const stops = () => [...menu.querySelectorAll<HTMLElement>('summary, a[href]')];
+
+    // The page under the panel can be neither focused nor read while the menu is open
+    menu.addEventListener('toggle', () => behind.forEach((el) => (el.inert = menu.open)));
+    // A link followed inside the page (an anchor) keeps the page loaded: close behind it
     menu.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('a')) menu.open = false;
     });
-    menu.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !menu.open) return;
-      menu.open = false;
-      menu.querySelector('summary')?.focus();
+    document.addEventListener('keydown', (event) => {
+      if (!menu.open) return;
+      if (event.key === 'Escape') {
+        menu.open = false;
+        summary?.focus();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      // Tab goes round inside the menu, button included, and never to what the panel hides
+      const all = stops();
+      const first = all[0];
+      const last = all[all.length - 1];
+      const active = document.activeElement;
+      if (!menu.contains(active)) {
+        event.preventDefault();
+        first?.focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    });
+    // Wide enough for the full bar: the menu and its panel are no longer displayed
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', (event) => {
+      if (event.matches) menu.open = false;
     });
   });
 </script>

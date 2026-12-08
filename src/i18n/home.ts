@@ -71,10 +71,10 @@ export type HomeCopy = {
     days: string;
     work: string;
     lab: string;
-    architecture: string;
     offers: string;
-    book: string;
   };
+  /** The one booking label of the page (hero, offers, contact, mobile menu); `bookShort` only in the desktop bar */
+  cta: { book: string; bookShort: string };
   hero: {
     meta: string[];
     kicker: string;
@@ -83,7 +83,6 @@ export type HomeCopy = {
     intro: { before: string; name: string; after: string };
     bigNumber: string;
     bigNumberUnit: string;
-    primaryCta: string;
     secondaryCta: string;
     foot: { title: string; text: string }[];
   };
@@ -97,7 +96,8 @@ export type HomeCopy = {
     /** Spelled-out word read by screen readers before each day number */
     dayName: string;
     weeks: { title: string; note: string; cells: DayCell[] }[];
-    steps: { range: string; title: string; text: string }[];
+    /** The six phases, which are also the legend of the calendar: `phase` is the cell style they explain */
+    steps: { range: string; title: string; text: string; phase: DayCell['phase'] }[];
     owned: { title: string; items: { title: string; text: string }[] };
   };
   work: {
@@ -111,18 +111,21 @@ export type HomeCopy = {
     eyebrow: string;
     title: string;
     intro: string;
-    note: string;
     statusLabels: { live: string; private: string; 'in-progress': string };
     /** Chip before each entry number, e.g. "Expérience 01" */
     entryLabel: string;
     /** Read by screen readers after a link that opens a new tab */
     newTab: string;
-    duo: { text: string; linkLabel: string };
+    /** Kola Duo, a lab card like the others; `proof` is what it shows a client, in plain words */
+    duo: { title: string; status: string; proof: string; text: string; linkLabel: string };
   };
+  /** OutbreakFlow, the part of the lab that is in progress */
   build: {
     eyebrow: string;
-    /** The h2: the project name */
+    /** The project name */
     title: string;
+    /** What it is meant to show a client, in plain words */
+    proof: string;
     intro: string;
     lead: string;
     scenario: string;
@@ -130,15 +133,14 @@ export type HomeCopy = {
     follow: { title: string; text: string; newsletter: string; linkedin: string };
     /** The OutbreakFlow C4 container diagram. Every label comes from OutbreakFlow-contexte-projet.md, sections 3 and 4 */
     diagram: OutbreakFlowDiagramCopy;
+    /** Summary of the <details> that holds the diagram on narrow screens */
+    diagramToggle: string;
   };
   offers: {
     eyebrow: string;
     title: string;
     intro: string;
-    quote: string;
     mainBadge: string;
-    /** Label of the main offer's booking button */
-    book: string;
     /** Link to the offer page (French only) */
     details: string;
     items: { title: string; text: string }[];
@@ -151,7 +153,6 @@ export type HomeCopy = {
     titleAfter: string;
     text: string;
     availabilityLead: string;
-    book: string;
     /** Copy-to-clipboard button; the motion layer swaps in "copied" for the live region */
     copy: string;
     copied: string;
@@ -169,10 +170,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       days: 'Les 21 jours',
       work: 'Réalisations',
       lab: 'Le labo',
-      architecture: 'Architecture',
-      offers: 'Offres',
-      book: 'Réserver un appel',
+      offers: 'Travailler ensemble',
     },
+    cta: { book: 'Réserver un appel de 30 min', bookShort: 'Réserver un appel' },
     hero: {
       meta: [
         'Ingénieur senior freelance',
@@ -186,26 +186,22 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         before: 'Je suis ',
         name: 'Adonai Nangui',
         after:
-          ', ingénieur senior freelance : IA, santé numérique, architecture. Basé à Dakar, en mission à distance. On cadre ensemble la première semaine, je développe en deux. Vous repartez avec un produit en ligne, le code et les comptes à votre nom.',
+          ', ingénieur senior freelance : IA, santé numérique, architecture. Basé à Dakar, en mission à distance. Vous repartez avec un produit en ligne, le code et les comptes à votre nom.',
       },
       bigNumber: '21',
       bigNumberUnit: 'jours',
-      primaryCta: 'Réserver un appel de 30 min',
       secondaryCta: "Voir ce que j'ai livré",
       foot: [
         {
-          title: 'Semaine 1 — J1 à J7',
-          text: 'Cadrage : périmètre, maquettes, choix techniques. Vous validez avant tout développement.',
+          title: 'Cadrage',
+          text: 'Périmètre, maquettes, choix techniques. Vous validez avant tout développement.',
         },
-        {
-          title: 'Semaines 2 et 3 — J8 à J21',
-          text: 'Développé en 2 semaines, avec une démo chaque semaine.',
-        },
+        { title: 'Développement', text: 'Une démo chaque semaine, dans le vrai produit.' },
         { title: 'Jour 21', text: 'En production. Code, comptes et docs à votre nom.' },
       ],
     },
     days: {
-      eyebrow: 'N° 02 — La méthode',
+      eyebrow: 'La méthode',
       titleBefore: 'Les ',
       titleNumber: '21',
       titleAfter: ' jours',
@@ -257,31 +253,37 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       steps: [
         {
           range: 'J1 – J6 · Cadrage',
+          phase: 1,
           title: 'Tout décider avant de coder',
           text: 'Le périmètre écrit, les maquettes des écrans, les choix techniques et la liste des comptes à créer à votre nom.',
         },
         {
           range: 'J7 · Cadrage',
+          phase: 3,
           title: 'Votre validation',
           text: 'Vous relisez et validez le cadrage. Aucun développement ne commence avant votre accord.',
         },
         {
           range: 'J8 – J10 · Développement',
+          phase: 2,
           title: 'Fondations',
           text: 'Authentification, base de données, déploiement automatique. Le produit existe en ligne, encore vide mais réel.',
         },
         {
           range: 'J11 – J17 · Développement',
+          phase: 4,
           title: 'Fonctionnalités cœur + paiement',
           text: "Le parcours qui fait la valeur de votre produit, de l'inscription jusqu'au paiement. Une démo chaque semaine, dans le vrai produit.",
         },
         {
           range: 'J18 – J20 · Développement',
+          phase: 5,
           title: 'Tests et mesures',
           text: "Tests des parcours critiques, mesures de performance, corrections. Rien de nouveau n'entre : on solidifie.",
         },
         {
           range: 'J21 · Livraison',
+          phase: 6,
           title: 'Mise en production + passation',
           text: 'Dernière démo, puis le produit est en ligne sur votre domaine. On parcourt ensemble le code, les comptes et la documentation.',
         },
@@ -305,7 +307,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       },
     },
     work: {
-      eyebrow: 'N° 03 — Missions clients',
+      eyebrow: 'Missions clients',
       title: "Ce que j'ai livré",
       intro:
         'Avant le freelance : ingénieur senior et tech lead sur des produits en service. Cinq missions, des systèmes que des gens utilisent pour travailler.',
@@ -313,22 +315,26 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       caseStudy: "Lire l'étude de cas",
     },
     lab: {
-      eyebrow: 'N° 04 — Expérimentations santé & architecture',
+      eyebrow: 'Expérimentations santé & architecture',
       title: 'Le labo',
       intro:
-        "Des projets personnels, menés par curiosité. Que se passe-t-il quand on confie un standard médical à un agent IA, et qu'un validateur a le dernier mot ? Les chiffres viennent de l'évaluation de chaque projet.",
-      note: 'Expérimentations personnelles, pas des missions clients.',
+        "Des projets personnels, pas des missions clients. Que se passe-t-il quand on confie un standard médical à un agent IA, et qu'un validateur a le dernier mot ? Les chiffres viennent de l'évaluation de chaque projet.",
       statusLabels: { live: 'En ligne', private: 'Privé', 'in-progress': 'En cours' },
       entryLabel: 'Expérience',
       newTab: 's’ouvre dans un nouvel onglet',
       duo: {
-        text: "Kola Duo — une application mobile de budget à deux, conçue comme un jeu coopératif (Expo, Supabase). Projet personnel : bêta ouverte sur iPhone, en revue chez Apple pour l'App Store.",
-        linkLabel: "Lire la fiche de Kola Duo",
+        title: 'Kola Duo',
+        status: 'Bêta ouverte',
+        proof: "Montre que je mène une application mobile de l'idée jusqu'à la bêta publique et à la revue de l'App Store.",
+        text: "Une application mobile de budget à deux, conçue comme un jeu coopératif (Expo, Supabase). Bêta ouverte sur iPhone, en revue chez Apple pour l'App Store.",
+        linkLabel: 'Lire la fiche de Kola Duo',
       },
     },
     build: {
-      eyebrow: 'N° 05 — Construit en public · en cours, cadrage déc. 2026',
+      eyebrow: 'Construit en public · en cours, cadrage déc. 2026',
       title: 'OutbreakFlow',
+      proof:
+        "Doit montrer qu'une application de terrain peut fonctionner sans réseau, puis se synchroniser.",
       intro:
         "Une expérience d'architecture que je documente au fur et à mesure. À ce jour, seul le cadrage existe : rien n'est livré, tout reste à prouver.",
       lead: 'Une super app mobile pour la riposte aux épidémies, pensée pour les communautés à faible connectivité.',
@@ -424,19 +430,18 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           'La tâche suivante redescend au téléphone par pull.',
         ],
       },
+      diagramToggle: "Voir le schéma d'architecture",
     },
     offers: {
-      eyebrow: 'N° 06 — Quatre façons de commencer',
+      eyebrow: 'Quatre façons de commencer',
       title: 'Travailler ensemble',
       intro: 'Pas de grille tarifaire : chaque mission est chiffrée sur devis, après un premier appel.',
-      quote: 'Sur devis',
-      mainBadge: 'Nouveau — offre phare',
-      book: 'Réserver un appel',
+      mainBadge: 'Offre phare',
       details: "Le détail de l'offre",
       items: [
         {
           title: 'MVP SaaS en 21 jours',
-          text: 'Une semaine de cadrage que vous validez, puis un produit développé en 2 semaines et mis en production au jour 21. Le code, les comptes et la documentation sont à votre nom.',
+          text: 'Un cadrage que vous validez, puis un produit mis en production au jour 21. Le code, les comptes et la documentation sont à votre nom.',
         },
         {
           title: 'Mission longue',
@@ -461,13 +466,12 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       },
     },
     contact: {
-      eyebrow: 'N° 07 — Contact',
+      eyebrow: 'Contact',
       titleBefore: 'Parlons de vos ',
       titleNumber: '21',
       titleAfter: ' jours.',
       text: "Trente minutes pour comprendre votre projet et vous dire si les 21 jours sont réalistes.",
       availabilityLead: 'Prochain créneau de démarrage :',
-      book: 'Réserver un appel de 30 min',
       copy: "Copier l'adresse",
       copied: 'Adresse copiée',
       linkedin: 'LinkedIn',
@@ -489,10 +493,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       days: 'The 21 days',
       work: 'Work',
       lab: 'The lab',
-      architecture: 'Architecture',
-      offers: 'Offers',
-      book: 'Book a call',
+      offers: 'Work together',
     },
+    cta: { book: 'Book a 30-min call', bookShort: 'Book a call' },
     hero: {
       meta: [
         'Senior freelance engineer',
@@ -506,26 +509,22 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         before: "I'm ",
         name: 'Adonai Nangui',
         after:
-          ', a senior freelance engineer: AI, digital health, architecture. Based in Dakar, working remotely. We scope together in the first week, then I build in two. You leave with a live product, the code and the accounts in your name.',
+          ', a senior freelance engineer: AI, digital health, architecture. Based in Dakar, working remotely. You leave with a live product, the code and the accounts in your name.',
       },
       bigNumber: '21',
       bigNumberUnit: 'days',
-      primaryCta: 'Book a 30-minute call',
       secondaryCta: "See what I've delivered",
       foot: [
         {
-          title: 'Week 1 — D1 to D7',
-          text: 'Scoping: scope, mockups, technical choices. You approve before any development starts.',
+          title: 'Scoping',
+          text: 'Scope, mockups, technical choices. You approve before any development starts.',
         },
-        {
-          title: 'Weeks 2 and 3 — D8 to D21',
-          text: 'Built in 2 weeks, with a demo every week.',
-        },
+        { title: 'Development', text: 'A demo every week, in the real product.' },
         { title: 'Day 21', text: 'In production. Code, accounts and docs in your name.' },
       ],
     },
     days: {
-      eyebrow: 'No. 02 — The method',
+      eyebrow: 'The method',
       titleBefore: 'The ',
       titleNumber: '21',
       titleAfter: ' days',
@@ -577,31 +576,37 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       steps: [
         {
           range: 'D1 – D6 · Scoping',
+          phase: 1,
           title: 'Decide everything before coding',
           text: 'The written scope, the screen mockups, the technical choices and the list of accounts to open in your name.',
         },
         {
           range: 'D7 · Scoping',
+          phase: 3,
           title: 'Your approval',
           text: 'You review and approve the scoping. No development starts before your go-ahead.',
         },
         {
           range: 'D8 – D10 · Development',
+          phase: 2,
           title: 'Foundations',
           text: 'Authentication, database, automatic deployment. The product exists online, still empty but real.',
         },
         {
           range: 'D11 – D17 · Development',
+          phase: 4,
           title: 'Core features + payment',
           text: 'The journey that gives your product its value, from sign-up to payment. A demo every week, in the real product.',
         },
         {
           range: 'D18 – D20 · Development',
+          phase: 5,
           title: 'Tests and measurements',
           text: 'Tests of the critical journeys, performance measurements, fixes. Nothing new comes in: we make it solid.',
         },
         {
           range: 'D21 · Delivery',
+          phase: 6,
           title: 'Go live + handover',
           text: 'One last demo, then the product is live on your domain. We walk through the code, the accounts and the documentation together.',
         },
@@ -625,7 +630,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       },
     },
     work: {
-      eyebrow: 'No. 03 — Client missions',
+      eyebrow: 'Client missions',
       title: "What I've delivered",
       intro:
         'Before freelancing: senior engineer and tech lead on products in service. Five missions, systems that people use to do their work.',
@@ -633,22 +638,25 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       caseStudy: 'Read the case study',
     },
     lab: {
-      eyebrow: 'No. 04 — Digital health & architecture experiments',
+      eyebrow: 'Digital health & architecture experiments',
       title: 'The lab',
       intro:
-        'Personal projects, driven by curiosity. What happens when you hand a medical standard to an AI agent, and a validator has the last word? The figures come from each project’s own evaluation.',
-      note: 'Personal experiments, not client missions.',
+        'Personal projects, not client missions. What happens when you hand a medical standard to an AI agent, and a validator has the last word? The figures come from each project’s own evaluation.',
       statusLabels: { live: 'Live', private: 'Private', 'in-progress': 'In progress' },
       entryLabel: 'Experiment',
       newTab: 'opens in a new tab',
       duo: {
-        text: 'Kola Duo — a mobile budgeting app for two, designed as a cooperative game (Expo, Supabase). A personal project: open beta on iPhone, in review with Apple for the App Store.',
+        title: 'Kola Duo',
+        status: 'Open beta',
+        proof: 'Shows I take a mobile app from the idea to a public beta and App Store review.',
+        text: 'A mobile budgeting app for two, designed as a cooperative game (Expo, Supabase). Open beta on iPhone, in review with Apple for the App Store.',
         linkLabel: 'Read about Kola Duo',
       },
     },
     build: {
-      eyebrow: 'No. 05 — Built in public · in progress, scoped Dec. 2026',
+      eyebrow: 'Built in public · in progress, scoped Dec. 2026',
       title: 'OutbreakFlow',
+      proof: 'Meant to show that a field app can work without a network, then sync.',
       intro: 'An architecture experiment I document as I go. So far only the scoping exists: nothing is delivered, everything is still to be proven.',
       lead: 'A mobile super app for epidemic response, designed for low-connectivity communities.',
       scenario:
@@ -743,19 +751,18 @@ export const homeCopy: Record<Locale, HomeCopy> = {
           'The next task comes back down to the phone through pull.',
         ],
       },
+      diagramToggle: 'See the architecture diagram',
     },
     offers: {
-      eyebrow: 'No. 06 — Four ways to start',
-      title: 'Working together',
-      intro: 'No price list: every engagement is quoted after a first call.',
-      quote: 'Quoted on request',
-      mainBadge: 'New — flagship offer',
-      book: 'Book a call',
+      eyebrow: 'Four ways to start',
+      title: 'Work together',
+      intro: 'No price list: every engagement is quoted on request, after a first call.',
+      mainBadge: 'Flagship offer',
       details: 'Offer details (in French)',
       items: [
         {
           title: 'SaaS MVP in 21 days',
-          text: 'One week of scoping that you approve, then a product built in 2 weeks and in production on day 21. The code, the accounts and the documentation are in your name.',
+          text: 'A scoping that you approve, then a product in production on day 21. The code, the accounts and the documentation are in your name.',
         },
         {
           title: 'Long-term engagement',
@@ -780,13 +787,12 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       },
     },
     contact: {
-      eyebrow: 'No. 07 — Contact',
+      eyebrow: 'Contact',
       titleBefore: "Let's talk about your ",
       titleNumber: '21',
       titleAfter: ' days.',
       text: 'Thirty minutes to understand your project and tell you whether 21 days is realistic.',
       availabilityLead: 'Next start slot:',
-      book: 'Book a 30-minute call',
       copy: 'Copy the address',
       copied: 'Address copied',
       linkedin: 'LinkedIn',

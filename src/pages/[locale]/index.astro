@@ -5,7 +5,6 @@ import Hero from '@components/poster/Hero.astro';
 import Days21 from '@components/poster/Days21.astro';
 import Work from '@components/poster/Work.astro';
 import Lab from '@components/poster/Lab.astro';
-import BuildInPublic from '@components/poster/BuildInPublic.astro';
 import Offers from '@components/poster/Offers.astro';
 import Contact from '@components/poster/Contact.astro';
 import { isValidLocale, defaultLocale, type Locale } from '@i18n/config';
@@ -37,10 +36,10 @@ const { seo } = homeCopy[locale];
   </Fragment>
   <Hero locale={locale} />
   <Days21 locale={locale} />
+  <!-- The offer comes right after the proof; the lab, with OutbreakFlow, after the offer -->
   <Work locale={locale} />
-  <Lab locale={locale} />
-  <BuildInPublic locale={locale} />
   <Offers locale={locale} />
+  <Lab locale={locale} />
   <Contact locale={locale} />
 </BaseLayout>
 

@@ -1,6 +1,30 @@
 /* Shared by the poster sections of the home page. Each section's scoped styles only add
    what differs (colours, sizes, spacing). */
 
+/* Spacing. One name per relation between two blocks, so that the same relation always gets
+   the same gap. Sizes that follow the viewport stop growing at their third value: past
+   1500px wide the page keeps its proportions and only the margins grow. */
+:root {
+  /* Top and bottom of a section */
+  --sp-section: clamp(64px, 8vw, 120px);
+  /* Section head, then the first block */
+  --sp-head: clamp(36px, 4.5vw, 64px);
+  /* Between two major blocks of a section */
+  --sp-block: clamp(40px, 5vw, 72px);
+  /* Poster tiles that touch: the cards of a grid */
+  --sp-tile: 8px;
+  /* A small note or caption under a block */
+  --sp-note: 16px;
+  /* Inner padding of a poster card */
+  --sp-card: clamp(22px, 3vw, 44px);
+  /* Text stack inside a card: label, title, text, link */
+  --sp-stack-s: 8px;
+  --sp-stack-m: 16px;
+  --sp-stack-l: 24px;
+  /* Reading measure of running text */
+  --measure: 62ch;
+}
+
 /* Labels: eyebrows, chips, captions */
 .label {
   font-family: var(--font-mono);
@@ -36,7 +60,7 @@
   grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   gap: 32px;
   align-items: end;
-  margin-bottom: clamp(36px, 5vw, 64px);
+  margin-bottom: var(--sp-head);
 }
 .head h2 {
   font-size: clamp(54px, 9.2vw, 142px);
@@ -46,6 +70,19 @@
   line-height: 1.55;
   max-width: 30em;
   padding-bottom: 8px;
+}
+/* A headline too long for the left column: it takes the full width, on one line where the
+   screen allows, and the lead comes under it */
+.head--stack {
+  grid-template-columns: 1fr;
+  gap: var(--sp-stack-l);
+}
+.head--stack h2 {
+  font-size: clamp(54px, 8.4vw, 124px);
+}
+.head--stack .lead {
+  max-width: var(--measure);
+  padding-bottom: 0;
 }
 @media (max-width: 900px) {
   .head {

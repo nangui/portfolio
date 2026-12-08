@@ -3,6 +3,7 @@ slug: "form2fhir-fr"
 locale: "fr"
 title: "Form2FHIR"
 status: "live"
+proof: "Montre que je sais confier un standard médical à une IA sans perdre la conformité : un validateur a le dernier mot."
 summary: "Un agent IA (API Claude) transforme un formulaire clinique vierge (texte, PDF ou capture d'écran) en Questionnaire FHIR R4 codé en LOINC. Il se corrige jusqu'à ce que la validation $validate de HAPI FHIR passe : le modèle propose, le validateur décide. Démonstration uniquement, pas un dispositif médical."
 figures:
   - value: "5/5"

@@ -50,9 +50,9 @@ test.each(['fr', 'en'])('%s: five missions in order, linking to localized pages'
   expect(slugs.slice(0, 5)).toEqual(['institut-pasteur-dakar', 'gebeya', 'djoubo', 'socium', 'orange']);
 });
 
-test.each(['fr', 'en'])('%s: sections in order', (locale) => {
+test.each(['fr', 'en'])('%s: sections in order, the offer right after the proof and the lab after it', (locale) => {
   const html = readPage(`${locale}/index.html`);
-  const ids = ['jours', 'realisations', 'labo', 'architecture'].map((id) => html.indexOf(`id="${id}"`));
+  const ids = ['hero-title', 'jours', 'realisations', 'offres', 'labo', 'architecture', 'contact'].map((id) => html.indexOf(`id="${id}"`));
   expect(ids.every((i) => i > 0)).toBe(true);
   expect([...ids].sort((a, b) => a - b)).toEqual(ids);
 });
@@ -93,7 +93,10 @@ test.each(['fr', 'en'])('%s: no "Senior Frontend Engineer" wording, new occupati
 test.each(['fr', 'en'])('%s: the nav reaches every home section, the offer and the blog', (locale) => {
   const html = readPage(`${locale}/index.html`);
   const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
-  for (const anchor of ['#jours', '#realisations', '#labo', '#offres', '#contact']) expect(nav).toContain(`href="${anchor}"`);
+  for (const anchor of ['#jours', '#realisations', '#offres', '#labo']) expect(nav).toContain(`href="${anchor}"`);
+  // The booking button books: it no longer scrolls to the contact section
+  expect(nav).not.toContain('href="#contact"');
+  expect(nav.match(/href="mailto:[^"]+"/g)).toHaveLength(2);
   expect(nav).toContain('href="/fr/offre"');
   expect(nav).toContain('href="/fr/blog"');
   expect(nav).toContain(`href="/${locale === 'fr' ? 'en' : 'fr'}"`);
@@ -109,14 +112,14 @@ test.each(['fr', 'en'])('%s: contact has a live region for the copy confirmation
 
 test('the offers link to the offer page and show no price', () => {
   const html = readPage('fr/index.html');
-  const offers = html.slice(html.indexOf('id="offres"'), html.indexOf('id="contact"'));
+  const offers = html.slice(html.indexOf('id="offres"'), html.indexOf('id="labo"'));
   expect(offers).toContain('href="/fr/offre"');
   expect(offers).not.toMatch(/€|\$|FCFA|XOF/);
 });
 
 test.each(['fr', 'en'])('%s: architecture diagram is a C4 container view with its boundaries and flows', (locale) => {
   const html = readPage(`${locale}/index.html`);
-  const block = html.slice(html.indexOf('id="architecture"'), html.indexOf('id="offres"'));
+  const block = html.slice(html.indexOf('id="architecture"'), html.indexOf('id="contact"'));
   for (const name of ['Caddy', 'WSO2', 'Keycloak', 'core-api', 'Flowable', 'HAPI FHIR', 'PostgreSQL', 'Resend', 'SQLCipher', 'PKCE']) expect(block).toContain(name);
   expect(block).toMatch(/C4/);
   expect(block.match(/<svg[\s>]/g)?.length).toBeGreaterThanOrEqual(2);
@@ -127,17 +130,23 @@ test.each(['fr', 'en'])('%s: architecture diagram is a C4 container view with it
 test.each([
   ['fr', 'Construit en public'],
   ['en', 'Built in public'],
-])('%s: the build-in-public headline names OutbreakFlow', (locale, eyebrow) => {
+])('%s: OutbreakFlow is the part of the lab in progress, named in a heading of its own', (locale, eyebrow) => {
   const html = readPage(`${locale}/index.html`);
-  const block = html.slice(html.indexOf('id="architecture"'), html.indexOf('id="offres"'));
-  expect(block).toMatch(/<h2 id="build-title"[^>]*>OutbreakFlow<\/h2>/);
-  expect(block).toContain(eyebrow);
+  const lab = html.slice(html.indexOf('id="labo"'), html.indexOf('id="contact"'));
+  // One section: the lab's, with OutbreakFlow inside it
+  expect(lab.match(/<section[\s>]/g)).toHaveLength(1);
+  expect(html.slice(html.indexOf('id="architecture"') - 40, html.indexOf('id="architecture"'))).toContain('<article');
+  expect(lab).toMatch(/<h3 id="build-title"[^>]*>OutbreakFlow<\/h3>/);
+  expect(lab).toContain(eyebrow);
+  expect(html).not.toMatch(/Expérimentations personnelles, pas des missions clients|Personal experiments, not client missions/);
 });
 
-test.each(['fr', 'en'])('%s: Kola Duo line links to its page and to koladuo.app in a new tab', (locale) => {
+test.each(['fr', 'en'])('%s: Kola Duo is a lab card that links to its page and to koladuo.app in a new tab', (locale) => {
   const html = readPage(`${locale}/index.html`);
-  const line = html.match(/<p class="duo"[\s\S]*?<\/p>/)?.[0] ?? '';
-  expect(line).toContain('Kola Duo —');
+  const line = html.match(/<article[^>]*data-duo[\s\S]*?<\/article>/)?.[0] ?? '';
+  expect(line).toMatch(/<h3[^>]*>Kola Duo<\/h3>/);
+  expect(html.indexOf('data-duo')).toBeGreaterThan(html.indexOf('id="labo"'));
+  expect(html.indexOf('data-duo')).toBeLessThan(html.indexOf('id="architecture"'));
   expect(line).toContain(`href="/${locale}/projects/duo"`);
   expect(line).toMatch(/<a [^>]*href="https:\/\/koladuo\.app"[^>]*target="_blank"[^>]*rel="noopener"/);
   expect(line).toContain(locale === 'fr' ? 's’ouvre dans un nouvel onglet' : 'opens in a new tab');
@@ -153,3 +162,131 @@ test.each(['fr', 'en'])('%s: the Kola Duo page carries the name, the status and 
   expect(html).not.toMatch(/Le nom est provisoire|The name is provisional/);
   expect(html).not.toMatch(/(?<!Kola )Duo/);
 });
+
+// Task 6d: the copy decisions D1 to D10
+
+test.each([
+  ['fr', 'Réserver un appel de 30 min', 'Réserver un appel'],
+  ['en', 'Book a 30-min call', 'Book a call'],
+])('%s: one booking label, one destination, on every booking button', (locale, label, short) => {
+  const html = readPage(`${locale}/index.html`);
+  const links = [...html.matchAll(/<a [^>]*href="(mailto:[^"]*\?subject=[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
+    href: m[1],
+    text: m[2].replace(/<[^>]+>/g, '').replace(/→/g, '').replace(/\s+/g, ' ').trim(),
+  }));
+  // Desktop bar, mobile menu, hero, main offer, contact
+  expect(links).toHaveLength(5);
+  expect(new Set(links.map((link) => link.href)).size).toBe(1);
+  // The short label is allowed in the desktop bar only
+  expect(links.map((link) => link.text)).toEqual([short, label, label, label, label]);
+});
+
+test.each([
+  ['fr', 'L’offre 21 jours', 'Travailler ensemble'],
+  ['en', 'The 21-day offer', 'Work together'],
+])('%s: the nav tells the offer page from the offers section', (locale, page, section) => {
+  const html = readPage(`${locale}/index.html`);
+  const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+  expect(nav).toMatch(new RegExp(`<a href="/fr/offre"[^>]*>\\s*${page}`));
+  expect(nav).toMatch(new RegExp(`<a href="#offres"[^>]*>${section}</a>`));
+  expect(html).toMatch(new RegExp(`<h2 id="offers-title"[^>]*>${section}</h2>`));
+});
+
+test.each(['fr', 'en'])('%s: no section number in the eyebrows', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  const eyebrows = [...main.matchAll(/<p class="label (?:eyebrow|status)"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+  expect(eyebrows.length).toBeGreaterThanOrEqual(5);
+  for (const eyebrow of eyebrows) expect(eyebrow).not.toMatch(/N°|No\.\s*\d/);
+  expect(main).not.toMatch(/N°\s*0\d|No\.\s*0\d/);
+});
+
+test.each([
+  ['fr', /sur devis/gi, 'Offre phare', 'Nouveau'],
+  ['en', /quoted on request/gi, 'Flagship offer', 'New —'],
+])('%s: "on request" is said once, and the flagship badge is not "new"', (locale, quote, badge, gone) => {
+  const html = readPage(`${locale}/index.html`);
+  const offers = html.slice(html.indexOf('id="offres"'), html.indexOf('id="labo"'));
+  expect(offers.match(quote)).toHaveLength(1);
+  expect(offers).toContain(badge);
+  expect(offers).not.toContain(gone);
+});
+
+test.each([
+  ['fr', '5 projets livrés'],
+  ['en', '5 projects delivered'],
+])('%s: the Orange Sénégal poster reads "%s"', (locale, caption) => {
+  const html = readPage(`${locale}/index.html`);
+  expect(html.includes(`>${caption}</p>`)).toBe(true);
+  expect(/de juillet 2019 à novembre 2022|July 2019 to November 2022/.test(html)).toBe(false);
+});
+
+test.each([
+  ['fr', 'Voir le schéma d&#39;architecture'],
+  ['en', 'See the architecture diagram'],
+])('%s: the narrow diagram is folded in a <details>, the flows stay outside it', (locale, summary) => {
+  const html = readPage(`${locale}/index.html`);
+  const fold = html.match(/<details class="of-fold"[\s\S]*?<\/details>/)?.[0] ?? '';
+  expect(fold).toContain(summary);
+  expect(fold).not.toMatch(/<details[^>]* open/);
+  expect(fold.match(/<svg[\s>]/g)).toHaveLength(1);
+  expect(fold).toContain('of-portrait');
+  expect(fold).not.toMatch(/<ol[\s>]/);
+  const after = html.slice(html.indexOf('</details>', html.indexOf('of-fold')));
+  expect(after).toMatch(/^<\/details>\s*<figcaption[\s\S]*?<ol[\s>]/);
+  // The description of the drawing is its description, not its name
+  expect(html).toMatch(/aria-labelledby="of-portrait-title" aria-describedby="of-desc"/);
+});
+
+test.each([
+  ['fr', /Montre que|Montre comment|Doit montrer/g],
+  ['en', /Shows I|Shows how|Shows that|Meant to show/g],
+])('%s: every lab entry opens on what it shows a client', (locale, pattern) => {
+  const html = readPage(`${locale}/index.html`);
+  const lab = html.slice(html.indexOf('id="labo"'), html.indexOf('id="contact"'));
+  expect(lab.match(/<p class="proof"/g)).toHaveLength(5);
+  expect(lab.match(pattern)).toHaveLength(5);
+});
+
+test.each([
+  ['fr', /1 semaine de cadrage \+ 2 semaines de développement/g, /deux semaines pour construire/g, /développ\w+ en 2 semaines|je développe en deux|Semaines 2 et 3/g],
+  ['en', /1 week of scoping \+ 2 weeks of development/g, /two weeks to build/g, /[Bb]uilt in 2 weeks|I build in two|Weeks 2 and 3/g],
+])('%s: the "1 week + 2 weeks" promise is stated twice, in the hero and in the 21 days', (locale, kicker, days, other) => {
+  const html = readPage(`${locale}/index.html`);
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  expect(main.match(kicker)).toHaveLength(1);
+  expect(main.match(days)).toHaveLength(1);
+  expect(main.indexOf(main.match(days)![0])).toBeGreaterThan(main.indexOf('id="jours"'));
+  expect(main.indexOf(main.match(days)![0])).toBeLessThan(main.indexOf('id="realisations"'));
+  // "développé en 2 semaines" stays once, in the intro of the 21 days, as its explanation
+  expect((main.match(other) ?? []).length).toBeLessThanOrEqual(1);
+});
+
+test.each(['fr', 'en'])('%s: the six phases are the legend of the calendar', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  const phases = html.match(/<ol class="phases"[\s\S]*?<\/ol>/)?.[0] ?? '';
+  const swatches = [...phases.matchAll(/<i class="sw p(\d)"[^>]*aria-hidden="true"/g)].map((m) => m[1]);
+  expect(swatches).toEqual(['1', '3', '2', '4', '5', '6']);
+});
+
+test.each(['fr', 'en'])('%s: a figure that counts up is hidden from screen readers, which get the final value', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  const work = html.slice(html.indexOf('id="realisations"'), html.indexOf('id="offres"'));
+  const counters = work.match(/<span[^>]*data-count="\d+"[^>]*>/g) ?? [];
+  expect(counters).toHaveLength(5);
+  for (const counter of counters) expect(counter).toContain('aria-hidden="true"');
+  expect(/<span class="sr-only"[^>]*>13 [^<]+<\/span>/.test(work)).toBe(true);
+});
+
+test.each(['fr/index.html', 'en/index.html', 'fr/offre/index.html', '404.html', 'fr/projects/orange/index.html'])(
+  '%s: every link to a section of the home page finds its section',
+  (page) => {
+    const html = readPage(page);
+    const targets = [...html.matchAll(/href="(\/(fr|en))?#([a-z][\w-]*)"/g)];
+    for (const [, , locale, id] of targets) {
+      const home = locale ? readPage(`${locale}/index.html`) : html;
+      expect(home, `#${id}`).toContain(`id="${id}"`);
+    }
+    expect(html).not.toContain('#projects');
+  },
+);

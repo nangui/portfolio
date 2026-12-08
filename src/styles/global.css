@@ -63,7 +63,12 @@
     color: var(--color-text-primary);
     background-color: var(--color-bg-primary);
     scroll-behavior: smooth;
+    /* clip, not hidden: hidden would make the page a scroll container of its own and the
+       navigation bar could no longer stick to the window */
     overflow-x: hidden;
+    overflow-x: clip;
+    /* What a link or the keyboard scrolls to stops under the sticky bar (71px), not behind it */
+    scroll-padding-top: 84px;
   }
 
   
@@ -77,6 +82,26 @@
     margin: 0;
     line-height: 1.6;
     overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  /* Skip link: off screen until it has the focus, then over everything */
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    z-index: 70;
+    padding: 10px 16px;
+    background: var(--color-indigo);
+    color: var(--color-cream);
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
+    outline: 3px solid var(--color-ochre);
+    outline-offset: 2px;
   }
   
   * {

@@ -2,9 +2,11 @@
 /**
  * OutbreakFlow, C4 container view (level 2), drawn by hand in SVG from the scoping document
  * (OutbreakFlow-contexte-projet.md, sections 3 and 4). Two compositions with the same nodes,
- * relations and flow numbers: landscape from 900px, portrait below. CSS shows one and sets the
- * other to display:none, which also removes it from the accessibility tree, so a screen reader
- * meets one diagram (role="img", <title>, <desc>) and then the list of flows, in text.
+ * relations and flow numbers: landscape from 1000px; below, portrait, folded in a <details>
+ * (on a phone the drawing is five screens tall, and the offer must not wait behind it). CSS
+ * sets the one that does not apply to display:none, which also removes it from the accessibility
+ * tree, so a screen reader meets one diagram (role="img", <title>, <desc>) and the list of
+ * flows, in text, which is never folded.
  * No JavaScript, no raster image.
  */
 import type { Locale } from '@i18n/config';
@@ -26,7 +28,7 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const copy = homeCopy[locale].build.diagram;
+const { diagram: copy, diagramToggle } = homeCopy[locale].build;
 
 /** Greedy word wrap on an estimated character budget (checked against the rendered text) */
 function wrap(text: string, max: number): string[] {
@@ -343,37 +345,51 @@ const drawings = [build('landscape', landscape), build('portrait', portrait)].ma
 
 <figure class="of-plate">
   {
-    drawings.map(({ key, c, body }) => (
-      <svg
-        class={`of-diagram of-${key}`}
-        viewBox={`0 0 ${c.width} ${c.height}`}
-        role="img"
-        aria-labelledby={`of-${key}-title of-landscape-desc`}
-        style={`--t:${c.text}px;--n:${c.name}px`}
-      >
-        <title id={`of-${key}-title`}>{copy.title}</title>
-        {/* One <desc>, shared: aria-labelledby reads it even while its own drawing is hidden */}
-        {key === 'landscape' && <desc id="of-landscape-desc">{copy.desc}</desc>}
-        <defs>
-          <marker
-            id={`of-${key}-arrow`}
-            viewBox="0 0 10 10"
-            refX="10"
-            refY="5"
-            markerWidth={Math.round(c.text * 0.6)}
-            markerHeight={Math.round(c.text * 0.6)}
-            markerUnits="userSpaceOnUse"
-            orient="auto"
-          >
-            <path d="M0 0 10 5 0 10Z" class="head" />
-          </marker>
-        </defs>
-        <Fragment set:html={body} />
-      </svg>
-    ))
+    drawings.map(({ key, c, body }) => {
+      const svg = (
+        <svg
+          class={`of-diagram of-${key}`}
+          viewBox={`0 0 ${c.width} ${c.height}`}
+          role="img"
+          aria-labelledby={`of-${key}-title`}
+          aria-describedby="of-desc"
+          style={`--t:${c.text}px;--n:${c.name}px`}
+        >
+          <title id={`of-${key}-title`}>{copy.title}</title>
+          {/* One <desc>, shared: aria-describedby reads it even while its own drawing is hidden */}
+          {key === 'landscape' && <desc id="of-desc">{copy.desc}</desc>}
+          <defs>
+            <marker
+              id={`of-${key}-arrow`}
+              viewBox="0 0 10 10"
+              refX="10"
+              refY="5"
+              markerWidth={Math.round(c.text * 0.6)}
+              markerHeight={Math.round(c.text * 0.6)}
+              markerUnits="userSpaceOnUse"
+              orient="auto"
+            >
+              <path d="M0 0 10 5 0 10Z" class="head" />
+            </marker>
+          </defs>
+          <Fragment set:html={body} />
+        </svg>
+      );
+      return key === 'portrait' ? (
+        <details class="of-fold">
+          <summary>
+            {diagramToggle}
+            <span aria-hidden="true">+</span>
+          </summary>
+          {svg}
+        </details>
+      ) : (
+        svg
+      );
+    })
   }
   <figcaption class="of-flows">
-    <h3 class="of-flows-title">{copy.flowsTitle}</h3>
+    <h4 class="of-flows-title">{copy.flowsTitle}</h4>
     <ol>
       {copy.flows.map((flow) => <li>{flow}</li>)}
     </ol>
@@ -399,14 +415,51 @@ const drawings = [build('landscape', landscape), build('portrait', portrait)].ma
     max-width: 1240px;
   }
   .of-portrait {
-    display: none;
     max-width: 400px;
+    margin-top: 16px;
   }
-  @media (max-width: 899.98px) {
+  .of-fold {
+    display: none;
+  }
+  .of-fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 48px;
+    padding: 8px 14px;
+    border: 2px solid var(--color-indigo);
+    color: var(--color-indigo);
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .of-fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .of-fold summary span {
+    font-size: 22px;
+    line-height: 1;
+    transition: rotate 0.18s;
+  }
+  .of-fold[open] summary span {
+    rotate: 45deg;
+  }
+  .of-fold summary:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .of-fold summary span {
+      transition: none;
+    }
+  }
+  @media (max-width: 999.98px) {
     .of-landscape {
       display: none;
     }
-    .of-portrait {
+    .of-fold {
       display: block;
     }
   }
@@ -421,6 +474,7 @@ const drawings = [build('landscape', landscape), build('portrait', portrait)].ma
     font-family: var(--font-display);
     font-size: var(--n);
     font-weight: 800;
+    font-stretch: 85%;
   }
   .of-diagram .in {
     fill: var(--color-cream);
@@ -592,7 +646,7 @@ const drawings = [build('landscape', landscape), build('portrait', portrait)].ma
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (max-width: 899.98px) {
+  @media (max-width: 999.98px) {
     .of-plate {
       box-shadow: 8px 8px 0 var(--color-indigo);
     }

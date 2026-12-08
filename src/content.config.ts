@@ -121,6 +121,8 @@ const lab = defineCollection({
     locale: z.enum(['fr', 'en']),
     title: z.string(),
     status: z.enum(['live', 'private', 'in-progress']),
+    // One plain-language line: what the experiment shows a client. Never a claim the README does not support
+    proof: z.string().optional(),
     summary: z.string(),
     figures: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
     links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),

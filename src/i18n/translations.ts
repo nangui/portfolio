@@ -20,14 +20,14 @@ export const translations: Translations = {
   nav: {
     fr: {
       home: 'Accueil',
-      offer: 'Offre',
+      offer: 'L’offre 21 jours',
       projects: 'Projets',
       blog: 'Blog',
       contact: 'Contact',
     },
     en: {
       home: 'Home',
-      offer: 'Offre',
+      offer: 'The 21-day offer',
       projects: 'Projects',
       blog: 'Blog',
       contact: 'Contact',

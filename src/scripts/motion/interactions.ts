@@ -4,7 +4,8 @@
  *   1. [data-magnetic]    buttons lean up to 8 px towards the pointer and spring back;
  *   2. the sun cursor     a decorative disc that follows a mouse, never the system cursor;
  *   3. [data-reveal]      headlines come in word by word (SplitText) when they scroll into view;
- *   6. [data-poster-band] the woven bands slide, faster with the scroll speed (Lenis).
+ *   6. [data-poster-band] the woven bands slide while the page scrolls, with its speed (Lenis),
+ *                         and stand still when it does not: no motion the visitor did not start.
  * Elsewhere: 4 and 5 ([data-count], [data-day]) are in light.ts and run without GSAP, the hover
  * of a day cell is CSS (Days21.astro), and 7 ([data-copy-email]) is in copy.ts.
  */
@@ -17,14 +18,16 @@ type ScrollTriggerPlugin = typeof import('gsap/ScrollTrigger').ScrollTrigger;
 type SplitTextPlugin = typeof import('gsap/SplitText').SplitText;
 
 export type InteractionOptions = {
-  /** The Lenis class. Without it the page keeps the native scroll and the bands their base speed. */
+  /** The Lenis class. Without it the page keeps the native scroll and the bands stand still. */
   Lenis?: typeof Lenis;
 };
 
 const MAGNETIC_MAX = 8;
-/** One tile of the band every 14 s at rest, as in the mockup */
+/** At full speed a band slides by one tile in 14 s / 8 */
 const BAND_TILE_MS = 14000;
-const BAND_MAX_BOOST = 8;
+const BAND_MAX_SPEED = 8;
+/** Under this the band is at rest: nothing is written any more */
+const BAND_REST = 0.01;
 const SCROLL_KEYS = new Set(['End', 'Home', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', ' ']);
 
 export function initInteractions(
@@ -151,9 +154,10 @@ export function initInteractions(
     });
   });
 
-  // 6. Woven bands. Each band on screen slides by one tile every 14 s, and up to nine times
-  // faster while the page scrolls. --band-speed is the current multiplier, --band-shift the
-  // position in the tile (0 to 1); both are set on the bands, not on the page.
+  // 6. Woven bands. They slide with the scroll and only with it: at rest they are still, so
+  // nothing on the page moves by itself for more than a moment (WCAG 2.2.2). --band-speed is
+  // the current multiplier, --band-shift the position in the tile (0 to 1); both are set on
+  // the bands, not on the page.
   const bands = [...document.querySelectorAll<HTMLElement>('[data-poster-band]')];
   if (bands.length > 0 && 'IntersectionObserver' in window) {
     const onScreen = new Set<HTMLElement>();
@@ -166,10 +170,11 @@ export function initInteractions(
     });
     bands.forEach((band) => observer.observe(band));
     let shift = 0;
-    let speed = 1;
+    let speed = 0;
     const slide = (_time: number, deltaMs: number) => {
-      const boost = Math.min(Math.abs(lenis?.velocity ?? 0) / 6, BAND_MAX_BOOST);
-      speed += (1 + boost - speed) * 0.08;
+      const target = Math.min(Math.abs(lenis?.velocity ?? 0) / 6, BAND_MAX_SPEED);
+      if (target < BAND_REST && speed < BAND_REST) return;
+      speed += (target - speed) * 0.08;
       shift = (shift + (Math.min(deltaMs, 100) / BAND_TILE_MS) * speed) % 1;
       for (const band of onScreen) {
         band.style.setProperty('--band-shift', shift.toFixed(4));
