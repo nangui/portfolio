@@ -1,6 +1,7 @@
 ---
 /**
- * "Construit en public": OutbreakFlow, always marked in progress, never linked to code.
+ * "Construit en public": OutbreakFlow, named in the headline, always marked in progress,
+ * never linked to code.
  * The intro and stack sit side by side; the C4 container diagram follows as a full-width plate.
  * HTML, CSS and SVG only.
  */
@@ -23,11 +24,11 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
 <section class="build" id="architecture" aria-labelledby="build-title">
   <div class="wrap">
     <header class="head">
-      <div>
+      <div class="title-block">
         <p class="label status"><span class="dot" aria-hidden="true"></span>{build.eyebrow}</p>
         <h2 id="build-title" class="display" data-reveal>{build.title}</h2>
       </div>
-      <p class="lead"><strong>{build.intro.name}</strong>{build.intro.after}</p>
+      <p class="lead">{build.intro}</p>
     </header>
 
     <div class="grid">
@@ -123,8 +124,14 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
     border-radius: 50%;
     background: var(--color-ochre);
   }
+  /* The project name on one line at any width: sized from its column, never hyphenated */
+  .build .title-block {
+    container-type: inline-size;
+  }
   .build h2 {
-    font-size: clamp(52px, 8.4vw, 128px);
+    font-size: min(128px, calc(100cqi / 9.3));
+    white-space: nowrap;
+    hyphens: none;
   }
   .build .lead {
     font-size: 18px;

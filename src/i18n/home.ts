@@ -121,8 +121,9 @@ export type HomeCopy = {
   };
   build: {
     eyebrow: string;
+    /** The h2: the project name */
     title: string;
-    intro: { before: string; name: string; after: string };
+    intro: string;
     lead: string;
     scenario: string;
     spec: { term: string; detail: string }[];
@@ -327,14 +328,10 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       },
     },
     build: {
-      eyebrow: 'N° 05 — Le labo, suite · en cours, cadrage déc. 2026',
-      title: 'Construit en public',
-      intro: {
-        before: '',
-        name: 'OutbreakFlow',
-        after:
-          " — une expérience d'architecture que je documente au fur et à mesure. À ce jour, seul le cadrage existe : rien n'est livré, tout reste à prouver.",
-      },
+      eyebrow: 'N° 05 — Construit en public · en cours, cadrage déc. 2026',
+      title: 'OutbreakFlow',
+      intro:
+        "Une expérience d'architecture que je documente au fur et à mesure. À ce jour, seul le cadrage existe : rien n'est livré, tout reste à prouver.",
       lead: 'Une super app mobile pour la riposte aux épidémies, pensée pour les communautés à faible connectivité.',
       scenario:
         "Le scénario : une flambée de diphtérie, inspiré d'une épidémie réelle survenue à la fin de ma mission à l'Institut Pasteur de Dakar.",
@@ -652,14 +649,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       },
     },
     build: {
-      eyebrow: 'No. 05 — The lab, continued · in progress, scoping Dec. 2026',
-      title: 'Built in public',
-      intro: {
-        before: '',
-        name: 'OutbreakFlow',
-        after:
-          ' — an architecture experiment I document as I go. So far only the scoping exists: nothing is delivered, everything is still to be proven.',
-      },
+      eyebrow: 'No. 05 — Built in public · in progress, scoped Dec. 2026',
+      title: 'OutbreakFlow',
+      intro: 'An architecture experiment I document as I go. So far only the scoping exists: nothing is delivered, everything is still to be proven.',
       lead: 'A mobile super app for epidemic response, designed for low-connectivity communities.',
       scenario:
         'The scenario: a diphtheria outbreak, inspired by a real epidemic that happened at the end of my mission at the Institut Pasteur de Dakar.',

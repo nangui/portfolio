@@ -107,3 +107,13 @@ test.each(['fr', 'en'])('%s: architecture diagram is a C4 container view with it
   expect(block).toMatch(/<ol[\s>][\s\S]*?<\/ol>/);
   expect(block).not.toMatch(/github\.com/);
 });
+
+test.each([
+  ['fr', 'Construit en public'],
+  ['en', 'Built in public'],
+])('%s: the build-in-public headline names OutbreakFlow', (locale, eyebrow) => {
+  const html = readPage(`${locale}/index.html`);
+  const block = html.slice(html.indexOf('id="architecture"'), html.indexOf('id="offres"'));
+  expect(block).toMatch(/<h2 id="build-title"[^>]*>OutbreakFlow<\/h2>/);
+  expect(block).toContain(eyebrow);
+});
