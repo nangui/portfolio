@@ -34,3 +34,6 @@ docs/
 # Brainstorming mockups
 .superpowers/
 .lighthouseci
+
+# local performance measurements
+measure-*.json
