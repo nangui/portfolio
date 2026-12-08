@@ -9,6 +9,7 @@
  * Never called when the visitor asks for reduced motion.
  */
 import { countValue, padStep, parseFigure } from './figures';
+import { afterNextFrame } from './schedule';
 
 const SUN_MAX_SCROLL = 900;
 const SUN_FACTOR = 0.14;
@@ -40,8 +41,11 @@ function sunParallax(): void {
     },
     { passive: true },
   );
-  // A page reloaded half-way down starts with the sun where the scroll puts it
-  if (window.scrollY > 0) move();
+  // A page reloaded half-way down starts with the sun where the scroll puts it. Read after
+  // the first frame: scrollY needs the layout
+  afterNextFrame(() => {
+    if (window.scrollY > 0) move();
+  });
 }
 
 /**
@@ -110,6 +114,13 @@ export function startScrollMotions(): void {
   const stepped = document.querySelector<HTMLElement>('[data-count-step]');
   if (stepped) stepCount(stepped);
 
+  // The rest measures the page (the calendar's place, the figures' intersections): after the
+  // first frame, when the layout is done. Until then the calendar stays as painted.
+  afterNextFrame(observeScroll);
+}
+
+/** The calendar cascade and the count of the poster figures, each started when it scrolls into view. */
+function observeScroll(): void {
   const calendar = document.querySelector<HTMLElement>('[data-calendar]');
   const days = calendar ? prepareCalendar(calendar) : [];
   // From here on the cells of a calendar below the fold wait, hidden, for the cascade

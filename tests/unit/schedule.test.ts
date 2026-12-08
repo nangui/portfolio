@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { onFirstInteraction, onIdle } from '../../src/scripts/motion/schedule';
+import { afterNextFrame, onFirstInteraction, onIdle } from '../../src/scripts/motion/schedule';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -41,6 +41,22 @@ test('onIdle falls back to a timer where requestIdleCallback is missing (Safari)
   vi.stubGlobal('document', { readyState: 'complete' });
   const cb = vi.fn();
   onIdle(cb);
+  expect(cb).not.toHaveBeenCalled();
+  vi.runAllTimers();
+  expect(cb).toHaveBeenCalledTimes(1);
+  vi.useRealTimers();
+});
+
+test('afterNextFrame waits for the frame, then leaves it: the callback runs once the frame is rendered', () => {
+  vi.useFakeTimers();
+  const frames: Array<() => void> = [];
+  vi.stubGlobal('requestAnimationFrame', (run: () => void) => frames.push(run));
+  const cb = vi.fn();
+  afterNextFrame(cb);
+
+  expect(frames).toHaveLength(1);
+  frames[0]();
+  // Still inside the frame callback, before the browser has rendered
   expect(cb).not.toHaveBeenCalled();
   vi.runAllTimers();
   expect(cb).toHaveBeenCalledTimes(1);
