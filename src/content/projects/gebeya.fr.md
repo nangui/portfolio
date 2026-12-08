@@ -10,6 +10,14 @@ role_fr: "Senior Frontend Developer"
 role_en: "Senior Frontend Developer"
 period_fr: "Mars 2023 - Avril 2025"
 period_en: "March 2023 - April 2025"
+poster_fr:
+  figure: "13"
+  caption: "micro-frontends orchestrés"
+  order: 2
+poster_en:
+  figure: "13"
+  caption: "orchestrated micro-frontends"
+  order: 2
 demoUrl: "https://ms.gebeya.com"
 images: ["/images/projects/aws-landing-page.png", "/images/projects/microsoft-landing-page.png"]
 ---

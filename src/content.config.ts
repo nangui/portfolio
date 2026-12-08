@@ -29,6 +29,13 @@ const proofSchema = z.object({
   note: z.string().optional(),
 });
 
+// Poster figure of a client mission: one big number and its caption, ordered on the home page
+const posterSchema = z.object({
+  figure: z.string(),
+  caption: z.string(),
+  order: z.number(),
+});
+
 // Collection Projets
 const projects = defineCollection({
   loader: glob({
@@ -63,6 +70,9 @@ const projects = defineCollection({
     // Key figures shown on the spotlight card of the projects section
     highlights_fr: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
     highlights_en: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+    // Mission poster of the home page (client missions only, never experiments)
+    poster_fr: posterSchema.optional(),
+    poster_en: posterSchema.optional(),
     contributions_fr: z.array(contributionSchema).optional(),
     contributions_en: z.array(contributionSchema).optional(),
     decisions_fr: z.array(titledTextSchema).optional(),
@@ -97,4 +107,24 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { projects, blog };
+// Collection Labo: personal experiments, never presented as client missions.
+// One file per locale; `source` is the path of the README the figures come from.
+const lab = defineCollection({
+  loader: glob({
+    pattern: '**/*.md',
+    base: './src/content/lab'
+  }),
+  schema: z.object({
+    slug: z.string(),
+    locale: z.enum(['fr', 'en']),
+    title: z.string(),
+    status: z.enum(['live', 'private', 'in-progress']),
+    summary: z.string(),
+    figures: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
+    source: z.string(),
+    order: z.number(),
+  }),
+});
+
+export const collections = { projects, blog, lab };

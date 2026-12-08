@@ -10,6 +10,14 @@ role_fr: "Tech Lead / Développeur Full-Stack"
 role_en: "Tech Lead / Full-Stack Developer"
 period_fr: "Janvier 2024 - Décembre 2025"
 period_en: "January 2024 - December 2025"
+poster_fr:
+  figure: "4"
+  caption: "passerelles de paiement"
+  order: 3
+poster_en:
+  figure: "4"
+  caption: "payment gateways"
+  order: 3
 demoUrl: "https://djoubo.eu"
 image: "/images/projects/djoubo-landing.png"
 ---
