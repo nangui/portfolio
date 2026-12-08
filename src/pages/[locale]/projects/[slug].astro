@@ -564,7 +564,7 @@ const slug = Astro.params.slug;
     color: var(--color-indigo);
   }
   .pj-text {
-    max-width: 68ch;
+    max-width: var(--measure);
     font-size: 18px;
     line-height: 1.7;
   }
@@ -679,6 +679,7 @@ const slug = Astro.params.slug;
     color: var(--color-indigo);
   }
   .pj-decisions dd {
+    max-width: var(--measure);
     font-size: 17px;
     line-height: 1.65;
   }

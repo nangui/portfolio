@@ -252,6 +252,11 @@ textarea,
 .prose > :last-child {
   margin-bottom: 0;
 }
+/* What is read line after line keeps the reading measure (poster.css, --measure). Headings and
+   tables keep the wider column above. */
+.prose > :is(p, ul, ol, blockquote) {
+  max-width: var(--measure);
+}
 .prose > pre,
 .prose > .code-block,
 .prose > figure,
@@ -349,7 +354,7 @@ textarea,
 
 .prose blockquote {
   margin-inline: 0;
-  padding: 4px 0 4px 20px;
+  padding: 4px 0 4px 24px;
   border-left: 6px solid var(--color-ochre);
   font-family: var(--font-display);
   font-weight: 800;
@@ -391,7 +396,7 @@ textarea,
 pre.astro-code {
   position: relative;
   margin-block: 32px;
-  padding: 20px 20px 20px 60px;
+  padding: 24px 24px 24px 64px;
   border: 3px solid var(--color-indigo);
   overflow-x: auto;
   font-family: var(--font-mono);
@@ -419,8 +424,8 @@ pre.astro-code code .line {
 pre.astro-code code .line::before {
   content: counter(line);
   display: inline-block;
-  width: 44px;
-  margin-left: -60px;
+  width: 48px;
+  margin-left: -64px;
   margin-right: 16px;
   text-align: right;
   font-style: normal;

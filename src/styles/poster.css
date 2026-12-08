@@ -3,12 +3,13 @@
 
 /* Spacing. One name per relation between two blocks, so that the same relation always gets
    the same gap. Sizes that follow the viewport stop growing at their third value: past
-   1500px wide the page keeps its proportions and only the margins grow. */
+   1500px wide the page keeps its proportions and only the margins grow. Every size is a multiple
+   of 8px at both ends (tests/unit/spacing.test.ts). */
 :root {
   /* Top and bottom of a section */
   --sp-section: clamp(64px, 8vw, 120px);
   /* Section head, then the first block */
-  --sp-head: clamp(36px, 4.5vw, 64px);
+  --sp-head: clamp(40px, 4.5vw, 64px);
   /* Between two major blocks of a section */
   --sp-block: clamp(40px, 5vw, 72px);
   /* Poster tiles that touch: the cards of a grid */
@@ -16,13 +17,14 @@
   /* A small note or caption under a block */
   --sp-note: 16px;
   /* Inner padding of a poster card */
-  --sp-card: clamp(22px, 3vw, 44px);
+  --sp-card: clamp(24px, 3vw, 48px);
   /* Text stack inside a card: label, title, text, link */
   --sp-stack-s: 8px;
   --sp-stack-m: 16px;
   --sp-stack-l: 24px;
-  /* Reading measure of running text */
-  --measure: 62ch;
+  /* Reading measure of running text: about 65 characters a line, never more than 75. `ch` is
+     the width of the digit 0, and a letter of Instrument Sans is two thirds of it on average. */
+  --measure: 46ch;
 }
 
 /* Labels: eyebrows, chips, captions */
