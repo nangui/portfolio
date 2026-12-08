@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { readPage } from './helpers';
 
+const BOOKING_URL = 'https://cal.com/adonai-nangui/appel-decouverte-30-min';
+
 for (const locale of ['fr', 'en'] as const) {
   const html = readPage(`${locale}/index.html`);
 
@@ -13,9 +15,11 @@ for (const locale of ['fr', 'en'] as const) {
     for (let d = 1; d <= 21; d++) expect(html).toContain(`data-day="${d}"`);
   });
 
-  test(`${locale}: booking CTA falls back to mailto, never #`, () => {
-    expect(html).toMatch(/href="mailto:adonainangui03@gmail\.com\?subject=/);
+  test(`${locale}: booking CTA opens the booking page, never #`, () => {
+    expect(html).toContain(`href="${BOOKING_URL}"`);
     expect(html).not.toMatch(/href="#"/);
+    // In the same tab: no link of the site forces a new one on the visitor
+    expect(html).not.toMatch(new RegExp(`<a [^>]*href="${BOOKING_URL}"[^>]*target=`));
   });
 
   test(`${locale}: no availability placeholder`, () => {
@@ -96,7 +100,8 @@ test.each(['fr', 'en'])('%s: the nav reaches every home section, the offer and t
   for (const anchor of ['#jours', '#realisations', '#offres', '#labo']) expect(nav).toContain(`href="${anchor}"`);
   // The booking button books: it no longer scrolls to the contact section
   expect(nav).not.toContain('href="#contact"');
-  expect(nav.match(/href="mailto:[^"]+"/g)).toHaveLength(2);
+  expect(nav.split(`href="${BOOKING_URL}"`)).toHaveLength(3);
+  expect(nav).not.toContain('href="mailto:');
   expect(nav).toContain('href="/fr/offre"');
   expect(nav).toContain('href="/fr/blog"');
   expect(nav).toContain(`href="/${locale === 'fr' ? 'en' : 'fr'}"`);
@@ -185,13 +190,13 @@ test.each([
   ['en', 'Book a 30-min call', 'Book a call'],
 ])('%s: one booking label, one destination, on every booking button', (locale, label, short) => {
   const html = readPage(`${locale}/index.html`);
-  const links = [...html.matchAll(/<a [^>]*href="(mailto:[^"]*\?subject=[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
+  const links = [...html.matchAll(/<a [^>]*href="(https:\/\/cal\.com\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
     href: m[1],
     text: m[2].replace(/<[^>]+>/g, '').replace(/→/g, '').replace(/\s+/g, ' ').trim(),
   }));
   // Desktop bar, mobile menu, hero, main offer, contact
   expect(links).toHaveLength(5);
-  expect(new Set(links.map((link) => link.href)).size).toBe(1);
+  expect([...new Set(links.map((link) => link.href))]).toEqual([BOOKING_URL]);
   // The short label is allowed in the desktop bar only
   expect(links.map((link) => link.text)).toEqual([short, label, label, label, label]);
 });

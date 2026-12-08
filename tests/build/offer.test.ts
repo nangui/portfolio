@@ -22,12 +22,12 @@ test('the nine sections, in the approved order', () => {
 });
 
 test('one booking label, one destination, in the header and in the contact section', () => {
-  const links = [...main.matchAll(/<a [^>]*class="btn[^"]*"[^>]*href="(mailto:[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
+  const links = [...main.matchAll(/<a [^>]*class="btn[^"]*"[^>]*href="(https:\/\/cal\.com\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
     href: m[1],
     label: text(m[2]).replace('→', '').trim(),
   }));
   expect(links.map((link) => link.label)).toEqual(['Réserver un appel de 30 min', 'Réserver un appel de 30 min']);
-  expect(new Set(links.map((link) => link.href)).size).toBe(1);
+  expect([...new Set(links.map((link) => link.href))]).toEqual(['https://cal.com/adonai-nangui/appel-decouverte-30-min']);
   expect(html).not.toMatch(/href="#"/);
   expect(main).not.toContain('Décrire mon projet');
 });

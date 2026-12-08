@@ -11,8 +11,8 @@ export type SiteConfig = {
 
 export const site: SiteConfig = {
   email: 'adonainangui03@gmail.com',
-  // null until a booking tool exists: buttons then open a prefilled email
-  bookingUrl: null,
+  // The 30-minute discovery call. With null, the booking buttons open a prefilled e-mail instead
+  bookingUrl: 'https://cal.com/adonai-nangui/appel-decouverte-30-min',
   // null renders nothing; never invent a date
   availability: { fr: null, en: null },
   newsletterUrl: null,
