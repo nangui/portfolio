@@ -56,6 +56,8 @@ const projects = defineCollection({
     stack: z.array(z.string()),
     featured: z.boolean().optional().default(true),
     demoUrl: z.url().optional(),
+    // Label of the demoUrl button: 'site' reads « Voir le site » instead of « Voir la démo »
+    demoKind: z.enum(['demo', 'site']).default('demo'),
     githubUrl: z.url().optional(),
     image: z.string().optional(),
     images: z.array(z.string()).optional(), // Support for multiple images

@@ -12,6 +12,7 @@ period_fr: "Septembre 2026 - Aujourd'hui"
 period_en: "September 2026 - Present"
 image: "/images/projects/duo-tap.png"
 demoUrl: "https://koladuo.app"
+demoKind: "site"
 decisions_fr:
   - title: "Calculer le jeu côté serveur, jamais dans l'app"
     text: "Série, expérience et quêtes sont calculées par des fonctions Postgres. L'app envoie une dépense et reçoit une récompense. Cela demande des fonctions SQL à tester, mais un client ne peut pas s'attribuer de points, et la série dépend de ce que fait l'autre membre du foyer, que le téléphone ne connaît pas de façon fiable."
