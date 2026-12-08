@@ -11,12 +11,12 @@ role_en: "Full Stack Engineer"
 period_fr: "Juillet 2019 - Novembre 2022"
 period_en: "July 2019 - November 2022"
 poster_fr:
-  figure: "6"
-  caption: "projets chez Orange Sénégal, de juillet 2019 à novembre 2022"
+  figure: "5"
+  caption: "projets livrés chez Orange Sénégal, de juillet 2019 à novembre 2022"
   order: 5
 poster_en:
-  figure: "6"
-  caption: "projects at Orange Senegal, July 2019 to November 2022"
+  figure: "5"
+  caption: "delivered projects at Orange Senegal, July 2019 to November 2022"
   order: 5
 demoUrl: "https://boutique.orange.sn"
 image: "/images/projects/orange-landing.png"
