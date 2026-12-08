@@ -34,8 +34,10 @@ const isAssetCacheRoute = (route) =>
 const assetRouteIndex = routes.findIndex(isAssetCacheRoute);
 
 if (assetRouteIndex === -1 || !routes.some((route) => route.handle === 'filesystem')) {
-  console.warn('[fix-vercel-asset-cache] asset cache route or filesystem phase not found, skipping');
-  process.exit(0);
+  // Without this route, production serves /_astro/* with max-age=0: fail the build, like
+  // add-security-headers.mjs does, so a change in the adapter's output is seen
+  console.error('[fix-vercel-asset-cache] asset cache route or filesystem phase not found');
+  process.exit(1);
 }
 
 const listFiles = (dir, prefix = '') =>

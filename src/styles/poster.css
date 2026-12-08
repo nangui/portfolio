@@ -263,6 +263,10 @@ html.sun-rested .sun-travel-halo {
   .sun-layer {
     display: none;
   }
+  /* Reduced motion turned on during the visit: the travelling sun is gone, the hero's own shows */
+  html.sun-live [data-poster-sun] {
+    visibility: visible;
+  }
 }
 @media print {
   .sun-layer {

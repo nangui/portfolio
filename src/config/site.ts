@@ -20,7 +20,6 @@ export const site: SiteConfig = {
   github: 'https://github.com/nangui',
 };
 
-
 const mail: Record<Locale, { subject: string; body: string[] }> = {
   fr: {
     subject: 'Projet web — prise de contact',

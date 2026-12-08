@@ -77,7 +77,7 @@ export interface Composition {
   /** Flow numbers drawn next to a connector (the others sit inside labels) */
   flows: ReadonlyArray<{ n: 1 | 2 | 3 | 4; x: number; y: number }>;
   legend: { x: number; y: number; w: number; columns: 1 | 2; rowHeight: number };
-  cartouche: { x: number; y: number; w: number; split: number };
+  cartouche: { x: number; y: number; w: number };
 }
 
 export const legendOrder: ReadonlyArray<DiagramLegendId> = [
@@ -155,7 +155,7 @@ const landscapeBase: Composition = {
     { n: 3, x: 1012, y: 856 },
   ],
   legend: { x: 336, y: 1104, w: 464, columns: 2, rowHeight: 32 },
-  cartouche: { x: 816, y: 1104, w: 288, split: 0 },
+  cartouche: { x: 816, y: 1104, w: 288 },
 };
 
 const portraitBase: Composition = {
@@ -238,7 +238,7 @@ const portraitBase: Composition = {
     { n: 1, x: 296, y: 204 },
   ],
   legend: { x: 8, y: 2112, w: 320, columns: 2, rowHeight: 36 },
-  cartouche: { x: 8, y: 2296, w: 320, split: 0 },
+  cartouche: { x: 8, y: 2296, w: 320 },
 };
 
 /** Opens a horizontal gap of dy units at y0: everything below moves down, whatever spans y0 grows */

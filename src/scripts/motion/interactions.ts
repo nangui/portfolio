@@ -155,9 +155,8 @@ export function initInteractions(
   });
 
   // 6. Woven bands. They slide with the scroll and only with it: at rest they are still, so
-  // nothing on the page moves by itself for more than a moment (WCAG 2.2.2). --band-speed is
-  // the current multiplier, --band-shift the position in the tile (0 to 1); both are set on
-  // the bands, not on the page.
+  // nothing on the page moves by itself for more than a moment (WCAG 2.2.2). --band-shift is
+  // the position in the tile (0 to 1); it is set on the bands, not on the page.
   const bands = [...document.querySelectorAll<HTMLElement>('[data-poster-band]')];
   if (bands.length > 0 && 'IntersectionObserver' in window) {
     const onScreen = new Set<HTMLElement>();
@@ -178,7 +177,6 @@ export function initInteractions(
       shift = (shift + (Math.min(deltaMs, 100) / BAND_TILE_MS) * speed) % 1;
       for (const band of onScreen) {
         band.style.setProperty('--band-shift', shift.toFixed(4));
-        band.style.setProperty('--band-speed', speed.toFixed(1));
       }
     };
     gsap.ticker.add(slide);
@@ -187,7 +185,6 @@ export function initInteractions(
       observer.disconnect();
       bands.forEach((band) => {
         band.style.removeProperty('--band-shift');
-        band.style.removeProperty('--band-speed');
       });
     });
   }

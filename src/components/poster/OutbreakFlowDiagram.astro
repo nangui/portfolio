@@ -193,26 +193,17 @@ function build(key: Drawing['key'], c: Composition): Drawing {
     items: legendItems,
   };
 
-  // Title block: one row for the title, then version and note, side by side or stacked
+  // Title block: one row for the title, then the version and the note, stacked
   const K = c.cartouche;
   const titleRows = wrap(copy.cartouche.title, Math.floor((K.w - c.pad * 2) / (c.text * NAME_EM)));
   const rowH = lh + 16;
   const titleH = titleRows.length * lh + 16;
   const lines: TextLine[] = titleRows.map((text, i) => ({ x: K.x + c.pad, y: K.y + 8 + lh / 2 + i * lh + ascent, text, cls: 'ttl' }));
   const rules: string[] = [`M${K.x} ${K.y + titleH}H${K.x + K.w}`];
-  let frameH: number;
-  if (K.split) {
-    const y = K.y + titleH + rowH / 2 + ascent;
-    lines.push({ x: K.x + c.pad, y, text: copy.cartouche.version, cls: 'key' });
-    lines.push({ x: K.x + K.split + c.pad, y, text: copy.cartouche.note, cls: 'key' });
-    rules.push(`M${K.x + K.split} ${K.y + titleH}V${K.y + titleH + rowH}`);
-    frameH = titleH + rowH;
-  } else {
-    lines.push({ x: K.x + c.pad, y: K.y + titleH + rowH / 2 + ascent, text: copy.cartouche.version, cls: 'key' });
-    rules.push(`M${K.x} ${K.y + titleH + rowH}H${K.x + K.w}`);
-    lines.push({ x: K.x + c.pad, y: K.y + titleH + rowH * 1.5 + ascent, text: copy.cartouche.note, cls: 'key' });
-    frameH = titleH + rowH * 2;
-  }
+  lines.push({ x: K.x + c.pad, y: K.y + titleH + rowH / 2 + ascent, text: copy.cartouche.version, cls: 'key' });
+  rules.push(`M${K.x} ${K.y + titleH + rowH}H${K.x + K.w}`);
+  lines.push({ x: K.x + c.pad, y: K.y + titleH + rowH * 1.5 + ascent, text: copy.cartouche.note, cls: 'key' });
+  const frameH = titleH + rowH * 2;
 
   return {
     key,

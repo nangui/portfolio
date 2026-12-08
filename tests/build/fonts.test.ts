@@ -76,7 +76,10 @@ for (const locale of ['fr', 'en'] as const) {
     expect(rules.length).toBeGreaterThan(10);
     for (const [, selector, body] of rules) {
       expect(body, selector).not.toMatch(/word-break:\s*break-all/);
-      expect(body, selector).not.toMatch(/overflow-wrap:\s*(break-word|anywhere)/);
+      // One exception: the lab's project name, a single word sized to fit its column on one
+      // line. It may break only when a reader widens the letter spacing (WCAG 1.4.12), where
+      // the other choice is to cut it off (tests/a11y/keyboard.test.ts checks both)
+      if (!/^\.title-block\S* h3\S*$/.test(selector.trim())) expect(body, selector).not.toMatch(/overflow-wrap:\s*(break-word|anywhere)/);
       expect(body, selector).not.toMatch(/hyphens:\s*auto/);
     }
     expect(css).not.toMatch(/word-break:\s*break-all/);

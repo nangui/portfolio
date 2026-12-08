@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright';
 import { launch, open, scrollThrough } from './browser';
-import { OFFER_PAGE, POSTER_PAGES } from './pages';
+import { HOME_PAGES, OFFER_PAGE, POSTER_PAGES } from './pages';
 
 // What axe cannot see: where focus goes, what user text spacing cuts off, what never stops moving.
 
@@ -154,6 +154,45 @@ describe.each(POSTER_PAGES)('%s', (path) => {
       expect(at12.bands).toBe(at6.bands);
       expect(at12.running).toEqual([]);
       expect(at12.pause).toBe(false);
+    } finally {
+      await ctx.close();
+    }
+  });
+});
+
+describe.each(HOME_PAGES)('%s: the first screen', (path) => {
+  test('the booking button is whole above the fold of a small phone, 390 x 664', async () => {
+    const viewport = { width: 390, height: 664, touch: true };
+    const { ctx, page } = await open(browser, path, viewport);
+    try {
+      const button = page.locator('.hero .btn--primary');
+      expect(await button.count()).toBe(1);
+      expect(await button.getAttribute('href')).toMatch(/^https:\/\/cal\.com\/|^mailto:/);
+      const box = await button.boundingBox();
+      expect(box!.y).toBeGreaterThan(0);
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('user text spacing at 320 px breaks the project name of the lab rather than cut it', async () => {
+    const { ctx, page } = await open(browser, path, { width: 320, height: 640, motion: 'reduce' });
+    try {
+      const title = page.locator('.title-block h3');
+      const lines = () => title.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+      // One line as designed
+      expect(await lines()).toBe(1);
+      await page.addStyleTag({ content: TEXT_SPACING });
+      const box = await title.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return { right: range.getBoundingClientRect().right, width: innerWidth };
+      });
+      expect(box.right).toBeLessThanOrEqual(box.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     } finally {
       await ctx.close();
     }

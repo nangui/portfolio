@@ -253,6 +253,28 @@ describe.each(HOME_PAGES)('%s', (path) => {
     }
   });
 
+  test('reduced motion turned on during the visit: the hero keeps a sun, its own', async () => {
+    const { ctx, page } = await open(browser, path, DESKTOP);
+    try {
+      await sunLive(page);
+      const own = page.locator('.hero [data-poster-sun]');
+      const visibility = () => own.evaluate((el) => getComputedStyle(el).visibility);
+      // With motion the travelling sun stands in its place
+      expect(await visibility()).toBe('hidden');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect.poll(() => page.locator('.sun-layer').evaluate((el) => getComputedStyle(el).display)).toBe('none');
+      await expect.poll(visibility).toBe('visible');
+      const box = await own.boundingBox();
+      expect(box!.width).toBeGreaterThan(100);
+      // And back: one sun again, the travelling one
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await expect.poll(visibility).toBe('hidden');
+      expect(await page.locator('.sun-layer').evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+    } finally {
+      await ctx.close();
+    }
+  });
+
   test('the same with a paused halo and the focus on the button: it stays, disabled, over a halo that is still', async () => {
     const { ctx, page } = await open(browser, path, DESKTOP);
     try {

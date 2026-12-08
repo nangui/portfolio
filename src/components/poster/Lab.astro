@@ -420,13 +420,14 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
     background: var(--color-ochre);
   }
   /* The project name on one line at any width: sized from its column, never hyphenated.
-     7.15: the word "OUTBREAKFLOW" is 7em wide in Archivo 900 at 75% width, plus a margin */
+     7.15: the word "OUTBREAKFLOW" is 7em wide in Archivo 900 at 75% width, plus a margin.
+     It may still break when a reader widens the letter spacing (WCAG 1.4.12), rather than be cut. */
   .title-block {
     container-type: inline-size;
   }
   .title-block h3 {
     font-size: min(clamp(40px, 6vw, 88px), calc(100cqi / 7.15));
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     hyphens: none;
   }
   .build-head .proof {

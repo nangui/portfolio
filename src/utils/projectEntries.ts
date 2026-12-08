@@ -2,7 +2,7 @@
  * Slug and locale of a `projects` collection entry. One file per locale:
  * "gebeya-fr" (slug field) or "gebeya.fr.md" (filename) both give slug "gebeya", locale "fr".
  */
-export type Locale = 'fr' | 'en';
+import type { Locale } from '../i18n/config';
 
 interface ProjectLike {
   id: string;
