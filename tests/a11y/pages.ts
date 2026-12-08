@@ -2,11 +2,22 @@
 export const PORT = 4176;
 export const BASE = `https://localhost:${PORT}`;
 
-/**
- * Pages the gate holds to zero axe violations: the redesigned home pages and the offer page.
- * Task 9 adds the project, blog and 404 pages here as it restyles them.
- */
-export const PAGES = ['/fr', '/en', '/fr/offre'] as const;
+/** One case study, in both languages (with screenshots), and the one with every structured block. */
+export const PROJECT_PAGES = ['/fr/projects/gebeya', '/en/projects/gebeya', '/fr/projects/institut-pasteur-dakar'] as const;
+
+export const BLOG_INDEX = '/fr/blog';
+
+/** Two articles: the one with the figure and its link, and the one with the most code. */
+export const ARTICLE_PAGES = ['/fr/blog/trajet-tap-react-native', '/fr/blog/zustand-performance-re-renders-optimises'] as const;
+
+/** The 404 page, as the build writes it (the test server answers unknown URLs in plain text). */
+export const NOT_FOUND_PAGE = '/404.html';
+
+/** The pages restyled after the home and offer pages: case studies, blog, 404. */
+export const INNER_PAGES = [...PROJECT_PAGES, BLOG_INDEX, ...ARTICLE_PAGES, NOT_FOUND_PAGE] as const;
+
+/** Pages the gate holds to zero axe violations. */
+export const PAGES = ['/fr', '/en', '/fr/offre', ...INNER_PAGES] as const;
 
 /** Pages with the poster motion layers, where the keyboard, text-spacing and motion checks run. */
 export const HOME_PAGES = ['/fr', '/en'] as const;
