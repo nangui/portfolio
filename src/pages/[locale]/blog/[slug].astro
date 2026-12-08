@@ -116,7 +116,7 @@ const articleKeywords = [...(post.data.tags || []), 'frontend engineering', 'web
       dateModified: publishedTime,
       mainEntityOfPage: postUrl,
       inLanguage: locale,
-      image: ogImage || `${siteUrl}/hero-image.jpeg`,
+      image: ogImage || `${siteUrl}/images/og/site-${locale === 'en' ? 'en' : 'fr'}.jpg`,
       author: {
         '@type': 'Person',
         name: 'Adonai Nangui',
