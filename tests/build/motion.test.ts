@@ -80,7 +80,8 @@ for (const locale of ['fr', 'en'] as const) {
     const decoded = button.replace(/&#39;|&apos;/g, "'");
     expect(button).toMatch(/\shidden(?=[\s>])/);
     expect(button).toContain('type="button"');
-    expect(button).toContain('aria-pressed="false"');
+    // The label is the only state signal: no aria-pressed to say it twice
+    expect(button).not.toContain('aria-pressed');
     expect(decoded).toContain(`aria-label="${pause}"`);
     expect(decoded).toContain(`data-label-pause="${pause}"`);
     expect(decoded).toContain(`data-label-resume="${resume}"`);

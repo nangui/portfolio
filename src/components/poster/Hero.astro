@@ -33,7 +33,6 @@ const availability = availabilityText(locale);
           type="button"
           hidden
           data-sun-pause
-          aria-pressed="false"
           aria-label={hero.sunPause.pause}
           data-label-pause={hero.sunPause.pause}
           data-label-resume={hero.sunPause.resume}
@@ -186,7 +185,8 @@ const availability = availabilityText(locale);
 
   /* The pause button of the halo: a small disc at the upper right of the sun, outside it. It
      takes no room in the layout. Indigo on sand, 12:1; 32px, more than the 24px of WCAG 2.5.8.
-     The two bars become a triangle when it is pressed (paused). */
+     The two bars become a triangle when the halo is paused (data-paused, set by the script;
+     the label says the state, so there is no aria-pressed). */
   .sun-pause {
     position: absolute;
     z-index: 3;
@@ -213,7 +213,7 @@ const availability = availabilityText(locale);
     height: 12px;
     border-inline: 3px solid currentColor;
   }
-  .sun-pause[aria-pressed='true']::before {
+  .sun-pause[data-paused]::before {
     width: 0;
     margin-left: 3px;
     border-block: 6px solid transparent;
@@ -223,6 +223,12 @@ const availability = availabilityText(locale);
   .sun-pause:hover {
     background: var(--color-indigo);
     color: var(--color-sand);
+  }
+  /* The breathing has ended while the button had the focus: it does nothing any more */
+  .sun-pause[aria-disabled='true'] {
+    background: var(--color-sand);
+    color: var(--color-indigo);
+    cursor: default;
   }
   .sun-pause:focus-visible {
     outline: 3px solid var(--color-indigo);

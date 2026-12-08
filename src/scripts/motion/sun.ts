@@ -303,7 +303,8 @@ export function startSun(readScroll: () => number): void {
   function offerPause(): void {
     if (!pause || !halo || !pause.hidden || halo.getAnimations().length === 0) return;
     const show = () => {
-      pause.setAttribute('aria-pressed', String(paused));
+      // The label is the state, alone: said once by a screen reader
+      pause.toggleAttribute('data-paused', paused);
       pause.setAttribute('aria-label', (paused ? pause.dataset.labelResume : pause.dataset.labelPause) ?? '');
     };
     const toggle = () => {
@@ -316,9 +317,17 @@ export function startSun(readScroll: () => number): void {
       pause.removeEventListener('click', toggle);
       paused = false;
       root.classList.remove('sun-paused');
-      // Never taken away from under the keyboard: it goes when the focus has left it
-      if (pause.matches(':focus')) pause.addEventListener('blur', () => (pause.hidden = true), { once: true });
-      else pause.hidden = true;
+      show();
+      const hide = () => {
+        pause.hidden = true;
+        pause.removeAttribute('aria-disabled');
+      };
+      // Never taken away from under the keyboard: it stays, disabled, with its focus ring, and
+      // goes when the focus has left it
+      if (pause.matches(':focus')) {
+        pause.setAttribute('aria-disabled', 'true');
+        pause.addEventListener('blur', hide, { once: true });
+      } else hide();
     };
     pause.addEventListener('click', toggle);
     halo.addEventListener('animationend', end, { once: true });

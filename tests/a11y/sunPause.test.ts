@@ -66,7 +66,8 @@ describe.each(HOME_PAGES)('%s', (path) => {
       await sunLive(page);
       const button = page.getByRole('button', { name: pauseLabel, exact: true });
       await expect.poll(() => button.isVisible()).toBe(true);
-      expect(await button.getAttribute('aria-pressed')).toBe('false');
+      // The label alone says the state: no aria-pressed to say it twice
+      expect(await button.getAttribute('aria-pressed')).toBeNull();
       expect((await halo(page)).state).toBe('running');
 
       // 24 x 24 at least (WCAG 2.5.8), and next to the sun, in the first screen
@@ -77,7 +78,8 @@ describe.each(HOME_PAGES)('%s', (path) => {
 
       await button.click();
       const resume = page.getByRole('button', { name: resumeLabel, exact: true });
-      expect(await resume.getAttribute('aria-pressed')).toBe('true');
+      expect(await resume.getAttribute('aria-pressed')).toBeNull();
+      expect(await resume.count()).toBe(1);
       expect((await halo(page)).state).toBe('paused');
       expect(await page.getByRole('button', { name: pauseLabel, exact: true }).count()).toBe(0);
       // Paused, the halo does not move at all (the pause lands with the next frame)
@@ -88,7 +90,8 @@ describe.each(HOME_PAGES)('%s', (path) => {
       expect(await frozen()).toBe(before);
 
       await resume.click();
-      expect(await button.getAttribute('aria-pressed')).toBe('false');
+      expect(await button.count()).toBe(1);
+      expect(await resume.count()).toBe(0);
       expect((await halo(page)).state).toBe('running');
     } finally {
       await ctx.close();
@@ -116,9 +119,11 @@ describe.each(HOME_PAGES)('%s', (path) => {
       // Indigo, 12:1 on the sand of the hero
       expect(ring.colour).toBe('rgb(27, 31, 94)');
       await page.keyboard.press('Space');
-      expect(await button.getAttribute('aria-pressed')).toBe('true');
+      expect(await button.getAttribute('aria-label')).toBe(resumeLabel);
+      expect((await halo(page)).state).toBe('paused');
       await page.keyboard.press('Enter');
-      expect(await button.getAttribute('aria-pressed')).toBe('false');
+      expect(await button.getAttribute('aria-label')).toBe(pauseLabel);
+      expect((await halo(page)).state).toBe('running');
     } finally {
       await ctx.close();
     }
@@ -172,6 +177,41 @@ describe.each(HOME_PAGES)('%s', (path) => {
     }
   });
 
+  test('a button that has the focus when the breathing ends stays, disabled, until the focus leaves it', async () => {
+    const { ctx, page } = await open(browser, path, DESKTOP);
+    try {
+      await sunLive(page);
+      const button = page.locator('[data-sun-pause]');
+      await expect.poll(() => button.isVisible()).toBe(true);
+      await button.focus();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Shift+Tab');
+      await page.evaluate(() => document.querySelector('.sun-travel-halo')!.getAnimations().forEach((a) => a.finish()));
+      await expect.poll(() => button.getAttribute('aria-disabled')).toBe('true');
+      // Still there, still focused, with its ring
+      expect(await button.isVisible()).toBe(true);
+      const ring = await button.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { focused: el === document.activeElement && el.matches(':focus-visible'), style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+      });
+      expect(ring).toEqual({ focused: true, style: 'solid', width: 3 });
+      // It does nothing any more
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Enter');
+      expect(await button.getAttribute('aria-label')).toBe(pauseLabel);
+      expect(await page.evaluate(() => document.documentElement.classList.contains('sun-paused'))).toBe(false);
+      expect(await page.evaluate(() => document.querySelector('.sun-travel-halo')!.getAnimations().length)).toBe(0);
+      expect(await button.isVisible()).toBe(true);
+      // The focus leaves: it goes
+      await page.keyboard.press('Tab');
+      await expect.poll(() => button.isVisible()).toBe(false);
+      expect(await button.getAttribute('aria-disabled')).toBeNull();
+      expect(await page.evaluate(() => document.activeElement?.matches('.hero .btn--primary'))).toBe(true);
+    } finally {
+      await ctx.close();
+    }
+  });
+
   test('a paused halo stays paused, and its button stays, past the ten seconds', async () => {
     const { ctx, page } = await open(browser, path, DESKTOP);
     try {
@@ -181,7 +221,7 @@ describe.each(HOME_PAGES)('%s', (path) => {
       await button.click();
       await page.waitForTimeout(10_500);
       expect(await button.isVisible()).toBe(true);
-      expect(await button.getAttribute('aria-pressed')).toBe('true');
+      expect(await button.getAttribute('aria-label')).toBe(resumeLabel);
       expect((await halo(page)).state).toBe('paused');
     } finally {
       await ctx.close();
