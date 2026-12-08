@@ -105,7 +105,7 @@ const menuLabel = 'Menu';
           <path class="close" d="M5 5l14 14M19 5L5 19"></path>
         </svg>
       </summary>
-      <div class="panel">
+      <div class="panel" data-lenis-prevent>
         <ul class="panel-links">
           {sections.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           {

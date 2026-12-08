@@ -29,3 +29,8 @@ const { seo } = homeCopy[locale];
   <Offers locale={locale} />
   <Contact locale={locale} />
 </BaseLayout>
+
+<script>
+  // The only script of the page's motion: GSAP, Lenis and the rest are loaded from there
+  import '../../scripts/motion/boot';
+</script>

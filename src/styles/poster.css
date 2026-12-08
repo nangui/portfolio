@@ -95,3 +95,48 @@
     line-height: 1.2;
   }
 }
+
+/* Motion layer (src/scripts/motion). Nothing below applies before the scripts have loaded. */
+
+/* Magnetic buttons: the script moves them with two variables, on a property of their own so
+   that the hover transform and its transition are untouched */
+[data-magnetic] {
+  translate: var(--mx, 0) var(--my, 0);
+}
+
+/* Lenis animates the scroll itself: the native smooth scroll would fight it */
+html.lenis {
+  scroll-behavior: auto;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+/* Sun cursor: a decoration that trails the mouse. The system cursor stays as it is. */
+.sun-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-ochre);
+  box-shadow: 0 0 0 2px var(--color-indigo);
+  opacity: 0;
+  scale: 1;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    scale 0.2s;
+}
+.sun-cursor.is-on {
+  opacity: 0.9;
+}
+/* Over a link or a button the disc opens into a ring around the pointer */
+.sun-cursor.is-over {
+  scale: 2.6;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--color-ochre);
+}
