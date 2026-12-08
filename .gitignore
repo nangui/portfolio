@@ -30,3 +30,6 @@ docs/
 
 # local browser test captures (Playwright MCP)
 .playwright-mcp/
+
+# Brainstorming mockups
+.superpowers/
