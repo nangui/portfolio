@@ -4,11 +4,14 @@
       "startServerCommand": "node scripts/lhci-server.mjs",
       "startServerReadyPattern": "lhci-server listening",
       "url": [
-        "http://localhost:4173/fr/index.html",
-        "http://localhost:4173/en/index.html",
-        "http://localhost:4173/fr/offre/index.html"
+        "https://localhost:4173/fr/index.html",
+        "https://localhost:4173/en/index.html",
+        "https://localhost:4173/fr/offre/index.html"
       ],
-      "numberOfRuns": 3
+      "numberOfRuns": 3,
+      "settings": {
+        "chromeFlags": "--ignore-certificate-errors"
+      }
     },
     "assert": {
       "assertions": {
