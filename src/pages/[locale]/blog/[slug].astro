@@ -272,6 +272,18 @@ const articleKeywords = [...(post.data.tags || []), 'frontend engineering', 'web
     border: 1.5px solid currentColor;
     color: var(--color-indigo);
   }
+  /* Wide screens: the text column stops at 720px, so that little is left empty beside the text
+     (--measure) while the figures, the code and the rules of the titles end where the page ends.
+     The room goes to the left column, whose content stops at 400px. */
+  @media (min-width: 1280px) {
+    .ar-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 720px);
+    }
+    .ar-side {
+      width: 100%;
+      max-width: 400px;
+    }
+  }
   @media (max-width: 960px) {
     /* minmax(0, …): a wide code block scrolls inside the column, it does not widen it */
     .ar-body {
