@@ -1,7 +1,8 @@
 // Static server for Lighthouse CI. Serves .vercel/output/static and emulates the Vercel-only
 // endpoints the pages call, so the console stays clean outside Vercel:
 //   /_vercel/insights/script.js, /_vercel/speed-insights/script.js -> empty JS
-//   /_vercel/image?url=<path>&w=..&q=..                           -> the original file, unresized
+//   /_vercel/image?url=<path>&w=..&q=..                           -> the file resized to w, as webp at
+//                                                                    quality q, like Vercel's optimizer
 //
 // It answers as Vercel's CDN answers, because Lighthouse simulates the page load from the
 // transfer sizes and the protocol it observes. Both were measured on the production site:
@@ -13,13 +14,14 @@
 // it starts (openssl, kept in a temporary folder and deleted at once). lighthouserc.json starts
 // Chrome with --ignore-certificate-errors for that reason.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createSecureServer } from 'node:http2';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('../.vercel/output/static', import.meta.url));
 const port = Number(process.env.PORT) || 4173;
@@ -130,6 +132,64 @@ async function send(req, res, file) {
   res.end(body);
 }
 
+// Vercel's image optimizer: the file at the width asked for, never enlarged, as webp. Sent at
+// full size, a 2 MB screenshot made Lighthouse simulate an LCP of 15 s that production never has.
+// Each answer is made once and kept in memory, for the same reason as `compressed`.
+const RASTER = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif']);
+const optimized = new Map();
+
+function optimize(file, width, quality) {
+  const key = `${width}:${quality}:${file}`;
+  if (!optimized.has(key)) {
+    optimized.set(
+      key,
+      sharp(file).rotate().resize({ width, withoutEnlargement: true }).webp({ quality }).toBuffer(),
+    );
+  }
+  return optimized.get(key);
+}
+
+/** Width and quality of an image request, or null when they are not the numbers Vercel takes. */
+function imageParams(searchParams) {
+  const width = Number(searchParams.get('w'));
+  const quality = Number(searchParams.get('q') ?? 75);
+  if (!Number.isInteger(width) || width < 1 || width > 3840) return null;
+  if (!Number.isInteger(quality) || quality < 1 || quality > 100) return null;
+  return { width, quality };
+}
+
+async function sendImage(req, res, file, searchParams) {
+  const params = imageParams(searchParams);
+  const takesWebp = String(req.headers.accept ?? '').includes('image/webp');
+  // An SVG, a client without webp or a request without a width: the file as it is
+  if (!params || !takesWebp || !RASTER.has(path.extname(file).toLowerCase())) return send(req, res, file);
+  const body = await optimize(file, params.width, params.quality);
+  res.writeHead(200, { 'content-type': 'image/webp', 'content-length': body.length, vary: 'Accept' });
+  res.end(body);
+}
+
+/** Every image the built pages ask the optimizer for, made before the first request comes. */
+async function warmImages() {
+  const pages = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? pages(path.join(dir, entry.name)) : entry.name.endsWith('.html') ? [path.join(dir, entry.name)] : [],
+    );
+  const requests = new Set();
+  for (const page of pages(root)) {
+    for (const [request] of readFileSync(page, 'utf8').matchAll(/\/_vercel\/image\?[^"'\s,)]+/g)) requests.add(request.replaceAll('&amp;', '&'));
+  }
+  await Promise.all(
+    [...requests].map(async (request) => {
+      const { searchParams } = new URL(request, 'http://localhost');
+      const params = imageParams(searchParams);
+      const target = resolveInside(searchParams.get('url') ?? '');
+      const file = target && (await resolveFile(target));
+      if (!params || !file || !RASTER.has(path.extname(file).toLowerCase())) return;
+      await optimize(file, params.width, params.quality).catch(() => {});
+    }),
+  );
+}
+
 // allowHTTP1: curl and other plain clients still get an answer
 const server = createSecureServer({ ...localhostCertificate(), allowHTTP1: true }, async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
@@ -142,14 +202,16 @@ const server = createSecureServer({ ...localhostCertificate(), allowHTTP1: true 
       res.writeHead(200, { 'content-type': 'application/javascript' });
       return res.end('');
     }
-    const target =
-      url.pathname === '/_vercel/image' ? resolveInside(url.searchParams.get('url') ?? '') : resolveInside(url.pathname);
+    const isImage = url.pathname === '/_vercel/image';
+    const target = isImage ? resolveInside(url.searchParams.get('url') ?? '') : resolveInside(url.pathname);
     const file = target && (await resolveFile(target));
     if (!file) return notFound();
-    await send(req, res, file);
+    if (isImage) await sendImage(req, res, file, url.searchParams);
+    else await send(req, res, file);
   } catch {
     notFound();
   }
 });
 
+await warmImages();
 server.listen(port, () => console.log(`lhci-server listening on https://localhost:${port}`));
