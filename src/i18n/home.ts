@@ -478,7 +478,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       github: 'GitHub',
       about: {
         title: 'À propos',
-        text: "Ingénieur senior et tech lead, je construis des produits web et mobile depuis 2019 : d'abord chez Orange Sénégal, puis pour Gebeya, Socium et Djoubo, et en 2026 pour l'Institut Pasteur de Dakar, où j'ai bâti le service de formulaires d'un programme national de surveillance sanitaire. Basé à Dakar, je travaille à distance.",
+        text: "Ingénieur senior et tech lead, je construis des produits web et mobile depuis 2016 : notamment chez Orange Sénégal, puis pour Gebeya, Socium et Djoubo, et en 2026 pour l'Institut Pasteur de Dakar, où j'ai bâti le service de formulaires d'un programme national de surveillance sanitaire. Basé à Dakar, je travaille à distance.",
       },
     },
     seo: {
@@ -803,7 +803,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       github: 'GitHub',
       about: {
         title: 'About',
-        text: "Senior engineer and tech lead, I have been building web and mobile products since 2019: first at Orange Senegal, then for Gebeya, Socium and Djoubo, and in 2026 for the Institut Pasteur de Dakar, where I built the forms service of a national health surveillance programme. Based in Dakar, I work remotely.",
+        text: "Senior engineer and tech lead, I have been building web and mobile products since 2016: notably at Orange Senegal, then for Gebeya, Socium and Djoubo, and in 2026 for the Institut Pasteur de Dakar, where I built the forms service of a national health surveillance programme. Based in Dakar, I work remotely.",
       },
     },
     seo: {
