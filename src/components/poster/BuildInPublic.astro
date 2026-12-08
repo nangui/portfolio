@@ -1,12 +1,13 @@
 ---
 /**
  * "Construit en public": OutbreakFlow, always marked in progress, never linked to code.
- * The architecture diagram is an inline SVG drawn in portrait so that its labels stay
- * at least 12px wide on a 390px screen. HTML, CSS and SVG only.
+ * The intro and stack sit side by side; the C4 container diagram follows as a full-width plate.
+ * HTML, CSS and SVG only.
  */
 import type { Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
 import { site } from '../../config/site';
+import OutbreakFlowDiagram from './OutbreakFlowDiagram.astro';
 import WovenBand from './WovenBand.astro';
 
 interface Props {
@@ -14,16 +15,9 @@ interface Props {
 }
 const { locale } = Astro.props;
 const { build, lab } = homeCopy[locale];
-const d = build.diagram;
 
 const followHref = site.newsletterUrl ?? site.linkedin;
 const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.linkedin;
-
-const modules = [
-  { y: 102, tone: 'ochre' },
-  { y: 142, tone: 'brick' },
-  { y: 182, tone: 'indigo' },
-] as const;
 ---
 
 <section class="build" id="architecture" aria-labelledby="build-title">
@@ -40,16 +34,6 @@ const modules = [
       <div class="copy">
         <p class="pitch">{build.lead}</p>
         <p class="text">{build.scenario}</p>
-        <dl class="spec">
-          {
-            build.spec.map((row) => (
-              <div>
-                <dt class="label">{row.term}</dt>
-                <dd>{row.detail}</dd>
-              </div>
-            ))
-          }
-        </dl>
         <div class="follow">
           <h3>{build.follow.title}</h3>
           <p>{build.follow.text}</p>
@@ -60,98 +44,47 @@ const modules = [
           </a>
         </div>
       </div>
+      <dl class="spec">
+        {
+          build.spec.map((row) => (
+            <div>
+              <dt class="label">{row.term}</dt>
+              <dd>{row.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
 
-      <figure class="sheet">
-        <svg
-          viewBox="0 0 360 732"
-          role="img"
-          aria-labelledby="outbreakflow-diagram-title outbreakflow-diagram-desc"
-        >
-          <title id="outbreakflow-diagram-title">{build.diagramCaption.title}</title>
-          <desc id="outbreakflow-diagram-desc">{build.diagramLabel}</desc>
-
-          <!-- Phone: the super app and its federated modules -->
-          <rect x="16" y="16" width="328" height="290" rx="22" class="f-sand s-indigo" stroke-width="4"></rect>
-          <rect x="150" y="26" width="60" height="7" rx="3.5" class="f-indigo"></rect>
-          <text x="36" y="68" class="t">{d.app}</text>
-          <text x="36" y="90">{d.host}</text>
-          {
-            modules.map((m) => (
-              <g>
-                <rect x="36" y={m.y} width="288" height="34" class={`f-${m.tone}`} />
-                <text x="50" y={m.y + 22} class={`on-${m.tone}`}>
-                  {d.module}
-                </text>
-              </g>
-            ))
-          }
-          <rect x="36" y="228" width="288" height="58" fill="none" class="s-indigo" stroke-width="3"></rect>
-          <rect x="48" y="238" width="7" height="38" class="f-indigo"></rect>
-          <rect x="60" y="238" width="7" height="38" class="f-indigo" opacity="0.55"></rect>
-          <rect x="72" y="238" width="7" height="38" class="f-indigo" opacity="0.25"></rect>
-          <text x="96" y="253">{d.storage}</text>
-          <text x="96" y="273">{d.queue}</text>
-          <text x="16" y="332">{d.federation}</text>
-
-          <!-- Offline sync -->
-          <line x1="180" y1="344" x2="180" y2="386" class="s-brick" stroke-width="4" stroke-dasharray="7 6"></line>
-          <path d="M170 386 180 400 190 386Z" class="f-brick"></path>
-          <text x="196" y="374" class="on-sand-accent">{d.sync}</text>
-
-          <!-- The single VM -->
-          <rect x="16" y="406" width="328" height="268" fill="none" class="s-indigo" stroke-width="3" stroke-dasharray="3 7"></rect>
-          <rect x="32" y="420" width="296" height="44" class="f-brick"></rect>
-          <text x="48" y="449" class="t t-sm on-brick">{d.gateway}</text>
-          <g class="s-indigo" stroke-width="4">
-            <line x1="52" y1="464" x2="52" y2="636"></line>
-            <line x1="52" y1="508" x2="72" y2="508"></line>
-            <line x1="52" y1="572" x2="72" y2="572"></line>
-            <line x1="52" y1="636" x2="72" y2="636"></line>
-          </g>
-          <rect x="72" y="480" width="256" height="56" class="f-ochre"></rect>
-          <text x="88" y="504" class="t t-md">Keycloak</text>
-          <text x="88" y="525">{d.iam}</text>
-          <rect x="72" y="544" width="256" height="56" class="f-indigo"></rect>
-          <text x="88" y="568" class="t t-md on-indigo">Flowable BPMN</text>
-          <text x="88" y="589" class="on-indigo">{d.processes}</text>
-          <rect x="72" y="608" width="256" height="56" class="f-sand s-indigo" stroke-width="3"></rect>
-          <text x="88" y="632" class="t t-md">HAPI FHIR R4</text>
-          <text x="88" y="653">{d.clinical}</text>
-          <text x="16" y="702" class="t t-sm">{d.vm}</text>
-          <text x="16" y="724">{d.compose}</text>
-        </svg>
-        <figcaption class="label">
-          <span>{build.diagramCaption.title}</span>
-          <span>{build.diagramCaption.note}</span>
-        </figcaption>
-      </figure>
+    <div class="diagram-wrap">
+      <OutbreakFlowDiagram locale={locale} />
     </div>
   </div>
 </section>
 <WovenBand tone="indigo" thin />
 
-<style>
+<style is:global>
+  /* Global but prefixed (.build): scoped styles would stamp an attribute on every element */
   /* Ochre background: indigo text only */
   .build {
     background: var(--color-ochre);
     color: var(--color-indigo);
     padding-block: clamp(64px, 8vw, 120px);
   }
-  .wrap {
+  .build .wrap {
     max-width: 1360px;
     margin-inline: auto;
     padding-inline: clamp(20px, 3.2vw, 48px);
   }
-  h2,
-  h3,
-  p,
-  dl,
-  dd,
-  figure {
+  .build h2,
+  .build h3,
+  .build p,
+  .build dl,
+  .build dd {
     margin: 0;
     color: inherit;
   }
-  .label {
+  .build .label {
     font-family: var(--font-text);
     font-size: 12px;
     font-weight: 600;
@@ -159,7 +92,7 @@ const modules = [
     text-transform: uppercase;
     line-height: 1.4;
   }
-  .display {
+  .build .display {
     font-family: var(--font-display);
     font-weight: 900;
     line-height: 0.9;
@@ -167,14 +100,14 @@ const modules = [
     text-transform: uppercase;
   }
 
-  .head {
+  .build .head {
     display: grid;
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
     gap: 32px;
     align-items: end;
     margin-bottom: clamp(36px, 5vw, 64px);
   }
-  .status {
+  .build .status {
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -183,44 +116,43 @@ const modules = [
     padding: 8px 12px;
     margin-bottom: 18px;
   }
-  .dot {
+  .build .dot {
     flex: none;
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: var(--color-ochre);
   }
-  h2 {
+  .build h2 {
     font-size: clamp(52px, 8.4vw, 128px);
   }
-  .lead {
+  .build .lead {
     font-size: 18px;
     line-height: 1.55;
     max-width: 30em;
     padding-bottom: 8px;
   }
 
-  .grid {
+  .build .grid {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
     gap: clamp(24px, 4vw, 56px);
     align-items: start;
   }
-  .pitch {
+  .build .pitch {
     font-size: 20px;
     font-weight: 600;
     line-height: 1.4;
   }
-  .text {
+  .build .text {
     margin-top: 14px;
     font-size: 16px;
     line-height: 1.55;
   }
-  .spec {
-    margin-top: 26px;
+  .build .spec {
     border-top: 3px solid var(--color-indigo);
   }
-  .spec div {
+  .build .spec div {
     display: grid;
     grid-template-columns: 150px 1fr;
     gap: 12px;
@@ -229,29 +161,29 @@ const modules = [
     font-size: 16px;
     line-height: 1.4;
   }
-  .spec dt {
+  .build .spec dt {
     padding-top: 2px;
   }
 
-  .follow {
+  .build .follow {
     margin-top: 30px;
     background: var(--color-indigo);
     color: var(--color-sand);
     padding: 22px;
   }
-  .follow h3 {
+  .build .follow h3 {
     font-family: var(--font-display);
     font-weight: 800;
     font-size: 24px;
     line-height: 1.05;
     text-transform: uppercase;
   }
-  .follow p {
+  .build .follow p {
     font-size: 16px;
     line-height: 1.5;
     margin-top: 8px;
   }
-  .btn {
+  .build .btn {
     display: inline-flex;
     align-items: center;
     gap: 12px;
@@ -271,100 +203,33 @@ const modules = [
       transform 0.18s,
       box-shadow 0.18s;
   }
-  .btn:hover,
-  .btn:focus-visible {
+  .build .btn:hover,
+  .build .btn:focus-visible {
     transform: translate(-4px, -4px);
     box-shadow: 6px 6px 0 var(--color-brick);
   }
-  .btn:focus-visible {
+  .build .btn:focus-visible {
     outline: 3px solid var(--color-sand);
     outline-offset: 3px;
   }
 
-  /* Diagram sheet */
-  .sheet {
-    background: var(--color-sand);
-    border: 3px solid var(--color-indigo);
-    padding: clamp(12px, 1.6vw, 22px);
-    box-shadow: 14px 14px 0 var(--color-indigo);
-  }
-  svg {
-    display: block;
-    width: 100%;
-    max-width: 460px;
-    height: auto;
-    margin-inline: auto;
-  }
-  /* 14 user units: still 12px or more when the sheet is 309px wide */
-  svg text {
-    font-family: var(--font-text);
-    font-size: 14px;
-    font-weight: 600;
-    fill: var(--color-indigo);
-  }
-  svg .t {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 24px;
-    text-transform: uppercase;
-  }
-  svg .t-md {
-    font-size: 20px;
-  }
-  svg .t-sm {
-    font-size: 18px;
-  }
-  .f-sand {
-    fill: var(--color-sand);
-  }
-  .f-ochre {
-    fill: var(--color-ochre);
-  }
-  .f-indigo {
-    fill: var(--color-indigo);
-  }
-  .f-brick {
-    fill: var(--color-brick-dark);
-  }
-  .s-indigo {
-    stroke: var(--color-indigo);
-  }
-  .s-brick {
-    stroke: var(--color-brick-dark);
-  }
-  svg .on-indigo {
-    fill: var(--color-sand);
-  }
-  svg .on-brick {
-    fill: var(--color-cream);
-  }
-  svg .on-sand-accent {
-    fill: var(--color-brick-dark);
-  }
-  .sheet figcaption {
-    margin-top: 12px;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+  .build .diagram-wrap {
+    margin-top: clamp(40px, 5vw, 72px);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .btn {
+    .build .btn {
       transition: none;
     }
   }
   @media (max-width: 1000px) {
-    .head,
-    .grid {
+    .build .head,
+    .build .grid {
       grid-template-columns: 1fr;
-    }
-    .sheet {
-      box-shadow: 8px 8px 0 var(--color-indigo);
     }
   }
   @media (max-width: 520px) {
-    .spec div {
+    .build .spec div {
       grid-template-columns: 1fr;
       gap: 4px;
     }

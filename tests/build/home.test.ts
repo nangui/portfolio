@@ -97,3 +97,13 @@ test('the offers link to the offer page and show no price', () => {
   expect(offers).toContain('href="/fr/offre"');
   expect(offers).not.toMatch(/€|\$|FCFA|XOF/);
 });
+
+test.each(['fr', 'en'])('%s: architecture diagram is a C4 container view with its boundaries and flows', (locale) => {
+  const html = readPage(`${locale}/index.html`);
+  const block = html.slice(html.indexOf('id="architecture"'), html.indexOf('id="offres"'));
+  for (const name of ['Caddy', 'WSO2', 'Keycloak', 'core-api', 'Flowable', 'HAPI FHIR', 'PostgreSQL', 'Resend', 'SQLCipher', 'PKCE']) expect(block).toContain(name);
+  expect(block).toMatch(/C4/);
+  expect(block.match(/<svg[\s>]/g)?.length).toBeGreaterThanOrEqual(2);
+  expect(block).toMatch(/<ol[\s>][\s\S]*?<\/ol>/);
+  expect(block).not.toMatch(/github\.com/);
+});

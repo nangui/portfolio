@@ -8,6 +8,63 @@ import type { Locale } from './config';
 
 export type DayCell = { day: number; label: string; phase: 1 | 2 | 3 | 4 | 5 | 6 };
 
+/** Node ids of the OutbreakFlow container diagram */
+export type DiagramNodeId =
+  | 'app'
+  | 'miniApps'
+  | 'store'
+  | 'admin'
+  | 'caddy'
+  | 'nginx'
+  | 'keycloak'
+  | 'wso2'
+  | 'coreApi'
+  | 'hapi'
+  | 'pgCore'
+  | 'pgFhir'
+  | 'pgKeycloak'
+  | 'resend';
+
+/** Relation labels of the OutbreakFlow container diagram */
+export type DiagramRelId =
+  | 'loads'
+  | 'readsWrites'
+  | 'bundles'
+  | 'pkce'
+  | 'syncPush'
+  | 'syncPull'
+  | 'api'
+  | 'routeMini'
+  | 'routeAuth'
+  | 'routeGw'
+  | 'keyManager'
+  | 'apiCalls'
+  | 'jwt'
+  | 'fhirRest'
+  | 'sql'
+  | 'smtp';
+
+export type DiagramBoundaryId = 'field' | 'browser' | 'vm' | 'internal';
+
+export type DiagramLegendId = 'sync' | 'deferred' | 'auth' | 'boundary' | 'container' | 'database' | 'external' | 'flow';
+
+export type OutbreakFlowDiagramCopy = {
+  /** <title> of both SVGs */
+  title: string;
+  /** <desc> of both SVGs: the whole diagram in prose */
+  desc: string;
+  /** Title block, bottom right of the drawing */
+  cartouche: { title: string; version: string; note: string };
+  boundaries: Record<DiagramBoundaryId, string>;
+  nodes: Record<DiagramNodeId, { name: string; tech: string; resp: string }>;
+  rels: Record<DiagramRelId, string>;
+  legendTitle: string;
+  legend: Record<DiagramLegendId, string>;
+  flowsTitle: string;
+  /** Flows 1 to 4, in order */
+  flows: [string, string, string, string];
+};
+
 export type HomeCopy = {
   nav: {
     ariaLabel: string;
@@ -70,24 +127,8 @@ export type HomeCopy = {
     scenario: string;
     spec: { term: string; detail: string }[];
     follow: { title: string; text: string; newsletter: string; linkedin: string };
-    diagramLabel: string;
-    diagramCaption: { title: string; note: string };
-    /** Labels drawn inside the architecture diagram */
-    diagram: {
-      app: string;
-      host: string;
-      module: string;
-      storage: string;
-      queue: string;
-      federation: string;
-      sync: string;
-      gateway: string;
-      iam: string;
-      processes: string;
-      clinical: string;
-      vm: string;
-      compose: string;
-    };
+    /** The OutbreakFlow C4 container diagram. Every label comes from OutbreakFlow-contexte-projet.md, sections 3 and 4 */
+    diagram: OutbreakFlowDiagramCopy;
   };
   offers: {
     eyebrow: string;
@@ -312,26 +353,80 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         newsletter: "S'abonner à la newsletter",
         linkedin: 'Suivre sur LinkedIn',
       },
-      diagramLabel:
-        "Schéma d'architecture prévu pour OutbreakFlow : une super app mobile en micro-frontends, synchronisée hors ligne avec une passerelle WSO2, derrière laquelle se trouvent Keycloak, Flowable BPMN et HAPI FHIR R4, le tout sur une seule VM Oracle Cloud ARM.",
-      diagramCaption: {
-        title: 'OutbreakFlow — schéma de cadrage, v0',
-        note: 'Susceptible de changer',
-      },
       diagram: {
-        app: 'Super app',
-        host: 'Hôte React Native',
-        module: 'Module fédéré',
-        storage: 'Stockage local',
-        queue: 'File de synchro',
-        federation: 'Re.Pack + Module Federation',
-        sync: 'Synchro hors ligne',
-        gateway: 'WSO2 · Passerelle API',
-        iam: 'Identités et accès (IAM)',
-        processes: 'Orchestration des processus',
-        clinical: 'Données cliniques',
-        vm: '1 VM Oracle Cloud ARM',
-        compose: 'Docker Compose',
+        title: 'OutbreakFlow — vue conteneurs (C4 niveau 2)',
+        desc: "Vue conteneurs C4 d'OutbreakFlow, au stade du cadrage. Hors ligne sur le terrain : la super app mobile React Native (hôte Re.Pack), ses mini-apps en Module Federation et son stockage local op-sqlite chiffré par SQLCipher, avec une outbox de commandes. Dans le navigateur : l'admin web Nuxt 4. Sur une VM Oracle Cloud ARM64 sous Docker Compose, Caddy termine le HTTPS et route vers WSO2 API Manager, Keycloak et Nginx (bundles des mini-apps). Mobile et admin se connectent à Keycloak en OIDC Authorization Code + PKCE. WSO2, avec Keycloak pour Key Manager, transmet les appels à core-api (Spring Boot 4, Flowable 8 intégré), qui valide les JWT Keycloak. Sur un réseau interne non exposé : HAPI FHIR R4, appelé par core-api en FHIR REST, et PostgreSQL avec trois bases, core, fhir et keycloak. Keycloak envoie le code à usage unique des patients par Resend.",
+        cartouche: {
+          title: 'OutbreakFlow — vue conteneurs (C4 niveau 2)',
+          version: 'v0 · cadrage du 7 déc. 2026',
+          note: 'susceptible de changer',
+        },
+        boundaries: {
+          field: 'Terrain — fonctionne hors ligne',
+          browser: 'Navigateur',
+          vm: 'Oracle Cloud VM · ARM64 · Docker Compose',
+          internal: 'Réseau interne — non exposé',
+        },
+        nodes: {
+          app: {
+            name: 'Super app mobile',
+            tech: '[React Native, Re.Pack host]',
+            resp: 'Shell : base locale, outbox, synchro, authentification',
+          },
+          miniApps: { name: 'Mini-apps', tech: '[Module Federation]', resp: 'Pros et patient' },
+          store: { name: 'Stockage local', tech: '[op-sqlite + SQLCipher]', resp: 'Outbox de commandes' },
+          admin: { name: 'Admin web', tech: '[Nuxt 4, PrimeVue, bpmn-js]', resp: 'Cas, FHIR, questionnaires' },
+          caddy: { name: 'Caddy', tech: '[reverse proxy HTTPS]', resp: 'Route gw. · auth. · mini.' },
+          nginx: { name: 'Nginx', tech: '[bundles des mini-apps, versionnés]', resp: 'Sert les bundles Re.Pack' },
+          keycloak: { name: 'Keycloak', tech: '[IAM, OIDC]', resp: 'Identités, rôles, jetons' },
+          wso2: { name: 'WSO2 API Manager', tech: '[passerelle API]', resp: 'Reçoit les appels API' },
+          coreApi: {
+            name: 'core-api',
+            tech: '[Spring Boot 4, Flowable 8 intégré]',
+            resp: 'Façade métier, orchestration BPMN',
+          },
+          hapi: { name: 'HAPI FHIR', tech: '[R4, JPA]', resp: 'Donnée clinique, source de vérité' },
+          pgCore: { name: 'core', tech: '[PostgreSQL]', resp: 'État Flowable, stocks, messages, audit' },
+          pgFhir: { name: 'fhir', tech: '[PostgreSQL]', resp: 'Base de HAPI FHIR' },
+          pgKeycloak: { name: 'keycloak', tech: '[PostgreSQL]', resp: 'Base de Keycloak' },
+          resend: { name: 'Resend', tech: '[e-mail, externe]', resp: 'Code à usage unique patient' },
+        },
+        rels: {
+          loads: 'charge',
+          readsWrites: 'lit · écrit',
+          bundles: 'HTTPS · bundles des mini-apps',
+          pkce: 'OIDC Authorization Code + PKCE',
+          syncPush: 'push : outbox, commandes idempotentes',
+          syncPull: 'pull?cursor=',
+          api: 'HTTPS · appels API',
+          routeMini: 'mini.<domaine>',
+          routeAuth: 'auth.<domaine>',
+          routeGw: 'gw.<domaine>',
+          keyManager: 'Key Manager',
+          apiCalls: 'appels API · /api/sync',
+          jwt: 'valide les JWT Keycloak',
+          fhirRest: 'FHIR REST interne',
+          sql: 'SQL',
+          smtp: 'SMTP · code à usage unique',
+        },
+        legendTitle: 'Légende',
+        legend: {
+          sync: 'requête synchrone',
+          deferred: 'synchro différée',
+          auth: 'authentification',
+          boundary: 'frontière',
+          container: 'conteneur',
+          database: 'base de données',
+          external: 'conteneur externe',
+          flow: 'flux numéroté',
+        },
+        flowsTitle: 'Flux numérotés',
+        flows: [
+          "Un signalement est saisi hors ligne et écrit dans l'outbox locale.",
+          "Au retour du réseau, la synchro pousse l'outbox via WSO2 vers core-api.",
+          'core-api fait avancer le processus Flowable et écrit la ressource FHIR.',
+          'La tâche suivante redescend au téléphone par pull.',
+        ],
       },
     },
     offers: {
@@ -583,26 +678,80 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         newsletter: 'Subscribe to the newsletter',
         linkedin: 'Follow on LinkedIn',
       },
-      diagramLabel:
-        'Planned architecture diagram for OutbreakFlow: a mobile super app built from micro-frontends, synchronised offline with a WSO2 gateway, behind which sit Keycloak, Flowable BPMN and HAPI FHIR R4, all on a single Oracle Cloud ARM VM.',
-      diagramCaption: {
-        title: 'OutbreakFlow — scoping diagram, v0',
-        note: 'Subject to change',
-      },
       diagram: {
-        app: 'Super app',
-        host: 'React Native host',
-        module: 'Federated module',
-        storage: 'Local storage',
-        queue: 'Sync queue',
-        federation: 'Re.Pack + Module Federation',
-        sync: 'Offline sync',
-        gateway: 'WSO2 · API gateway',
-        iam: 'Identity and access (IAM)',
-        processes: 'Process orchestration',
-        clinical: 'Clinical data',
-        vm: '1 Oracle Cloud ARM VM',
-        compose: 'Docker Compose',
+        title: 'OutbreakFlow — container view (C4 level 2)',
+        desc: 'C4 container view of OutbreakFlow, at the scoping stage. Offline in the field: the React Native mobile super app (Re.Pack host), its Module Federation mini-apps and its op-sqlite local storage encrypted with SQLCipher, holding a command outbox. In the browser: the Nuxt 4 web admin. On an Oracle Cloud ARM64 VM running Docker Compose, Caddy terminates HTTPS and routes to WSO2 API Manager, Keycloak and Nginx (mini-app bundles). Mobile and admin sign in with Keycloak using OIDC Authorization Code + PKCE. WSO2, with Keycloak as Key Manager, forwards the calls to core-api (Spring Boot 4, embedded Flowable 8), which validates the Keycloak JWTs. On an internal network that is not exposed: HAPI FHIR R4, called by core-api over FHIR REST, and PostgreSQL with three databases, core, fhir and keycloak. Keycloak e-mails the patient one-time code through Resend.',
+        cartouche: {
+          title: 'OutbreakFlow — container view (C4 level 2)',
+          version: 'v0 · scoping of 7 Dec. 2026',
+          note: 'subject to change',
+        },
+        boundaries: {
+          field: 'Field — works offline',
+          browser: 'Browser',
+          vm: 'Oracle Cloud VM · ARM64 · Docker Compose',
+          internal: 'Internal network — not exposed',
+        },
+        nodes: {
+          app: {
+            name: 'Mobile super app',
+            tech: '[React Native, Re.Pack host]',
+            resp: 'Shell: local database, outbox, sync, authentication',
+          },
+          miniApps: { name: 'Mini-apps', tech: '[Module Federation]', resp: 'Health staff, patient' },
+          store: { name: 'Local storage', tech: '[op-sqlite + SQLCipher]', resp: 'Command outbox' },
+          admin: { name: 'Web admin', tech: '[Nuxt 4, PrimeVue, bpmn-js]', resp: 'Cases, FHIR, questionnaires' },
+          caddy: { name: 'Caddy', tech: '[reverse proxy HTTPS]', resp: 'Routes gw. · auth. · mini.' },
+          nginx: { name: 'Nginx', tech: '[mini-app bundles, versioned]', resp: 'Serves the Re.Pack bundles' },
+          keycloak: { name: 'Keycloak', tech: '[IAM, OIDC]', resp: 'Identities, roles, tokens' },
+          wso2: { name: 'WSO2 API Manager', tech: '[API gateway]', resp: 'Receives the API calls' },
+          coreApi: {
+            name: 'core-api',
+            tech: '[Spring Boot 4, Flowable 8 embedded]',
+            resp: 'Business facade, BPMN orchestration',
+          },
+          hapi: { name: 'HAPI FHIR', tech: '[R4, JPA]', resp: 'Clinical data, source of truth' },
+          pgCore: { name: 'core', tech: '[PostgreSQL]', resp: 'Flowable state, stock, messages, audit' },
+          pgFhir: { name: 'fhir', tech: '[PostgreSQL]', resp: 'HAPI FHIR database' },
+          pgKeycloak: { name: 'keycloak', tech: '[PostgreSQL]', resp: 'Keycloak database' },
+          resend: { name: 'Resend', tech: '[e-mail, external]', resp: 'Patient one-time code' },
+        },
+        rels: {
+          loads: 'loads',
+          readsWrites: 'read · write',
+          bundles: 'HTTPS · mini-app bundles',
+          pkce: 'OIDC Authorization Code + PKCE',
+          syncPush: 'push: outbox, idempotent commands',
+          syncPull: 'pull?cursor=',
+          api: 'HTTPS · API calls',
+          routeMini: 'mini.<domain>',
+          routeAuth: 'auth.<domain>',
+          routeGw: 'gw.<domain>',
+          keyManager: 'Key Manager',
+          apiCalls: 'API calls · /api/sync',
+          jwt: 'validates Keycloak JWTs',
+          fhirRest: 'internal FHIR REST',
+          sql: 'SQL',
+          smtp: 'SMTP · one-time code',
+        },
+        legendTitle: 'Legend',
+        legend: {
+          sync: 'synchronous request',
+          deferred: 'deferred sync',
+          auth: 'authentication',
+          boundary: 'boundary',
+          container: 'container',
+          database: 'database',
+          external: 'external container',
+          flow: 'numbered flow',
+        },
+        flowsTitle: 'Numbered flows',
+        flows: [
+          'A case report is entered offline and written to the local outbox.',
+          'When the network returns, sync pushes the outbox through WSO2 to core-api.',
+          'core-api advances the Flowable process and writes the FHIR resource.',
+          'The next task comes back down to the phone through pull.',
+        ],
       },
     },
     offers: {

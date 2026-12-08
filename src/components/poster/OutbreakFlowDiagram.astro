@@ -1,0 +1,605 @@
+---
+/**
+ * OutbreakFlow, C4 container view (level 2), drawn by hand in SVG from the scoping document
+ * (OutbreakFlow-contexte-projet.md, sections 3 and 4). Two compositions with the same nodes,
+ * relations and flow numbers: landscape from 900px, portrait below. CSS shows one and sets the
+ * other to display:none, which also removes it from the accessibility tree, so a screen reader
+ * meets one diagram (role="img", <title>, <desc>) and then the list of flows, in text.
+ * No JavaScript, no raster image.
+ */
+import type { Locale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
+import {
+  landscape,
+  legendOrder,
+  portrait,
+  type Anchor,
+  type BoundaryBox,
+  type Composition,
+  type EdgeLabel,
+  type LineStyle,
+  type NodeBox,
+  type Point,
+} from './outbreakFlowLayout';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const copy = homeCopy[locale].build.diagram;
+
+/** Greedy word wrap on an estimated character budget (checked against the rendered text) */
+function wrap(text: string, max: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > max && line) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** Orthogonal polyline as compact path data: M, then H or V for each segment */
+const toPath = (points: ReadonlyArray<Point>) =>
+  points.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : x === points[i - 1][0] ? `V${y}` : `H${x}`)).join('');
+
+/** Average glyph width, as a share of the font size, used to size tags and wrap text */
+const TEXT_EM = 0.5;
+const NAME_EM = 0.56;
+/** Tags are sized from the text, so they get a wider, safer estimate */
+const TAG_EM = 0.57;
+
+interface TextLine {
+  x: number;
+  y: number;
+  text: string;
+  cls: string;
+  anchor?: Anchor;
+}
+interface Disc {
+  n: number;
+  x: number;
+  y: number;
+}
+
+interface Drawing {
+  key: 'landscape' | 'portrait';
+  c: Composition;
+  boundaries: Array<BoundaryBox & { tag: { x: number; y: number; w: number; h: number }; lines: TextLine[] }>;
+  nodes: Array<NodeBox & { lines: TextLine[] }>;
+  edges: Array<{ d: string; style: LineStyle }>;
+  labels: TextLine[];
+  discs: Disc[];
+  keys: Array<{ swatches: Array<{ d: string; style: LineStyle }>; lines: TextLine[] }>;
+  legend: { frame: { x: number; y: number; w: number; h: number }; title: TextLine; items: Array<{ id: string; x: number; y: number; lines: TextLine[] }> };
+  cartouche: { frame: { x: number; y: number; w: number; h: number }; rules: string[]; lines: TextLine[] };
+}
+
+function build(key: Drawing['key'], c: Composition): Drawing {
+  const lh = c.lineHeight;
+  const ascent = c.text * 0.36; // baseline offset that centres a line on a y coordinate
+
+  /** Lines of a relation label, centred vertically on label.y, flow numbers inline */
+  function labelLines(label: EdgeLabel, discs: Disc[], cls = 'lbl'): TextLine[] {
+    const rows: Array<{ text: string; flow?: number }> = [];
+    for (const part of label.parts) {
+      wrap(copy.rels[part.rel], label.max).forEach((text, i) => rows.push({ text, flow: i === 0 ? part.flow : undefined }));
+    }
+    const top = label.y - ((rows.length - 1) * lh) / 2;
+    const indent = rows.some((r) => r.flow) ? c.disc * 2 + 6 : 0;
+    return rows.map((row, i) => {
+      const y = top + i * lh;
+      if (row.flow) discs.push({ n: row.flow, x: label.x + c.disc, y });
+      return { x: label.x + indent, y: y + ascent, text: row.text, cls, anchor: label.anchor };
+    });
+  }
+
+  const boundaries = c.boundaries.map((b) => {
+    const rows = wrap(copy.boundaries[b.id], b.max);
+    const longest = Math.max(...rows.map((r) => r.length));
+    const w = Math.round(longest * c.text * TAG_EM + c.pad * 2);
+    const h = rows.length * lh + 10;
+    const x = b.corner === 'top-right' ? b.x + b.w - w : b.x;
+    const y = b.corner === 'bottom-left' ? b.y + b.h - h : b.y;
+    const lines = rows.map((text, i) => ({ x: x + c.pad, y: y + 5 + lh / 2 + i * lh + ascent, text, cls: `tag tag-${b.tone}` }));
+    return { ...b, tag: { x, y, w, h }, lines };
+  });
+
+  const nodes = c.nodes.map((n) => {
+    const t = copy.nodes[n.id];
+    const lines: TextLine[] = [];
+    const ink = n.shape === 'external' ? 'ext' : 'in';
+    const inner = n.w - c.pad * 2;
+    let y = n.y + c.pad + (n.shape === 'db' ? 10 : 0);
+    if (n.w >= 400) {
+      // Wide bar (Caddy, landscape): name and technology on one line, responsibility below
+      y += c.name * 0.8;
+      lines.push({ x: n.x + c.pad, y, text: t.name, cls: `nm ${ink}` });
+      lines.push({ x: n.x + c.pad + t.name.length * c.name * NAME_EM + 12, y, text: t.tech, cls: `tc ${ink}` });
+      lines.push({ x: n.x + c.pad, y: y + lh + 2, text: t.resp, cls: `rs ${ink}` });
+      return { ...n, lines };
+    }
+    const nameRows = wrap(t.name, Math.floor(inner / (c.name * NAME_EM)));
+    nameRows.forEach((text, i) => {
+      y += i === 0 ? c.name * 0.8 : c.name * 1.05;
+      lines.push({ x: n.x + c.pad, y, text, cls: `nm ${ink}` });
+    });
+    y += 4;
+    const budget = Math.floor(inner / (c.text * TEXT_EM));
+    for (const text of wrap(t.tech, budget)) {
+      y += lh;
+      lines.push({ x: n.x + c.pad, y, text, cls: `tc ${ink}` });
+    }
+    y += 2;
+    for (const text of wrap(t.resp, budget)) {
+      y += lh;
+      lines.push({ x: n.x + c.pad, y, text, cls: `rs ${ink}` });
+    }
+    return { ...n, lines };
+  });
+
+  const discs: Disc[] = c.flows.map((f) => ({ ...f }));
+  const labels: TextLine[] = [];
+  const edges = c.edges.map((e) => {
+    if (e.label) labels.push(...labelLines(e.label, discs));
+    return { d: toPath(e.points), style: e.style };
+  });
+
+  const keys = c.bundleKeys.map((k) => {
+    const swatches: Array<{ d: string; style: LineStyle }> = [];
+    const lines: TextLine[] = [];
+    let y = k.y;
+    for (const row of k.rows) {
+      const rowLines = labelLines({ x: k.x + 40, y: 0, anchor: 'start', max: k.max, parts: row.parts }, [], 'key');
+      const n = rowLines.length;
+      const top = y + lh / 2;
+      swatches.push({ d: `M${k.x} ${top}H${k.x + 30}`, style: row.style });
+      // re-anchor the row below the previous one
+      const shift = top - (rowLines[0].y - ascent);
+      for (const l of rowLines) lines.push({ ...l, y: l.y + shift });
+      row.parts.forEach((part) => {
+        if (part.flow) {
+          const i = row.parts.slice(0, row.parts.indexOf(part)).reduce((acc, p) => acc + wrap(copy.rels[p.rel], k.max).length, 0);
+          discs.push({ n: part.flow, x: k.x + 40 + c.disc, y: top + i * lh });
+        }
+      });
+      y += n * lh + 8;
+    }
+    return { swatches, lines };
+  });
+
+  // Legend
+  const L = c.legend;
+  const colW = L.w / L.columns;
+  const legendItems = legendOrder.map((id, i) => {
+    const col = i % L.columns;
+    const row = Math.floor(i / L.columns);
+    const x = L.x + c.pad + col * colW;
+    const y = L.y + 44 + row * L.rowHeight;
+    const rows = wrap(copy.legend[id], Math.floor((colW - c.pad - 52) / (c.text * TEXT_EM)));
+    const top = y - ((rows.length - 1) * lh) / 2;
+    return { id, x, y, lines: rows.map((text, j) => ({ x: x + 46, y: top + j * lh + ascent, text, cls: 'key' })) };
+  });
+  const legendH = 44 + Math.ceil(legendOrder.length / L.columns) * L.rowHeight - L.rowHeight / 2 + 8;
+  const legend = {
+    frame: { x: L.x, y: L.y, w: L.w, h: legendH },
+    title: { x: L.x + c.pad, y: L.y + 16 + ascent, text: copy.legendTitle, cls: 'ttl' },
+    items: legendItems,
+  };
+
+  // Title block: one row for the title, then version and note, side by side or stacked
+  const K = c.cartouche;
+  const titleRows = wrap(copy.cartouche.title, Math.floor((K.w - c.pad * 2) / (c.text * NAME_EM)));
+  const rowH = lh + 16;
+  const titleH = titleRows.length * lh + 16;
+  const lines: TextLine[] = titleRows.map((text, i) => ({ x: K.x + c.pad, y: K.y + 8 + lh / 2 + i * lh + ascent, text, cls: 'ttl' }));
+  const rules: string[] = [`M${K.x} ${K.y + titleH}H${K.x + K.w}`];
+  let frameH: number;
+  if (K.split) {
+    const y = K.y + titleH + rowH / 2 + ascent;
+    lines.push({ x: K.x + c.pad, y, text: copy.cartouche.version, cls: 'key' });
+    lines.push({ x: K.x + K.split + c.pad, y, text: copy.cartouche.note, cls: 'key' });
+    rules.push(`M${K.x + K.split} ${K.y + titleH}V${K.y + titleH + rowH}`);
+    frameH = titleH + rowH;
+  } else {
+    lines.push({ x: K.x + c.pad, y: K.y + titleH + rowH / 2 + ascent, text: copy.cartouche.version, cls: 'key' });
+    rules.push(`M${K.x} ${K.y + titleH + rowH}H${K.x + K.w}`);
+    lines.push({ x: K.x + c.pad, y: K.y + titleH + rowH * 1.5 + ascent, text: copy.cartouche.note, cls: 'key' });
+    frameH = titleH + rowH * 2;
+  }
+
+  return {
+    key,
+    c,
+    boundaries,
+    nodes,
+    edges,
+    labels,
+    discs,
+    keys,
+    legend,
+    cartouche: { frame: { x: K.x, y: K.y, w: K.w, h: frameH }, rules, lines },
+  };
+}
+
+/** Cylinder outline for a datastore: a box with an elliptic top and bottom */
+function cylinder(x: number, y: number, w: number, h: number, ry: number) {
+  const rx = w / 2;
+  return {
+    body: `M${x} ${y + ry}A${rx} ${ry} 0 0 1 ${x + w} ${y + ry}V${y + h - ry}A${rx} ${ry} 0 0 1 ${x} ${y + h - ry}Z`,
+    rim: `M${x} ${y + ry}A${rx} ${ry} 0 0 0 ${x + w} ${y + ry}`,
+  };
+}
+
+/**
+ * The drawing as layers, painted in order. Each layer is one <g> carrying the class (and the
+ * text anchor), so its children need no attributes beyond geometry: the page stays light.
+ */
+type Shape =
+  | { el: 'rect'; x: number; y: number; w: number; h: number }
+  | { el: 'path'; d: string }
+  | { el: 'circle'; x: number; y: number; r: number }
+  | { el: 'text'; x: number; y: number; text: string };
+interface Layer {
+  cls: string;
+  anchor?: Anchor;
+  shapes: Shape[];
+}
+
+function layers(d: Drawing): Layer[] {
+  const { c } = d;
+  const out = new Map<string, Layer>();
+  const add = (cls: string, shape: Shape, anchor?: Anchor) => {
+    const k = `${cls}|${anchor ?? ''}`;
+    if (!out.has(k)) out.set(k, { cls, anchor, shapes: [] });
+    out.get(k)!.shapes.push(shape);
+  };
+  const text = (l: TextLine) =>
+    add(l.cls, { el: 'text', x: Math.round(l.x), y: Math.round(l.y), text: l.text }, l.anchor === 'start' ? undefined : l.anchor);
+  const ry = Math.round(c.text * 0.6);
+
+  // 0. legend and title block frames, first: the legend swatches join later layers drawn above
+  const { legend: L, cartouche: K } = d;
+  add('frame', { el: 'rect', ...L.frame });
+  add('frame frame-strong', { el: 'rect', ...K.frame });
+  // 1. boundaries and their tags
+  for (const b of d.boundaries) {
+    add(`bd bd-${b.tone}`, { el: 'rect', x: b.x, y: b.y, w: b.w, h: b.h });
+    add(`tagbg-${b.tone}`, { el: 'rect', ...b.tag });
+  }
+  // 2. connectors (the arrowhead comes from CSS)
+  for (const e of d.edges) add(`ln ln-${e.style}`, { el: 'path', d: e.d });
+  for (const k of d.keys) for (const s of k.swatches) add(`ln ln-${s.style}`, { el: 'path', d: s.d });
+  // 3. containers
+  for (const n of d.nodes) {
+    if (n.shape === 'db') {
+      const cyl = cylinder(n.x, n.y, n.w, n.h, ry);
+      add('box', { el: 'path', d: cyl.body });
+      add('rim', { el: 'path', d: cyl.rim });
+    } else add(n.shape === 'external' ? 'ext-box' : 'box', { el: 'rect', x: n.x, y: n.y, w: n.w, h: n.h });
+  }
+  // 4. title block rules, legend swatches
+  for (const r of K.rules) add('rule', { el: 'path', d: r });
+  const legendDiscs: Disc[] = [];
+  for (const item of L.items) {
+    const { x, y } = item;
+    if (item.id === 'sync' || item.id === 'deferred' || item.id === 'auth') add(`ln ln-${item.id}`, { el: 'path', d: `M${x} ${y}H${x + 34}` });
+    if (item.id === 'container') add('box', { el: 'rect', x, y: y - 9, w: 34, h: 18 });
+    if (item.id === 'external') add('ext-box', { el: 'rect', x, y: y - 9, w: 34, h: 18 });
+    if (item.id === 'boundary') add('bd bd-ink', { el: 'rect', x, y: y - 9, w: 34, h: 18 });
+    if (item.id === 'database') {
+      const cyl = cylinder(x, y - 11, 34, 22, 4);
+      add('box', { el: 'path', d: cyl.body });
+      add('rim', { el: 'path', d: cyl.rim });
+    }
+    if (item.id === 'flow') legendDiscs.push({ n: 1, x: x + 17, y });
+  }
+  // 5. text, then the flow numbers on top
+  for (const b of d.boundaries) b.lines.forEach(text);
+  for (const n of d.nodes) n.lines.forEach(text);
+  d.labels.forEach(text);
+  for (const k of d.keys) k.lines.forEach(text);
+  text(L.title);
+  for (const item of L.items) item.lines.forEach(text);
+  K.lines.forEach(text);
+  for (const disc of [...d.discs, ...legendDiscs]) {
+    add('disc', { el: 'circle', x: disc.x, y: Math.round(disc.y), r: c.disc });
+    add('disc-n', { el: 'text', x: disc.x, y: Math.round(disc.y + c.text * 0.36), text: String(disc.n) }, 'middle');
+  }
+  return [...out.values()];
+}
+
+/**
+ * Layers as markup. The page ships uncompressed to Lighthouse, and two drawings are heavy, so
+ * the markup is written compactly: numeric attributes unquoted (valid HTML; keep a space before a
+ * self-closing slash after an unquoted value), rectangles as paths, elements self-closed.
+ */
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function markup(ls: Layer[]): string {
+  return ls
+    .map((layer) => {
+      const body = layer.shapes
+        .map((s) =>
+          s.el === 'rect'
+            ? `<path d="M${s.x} ${s.y}h${s.w}v${s.h}h-${s.w}z"/>`
+            : s.el === 'path'
+              ? `<path d="${s.d}"/>`
+              : s.el === 'circle'
+                ? `<circle cx=${s.x} cy=${s.y} r=${s.r} />`
+                : `<text x=${s.x} y=${s.y}>${esc(s.text)}</text>`,
+        )
+        .join('');
+      return `<g class="${layer.cls}"${layer.anchor ? ` text-anchor=${layer.anchor}` : ''}>${body}</g>`;
+    })
+    .join('');
+}
+
+const drawings = [build('landscape', landscape), build('portrait', portrait)].map((d) => ({ ...d, body: markup(layers(d)) }));
+---
+
+<figure class="of-plate">
+  {
+    drawings.map(({ key, c, body }) => (
+      <svg
+        class={`of-diagram of-${key}`}
+        viewBox={`0 0 ${c.width} ${c.height}`}
+        role="img"
+        aria-labelledby={`of-${key}-title of-landscape-desc`}
+        style={`--t:${c.text}px;--n:${c.name}px`}
+      >
+        <title id={`of-${key}-title`}>{copy.title}</title>
+        {/* One <desc>, shared: aria-labelledby reads it even while its own drawing is hidden */}
+        {key === 'landscape' && <desc id="of-landscape-desc">{copy.desc}</desc>}
+        <defs>
+          <marker
+            id={`of-${key}-arrow`}
+            viewBox="0 0 10 10"
+            refX="10"
+            refY="5"
+            markerWidth={Math.round(c.text * 0.6)}
+            markerHeight={Math.round(c.text * 0.6)}
+            markerUnits="userSpaceOnUse"
+            orient="auto"
+          >
+            <path d="M0 0 10 5 0 10Z" class="head" />
+          </marker>
+        </defs>
+        <Fragment set:html={body} />
+      </svg>
+    ))
+  }
+  <figcaption class="of-flows">
+    <h3 class="of-flows-title">{copy.flowsTitle}</h3>
+    <ol>
+      {copy.flows.map((flow) => <li>{flow}</li>)}
+    </ol>
+  </figcaption>
+</figure>
+
+<style is:global>
+  /* Global but prefixed (.of-): scoped styles would stamp an attribute on every SVG element */
+  .of-plate {
+    margin: 0;
+    background: var(--color-cream);
+    border: 3px solid var(--color-indigo);
+    box-shadow: 14px 14px 0 var(--color-indigo);
+    padding: clamp(12px, 1.6vw, 24px);
+  }
+  .of-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+  .of-landscape {
+    max-width: 1240px;
+  }
+  .of-portrait {
+    display: none;
+    max-width: 400px;
+  }
+  @media (max-width: 899.98px) {
+    .of-landscape {
+      display: none;
+    }
+    .of-portrait {
+      display: block;
+    }
+  }
+
+  /* Drawing: ink lines 1.5px on cream, indigo containers, ochre for the offline field */
+  .of-diagram text {
+    font-family: var(--font-text);
+    font-size: var(--t);
+    font-weight: 600;
+  }
+  .of-diagram .nm text {
+    font-family: var(--font-display);
+    font-size: var(--n);
+    font-weight: 800;
+  }
+  .of-diagram .in {
+    fill: var(--color-cream);
+  }
+  .of-diagram .tc.in {
+    fill: var(--color-sand);
+  }
+  .of-diagram .tc text,
+  .of-diagram .rs text,
+  .of-diagram .key text {
+    font-weight: 500;
+  }
+  .of-diagram .ext {
+    fill: var(--color-ink);
+  }
+  .of-diagram .box {
+    fill: var(--color-indigo);
+  }
+  .of-diagram .rim {
+    fill: none;
+    stroke: var(--color-cream);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .of-diagram .ext-box {
+    fill: var(--color-sand);
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+  .of-diagram .ext-box path,
+  .of-diagram .bd path,
+  .of-diagram .ln path,
+  .of-diagram .frame path,
+  .of-diagram .rule path {
+    vector-effect: non-scaling-stroke;
+  }
+  .of-diagram .bd {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-dasharray: 10 6;
+  }
+  .of-diagram .bd-ink {
+    stroke: var(--color-ink);
+  }
+  .of-diagram .bd-ochre {
+    stroke: var(--color-ochre);
+    fill: color-mix(in srgb, var(--color-ochre) 14%, transparent);
+  }
+  .of-diagram .tagbg-ochre {
+    fill: var(--color-ochre);
+  }
+  .of-diagram .tagbg-ink {
+    fill: var(--color-indigo);
+  }
+  .of-diagram .tag-ochre {
+    fill: var(--color-indigo);
+  }
+  .of-diagram .tag-ink {
+    fill: var(--color-cream);
+  }
+  .of-diagram .ln {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+  .of-landscape .ln path {
+    marker-end: url(#of-landscape-arrow);
+  }
+  .of-portrait .ln path {
+    marker-end: url(#of-portrait-arrow);
+  }
+  .of-diagram .ln-deferred {
+    stroke-dasharray: 9 5;
+  }
+  .of-diagram .ln-auth {
+    stroke-dasharray: 2 4;
+    stroke-linecap: round;
+  }
+  .of-diagram .head {
+    fill: var(--color-ink);
+  }
+  /* Relation labels sit on a cream backing (a halo) so lines never run through them */
+  .of-diagram .lbl {
+    fill: var(--color-ink);
+    paint-order: stroke;
+    stroke: var(--color-cream);
+    stroke-width: 7px;
+    stroke-linejoin: round;
+  }
+  .of-diagram .key {
+    fill: var(--color-ink);
+  }
+  .of-diagram .ttl {
+    fill: var(--color-ink);
+  }
+  .of-diagram .ttl text {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .of-diagram .disc {
+    fill: var(--color-brick-dark);
+  }
+  .of-diagram .disc-n {
+    fill: var(--color-cream);
+  }
+  .of-diagram .disc-n text {
+    font-weight: 700;
+  }
+  .of-diagram .frame {
+    fill: var(--color-cream);
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+  .of-diagram .frame-strong {
+    stroke-width: 3;
+  }
+  .of-diagram .rule {
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+
+  /* Flows, in text: the accessible reading of the numbered markers */
+  .of-flows {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--color-ink);
+    color: var(--color-ink);
+  }
+  .of-flows .of-flows-title {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .of-flows ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 24px;
+    counter-reset: flow;
+  }
+  .of-flows li {
+    counter-increment: flow;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .of-flows li::before {
+    content: counter(flow);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--color-brick-dark);
+    color: var(--color-cream);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  @media (max-width: 1100px) {
+    .of-flows ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 899.98px) {
+    .of-plate {
+      box-shadow: 8px 8px 0 var(--color-indigo);
+    }
+  }
+  @media (max-width: 640px) {
+    .of-flows ol {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
