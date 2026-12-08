@@ -175,7 +175,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     },
     hero: {
       meta: [
-        'Affiche n° 01 — MVP SaaS',
         'Ingénieur senior freelance',
         'Dakar, Sénégal',
         'Missions à distance',
@@ -496,7 +495,6 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     },
     hero: {
       meta: [
-        'Poster no. 01 — SaaS MVP',
         'Senior freelance engineer',
         'Dakar, Senegal',
         'Remote engagements',

@@ -44,15 +44,23 @@ function sunParallax(): void {
   if (window.scrollY > 0) move();
 }
 
-/** 01, 02 … up to the number printed in the HTML, one step every 55 ms. */
+/**
+ * 01, 02 … up to the number printed in the HTML, one step every 55 ms. The decorative copies
+ * of the numeral ([data-count-mirror], the brick pass of the hero) get each step in the same
+ * tick, so the two prints never show different numbers.
+ */
 function stepCount(el: HTMLElement): void {
   const end = parseFigure(el.textContent ?? '')?.value;
   if (!end || end < 2) return;
-  let step = 1;
-  el.textContent = padStep(step);
-  const timer = setInterval(() => {
+  const prints = [el, ...document.querySelectorAll<HTMLElement>('[data-count-mirror]')];
+  let step = 0;
+  const next = () => {
     step += 1;
-    el.textContent = padStep(step);
+    for (const print of prints) print.textContent = padStep(step);
+  };
+  next();
+  const timer = setInterval(() => {
+    next();
     if (step >= end) clearInterval(timer);
   }, STEP_MS);
 }

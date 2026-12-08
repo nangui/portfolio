@@ -26,6 +26,22 @@ for (const locale of ['fr', 'en'] as const) {
   test(`${locale}: exactly one CSS sun`, () => {
     expect(html.match(/data-poster-sun/g)).toHaveLength(1);
   });
+
+  test(`${locale}: the masthead no longer numbers the poster`, () => {
+    const masthead = html.match(/<ul class="hero-meta[\s\S]*?<\/ul>/)?.[0] ?? '';
+    expect(masthead.match(/<li[\s>]/g)).toHaveLength(3);
+    expect(masthead).not.toMatch(/Affiche|Poster/i);
+  });
+
+  test(`${locale}: the brick pass of the "21" is decorative and follows the count`, () => {
+    const print = html.match(/<span[^>]*class="[^"]*digits--print[^"]*"[^>]*>/)?.[0] ?? '';
+    expect(print).toContain('aria-hidden="true"');
+    expect(print).toContain('data-count-mirror');
+    expect(print).not.toContain('data-count-step');
+    expect(html).toMatch(/data-count-mirror[^>]*>\s*21\s*</);
+    expect(html.match(/data-count-step/g)).toHaveLength(1);
+    expect(html).not.toContain('figure-block');
+  });
 }
 
 test.each(['fr', 'en'])('%s: five missions in order, linking to localized pages', (locale) => {

@@ -1,7 +1,8 @@
 ---
 /**
- * Poster hero: the giant "21" (HTML text, the LCP element), the CSS sun and the promise.
- * Everything here is HTML and CSS; the motion layer only reads the data-* hooks.
+ * Poster hero, screen-print style: the giant "21" (HTML text, the LCP element) printed twice,
+ * a flat brick pass off-register behind the indigo one, the CSS sun behind the "1", and the
+ * promise. Everything here is HTML and CSS; the motion layer only reads the data-* hooks.
  */
 import type { Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
@@ -26,9 +27,11 @@ const availability = availabilityText(locale);
     <div class="hero-grid">
       <div class="figure" aria-hidden="true">
         <PosterSun class="figure-sun" />
-        <div class="figure-block"></div>
-        <div class="figure-number" data-count data-count-step>{hero.bigNumber}</div>
-        <div class="figure-unit">{hero.bigNumberUnit}</div>
+        <div class="numeral">
+          <span class="digits digits--print" aria-hidden="true" data-count-mirror>{hero.bigNumber}</span>
+          <span class="digits" data-count data-count-step>{hero.bigNumber}</span>
+          <span class="unit"><span>{hero.bigNumberUnit}</span></span>
+        </div>
       </div>
 
       <div class="hero-copy">
@@ -65,10 +68,24 @@ const availability = availabilityText(locale);
 
 <style>
   .hero {
+    /* Every size of the figure derives from these, so the alignments hold at any width.
+       --num is the font-size of the "21": bound by the width and by the height of the
+       viewport, so that the buttons, which sit on its baseline, stay above the fold. */
+    --vh: 1vh;
+    --num: clamp(240px, min(48vw, (100 * var(--vh) - 172px) * 1.227), 680px);
+    --unit: clamp(16px, 0.046 * var(--num), 31px); /* font-size of "JOURS" */
+    /* Baseline of the "21" to the top of "JOURS", under the brick pass */
+    --unit-gap: calc(clamp(10px, 0.03 * var(--num), 20px) + 0.035 * var(--num));
+    --hang: calc(var(--unit-gap) + 0.72 * var(--unit)); /* what hangs under the baseline */
     position: relative;
     background: var(--color-sand);
     color: var(--color-ink);
     overflow: hidden;
+  }
+  @supports (height: 1svh) {
+    .hero {
+      --vh: 1svh;
+    }
   }
   ul {
     list-style: none;
@@ -77,92 +94,99 @@ const availability = availabilityText(locale);
   }
 
   .hero-meta {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    justify-content: space-between;
     gap: 16px;
     padding-block: 14px;
     border-bottom: 1px solid color-mix(in srgb, var(--color-indigo) 35%, transparent);
     color: var(--color-indigo);
   }
-  .hero-meta li:last-child {
-    text-align: right;
-  }
 
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(20px, 3vw, 48px);
+    /* The figure takes what the numeral needs; the copy takes the rest */
+    grid-template-columns: calc(1.05 * var(--num)) minmax(0, 1fr);
+    column-gap: clamp(20px, 3vw, 48px);
     align-items: end;
-    min-height: min(78vh, 760px);
-    padding-block: clamp(24px, 4vw, 56px) clamp(28px, 4vw, 56px);
+    padding-block: clamp(8px, 2 * var(--vh), 28px) clamp(24px, 3vw, 40px);
   }
 
-  /* The figure: fixed sizes (clamp + aspect-ratio) so a WebGL layer can align on it */
+  /* The figure. .numeral is exactly the ink box of the "21" (Archivo 900 at width 68%,
+     tabular figures: 0.836em wide, 0.7em tall), so its edges are the edges one sees. */
   .figure {
     position: relative;
-    align-self: stretch;
-    display: flex;
-    align-items: flex-end;
-    min-height: clamp(300px, 42vw, 600px);
   }
-  .figure :global(.figure-sun) {
-    position: absolute;
-    right: 2%;
-    top: 4%;
-  }
-  .figure-block {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 38%;
-    height: 17%;
-    background: var(--color-brick);
-    /* décalé vers la droite : le bloc dépasse sous le « 2 », côté du « 1 » */
-    transform: translateX(12%);
-  }
-  .figure-number {
+  .numeral {
     position: relative;
+    z-index: 1;
+    width: 0.836em;
+    height: 0.7em;
+    /* room for the sun, which rises 0.115em above the numeral */
+    margin-top: calc(0.115em + 8px);
+    margin-bottom: var(--hang);
     font-family: var(--font-display);
     font-weight: 900;
-    font-stretch: 68%;
-    font-size: clamp(280px, 48vw, 680px);
-    line-height: 0.74;
-    letter-spacing: -0.04em;
+    font-size: var(--num);
+    line-height: 1;
     color: var(--color-indigo);
-    margin-left: -0.03em;
-    padding-bottom: 0.02em;
-    font-variant-numeric: tabular-nums;
     user-select: none;
   }
-  .figure-unit {
+  .digits {
+    position: absolute;
+    left: -0.03em;
+    top: -0.134em;
+    font-stretch: 68%;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Second pass of the "21", flat brick, printed off-register behind the indigo one */
+  .digits--print {
+    color: var(--color-brick);
+    translate: 0.035em 0.035em;
+  }
+  /* "JOURS": its ink ends on the right edge of the "1" */
+  .unit {
     position: absolute;
     right: 0;
-    bottom: 0;
-    font-family: var(--font-display);
-    font-weight: 900;
+    top: calc(100% + var(--unit-gap));
+    height: 0.72em;
+    font-size: var(--unit);
+  }
+  .unit span {
+    position: absolute;
+    right: -0.32em; /* the trailing letter-spacing and the side bearing of the "S" */
+    top: -0.13em;
     font-stretch: 125%;
-    font-size: clamp(16px, 2.2vw, 31px);
     letter-spacing: 0.3em;
     text-transform: uppercase;
-    color: var(--color-indigo);
-    line-height: 1;
-    margin-right: -0.3em;
+    white-space: nowrap;
+  }
+  /* The sun: 0.63em, centred on the ink of the "1", its centre 0.2em under the top of the
+     numeral. Placed with left and bottom: `transform` belongs to the scroll parallax. */
+  .figure :global(.figure-sun) {
+    position: absolute;
+    z-index: 0;
+    width: calc(0.63 * var(--num));
+    left: calc(0.335 * var(--num));
+    bottom: calc(var(--hang) + 0.185 * var(--num));
   }
 
   .hero-copy {
     position: relative;
-    padding-bottom: 4px;
+    z-index: 1;
+    margin-bottom: var(--hang); /* bottom of the buttons = baseline of the "21" */
   }
   .kicker {
     color: var(--color-brick-dark);
-    margin: 0 0 18px;
+    margin: 0 0 clamp(10px, 2.2 * var(--vh), 18px);
   }
   h1 {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 900;
     font-stretch: 80%;
-    font-size: clamp(38px, 4.5vw, 66px);
+    font-size: clamp(38px, min(4.5vw, 8 * var(--vh)), 66px);
     line-height: 0.95;
     letter-spacing: -0.015em;
     overflow-wrap: normal;
@@ -176,8 +200,8 @@ const availability = availabilityText(locale);
     color: var(--color-brick-dark);
   }
   .intro {
-    margin: 22px 0 0;
-    font-size: clamp(17px, 1.4vw, 19px);
+    margin: clamp(12px, 2.7 * var(--vh), 22px) 0 0;
+    font-size: clamp(16px, min(1.4vw, 2.6 * var(--vh)), 19px);
     line-height: 1.55;
     max-width: 34em;
   }
@@ -185,7 +209,7 @@ const availability = availabilityText(locale);
     font-weight: 700;
   }
   .availability {
-    margin: 18px 0 0;
+    margin: 14px 0 0;
     font-size: 16px;
     font-weight: 600;
     color: var(--color-indigo);
@@ -195,7 +219,7 @@ const availability = availabilityText(locale);
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    margin-top: 30px;
+    margin-top: clamp(16px, 3.6 * var(--vh), 30px);
   }
   .btn {
     border: 3px solid var(--color-indigo);
@@ -223,6 +247,8 @@ const availability = availabilityText(locale);
   }
 
   .hero-foot {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     border-top: 3px solid var(--color-indigo);
@@ -247,26 +273,19 @@ const availability = availabilityText(locale);
     color: var(--color-indigo);
   }
 
-
   @media (max-width: 900px) {
+    .hero {
+      --num: clamp(150px, min(62vw, (100 * var(--vh) - 545px) * 1.176), 480px);
+    }
     .hero-grid {
       grid-template-columns: 1fr;
-      min-height: 0;
+      row-gap: clamp(18px, 3.4 * var(--vh), 40px);
     }
-    .figure {
-      min-height: 0;
-    }
-    .figure-number {
-      font-size: clamp(220px, 62vw, 480px);
-    }
-    .hero-meta {
-      grid-template-columns: 1fr 1fr;
+    .hero-copy {
+      margin-bottom: 0;
     }
     .hero-meta li:nth-child(n + 3) {
       display: none;
-    }
-    .hero-meta li:nth-child(2) {
-      text-align: right;
     }
     .hero-foot {
       grid-template-columns: 1fr;
@@ -275,6 +294,36 @@ const availability = availabilityText(locale);
       padding-left: 0;
       border-left: 0;
       border-top: 1px solid color-mix(in srgb, var(--color-indigo) 35%, transparent);
+    }
+  }
+  /* Phones: the buttons come before the paragraph, so that the first screen ends on the call
+     to action. The order in the HTML does not change. */
+  @media (max-width: 600px) {
+    .hero {
+      --num: clamp(150px, min(62vw, (100 * var(--vh) - 400px) * 1.176), 480px);
+    }
+    .hero-meta {
+      font-size: min(12px, 3.1vw);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      font-size: clamp(30px, min(9.1vw, 6.2 * var(--vh)), 38px);
+    }
+    .intro {
+      order: 1;
+      margin-top: 22px;
+    }
+    /* A label that takes two lines breaks in the middle, not before its last word */
+    .btn {
+      text-wrap: balance;
+    }
+    .cta-row {
+      margin-top: clamp(16px, 3.4 * var(--vh), 26px);
     }
   }
 </style>

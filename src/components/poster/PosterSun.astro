@@ -1,7 +1,7 @@
 ---
 /**
- * The poster sun: a CSS disc, sized with clamp() and aspect-ratio so the WebGL scene
- * (later task) can sit exactly on top of it. Exactly one per page (data-poster-sun).
+ * The poster sun: a CSS disc with a fixed aspect-ratio, sized by its parent, so the WebGL
+ * scene (later task) can sit exactly on top of it. Exactly one per page (data-poster-sun).
  */
 interface Props {
   class?: string;
@@ -12,16 +12,10 @@ const { class: className } = Astro.props;
 <div class:list={['poster-sun', className]} data-poster-sun aria-hidden="true"></div>
 
 <style>
+  /* A flat disc, as printed on the poster. Whoever places it gives it its width. */
   .poster-sun {
-    width: clamp(180px, 30vw, 430px);
     aspect-ratio: 1;
     border-radius: 50%;
-    /* A flat disc, as printed on the poster */
     background: var(--color-ochre);
-  }
-  @media (max-width: 900px) {
-    .poster-sun {
-      width: 44vw;
-    }
   }
 </style>
