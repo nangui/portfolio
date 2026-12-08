@@ -82,6 +82,9 @@ Tout fonctionne **100% localement** :
 
 L'extension suit une architecture modulaire :
 
+<!-- Text alternative of the diagram below, for screen readers (WCAG 1.1.1) -->
+<p class="sr-only" data-diagram-alt>Arborescence : le dossier makoki contient un dossier src, qui contient cinq dossiers : background (service worker, menu contextuel), content (scripts d'injection, remplissage de formulaires), popup (interface Vue.js), generators (logique de génération de données) et data (données par pays, en JSON).</p>
+
 ```
 makoki/
 ├── src/

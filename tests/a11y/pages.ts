@@ -16,8 +16,11 @@ export const NOT_FOUND_PAGE = '/404.html';
 /** The pages restyled after the home and offer pages: case studies, blog, 404. */
 export const INNER_PAGES = [...PROJECT_PAGES, BLOG_INDEX, ...ARTICLE_PAGES, NOT_FOUND_PAGE] as const;
 
+/** The interactive figure an article links to: a page of its own, outside the site's layout. */
+export const FIGURE_PAGE = '/figures/duo-tap.html';
+
 /** Pages the gate holds to zero axe violations. */
-export const PAGES = ['/fr', '/en', '/fr/offre', ...INNER_PAGES] as const;
+export const PAGES = ['/fr', '/en', '/fr/offre', ...INNER_PAGES, FIGURE_PAGE] as const;
 
 /** Pages with the poster motion layers, where the keyboard, text-spacing and motion checks run. */
 export const HOME_PAGES = ['/fr', '/en'] as const;

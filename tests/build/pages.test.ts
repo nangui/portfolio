@@ -125,3 +125,36 @@ test('code blocks: tokens come from the poster palette only', () => {
 test('the pages of this task are built', () => {
   for (const page of ['404.html', 'fr/blog/index.html', ARTICLE]) expect(existsSync(join(STATIC_DIR, page))).toBe(true);
 });
+
+test('every ASCII diagram is preceded by its text alternative', () => {
+  const pages = [
+    'fr/projects/gebeya/index.html',
+    'en/projects/gebeya/index.html',
+    'fr/blog/architecture-nextjs-couches-testabilite/index.html',
+    'fr/blog/makoki-test-extension-chrome-developpeurs-africains/index.html',
+    'fr/blog/migration-service-production-contrat-constant/index.html',
+  ];
+  for (const page of pages) {
+    const html = readPage(page);
+    const diagrams = [...html.matchAll(/<pre class="astro-code[\s\S]*?<\/pre>/g)].filter((m) => /[┌├└│]/.test(m[0]));
+    expect(diagrams.length, page).toBeGreaterThan(0);
+    for (const diagram of diagrams) {
+      // The alternative is the element just before the block (a comment may sit between them)
+      const before = html.slice(0, diagram.index).replace(/<!--[\s\S]*?-->/g, '').trimEnd();
+      const alt = before.match(/<p class="sr-only" data-diagram-alt>([^<]+)<\/p>$/)?.[1] ?? '';
+      expect(alt.length, page).toBeGreaterThan(80);
+    }
+  }
+  // The names in the boxes are in the alternative
+  const gebeya = readPage('fr/projects/gebeya/index.html');
+  const alt = gebeya.match(/data-diagram-alt>([^<]+)</)?.[1] ?? '';
+  for (const name of ['3 root configs', 'Admin SaaS', 'Admin Tenant', 'Marketplace', 'g-saas-core']) expect(alt).toContain(name);
+});
+
+test('the interactive figure has one h1 and no label below 4.5:1', () => {
+  const html = readFileSync(join(STATIC_DIR, 'figures', 'duo-tap.html'), 'utf8');
+  expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+  expect(html).toMatch(/<h1[^>]*>Duo · le trajet d'un tap<\/h1>/);
+  // #8c8c90 was 2.98:1 on the page and 3.23:1 on the plate
+  expect(html).not.toMatch(/#8c8c90/i);
+});

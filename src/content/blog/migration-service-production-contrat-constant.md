@@ -41,6 +41,9 @@ Ce que ça coûte : on porte une dette qu'on n'a pas créée, et on écrit des t
 
 Avec un contrat identique, la bascule n'est plus un événement : c'est une suite de petits pas. On place un aiguillage devant les deux services, et on redirige une route à la fois.
 
+<!-- Text alternative of the diagram below, for screen readers (WCAG 1.1.1) -->
+<p class="sr-only" data-diagram-alt>Schéma : une flèche va des clients vers un aiguillage. Deux flèches partent de l'aiguillage : l'une vers l'ancien service (routes restantes), l'autre vers le nouveau service (routes basculées).</p>
+
 ```
               ┌──────────────┐
   clients ──▶ │  aiguillage  │──▶ ancien service (routes restantes)

@@ -47,6 +47,9 @@ En tant que Senior Frontend Developer et Architecte Micro-Frontend, j'ai été r
 
 Le projet est organisé en **5 modules** contenant **16 applications** (3 root configs + 13 micro-frontends) :
 
+<!-- Text alternative of the diagram below, for screen readers (WCAG 1.1.1) -->
+<p class="sr-only" data-diagram-alt>Schéma : en haut, un bloc « 3 root configs (orchestrateurs Single-SPA avec import-maps) ». Trois flèches en descendent vers trois blocs placés côte à côte : Admin SaaS (4 MF locaux), Admin Tenant (2 MF locaux) et Marketplace (2 MF locaux). Les trois blocs se rejoignent ensuite en une seule flèche, qui descend vers un dernier bloc : g-saas-core (5 MF partagés).</p>
+
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                    3 ROOT CONFIGS                        │

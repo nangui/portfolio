@@ -47,6 +47,9 @@ As Senior Frontend Developer, I was responsible for the implementation of the mu
 
 The project is organized into **5 modules** containing **16 applications** (3 root configs + 13 micro-frontends):
 
+<!-- Text alternative of the diagram below, for screen readers (WCAG 1.1.1) -->
+<p class="sr-only" data-diagram-alt>Diagram: at the top, one box, “3 root configs (Single-SPA orchestrators with import maps)”. Three arrows go down from it to three boxes side by side: Admin SaaS (4 local MFs), Admin Tenant (2 local MFs) and Marketplace (2 local MFs). The three boxes then join into a single arrow, which goes down to a last box: g-saas-core (5 shared MFs).</p>
+
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                    3 ROOT CONFIGS                        │
