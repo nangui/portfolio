@@ -276,6 +276,8 @@ const tones = ['ochre', 'brick', 'sand', 'indigo'] as const;
     font-size: 20px;
     line-height: 1.1;
     text-transform: uppercase;
+    /* No single word left alone on the last line */
+    text-wrap: balance;
   }
   .tone-ochre {
     background: var(--color-ochre);

@@ -210,7 +210,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       titleNumber: '21',
       titleAfter: ' jours',
       intro:
-        'Une semaine pour décider, deux semaines pour construire. Le produit est développé en 2 semaines parce que tout a été tranché avant. Chaque case est une journée.',
+        'Une semaine pour décider, deux semaines pour construire. Le développement va vite parce que tout a été tranché avant. Chaque case est une journée.',
       dayPrefix: 'J',
       dayName: 'Jour',
       weeks: [
@@ -460,7 +460,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         },
         {
           title: 'Audit ou conseil',
-          text: 'Un regard extérieur sur votre code ou votre architecture. Un rapport écrit en quelques jours.',
+          text: 'Un regard extérieur sur votre code ou votre architecture. Un rapport écrit sous 5 jours ouvrés.',
           price: 'Sur devis',
         },
       ],
@@ -538,7 +538,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       titleNumber: '21',
       titleAfter: ' days',
       intro:
-        'One week to decide, two weeks to build. The product is built in 2 weeks because everything was settled beforehand. Each cell is one day.',
+        'One week to decide, two weeks to build. The build goes fast because everything was settled beforehand. Each cell is one day.',
       dayPrefix: 'D',
       dayName: 'Day',
       weeks: [
@@ -786,7 +786,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
         },
         {
           title: 'Audit or consulting',
-          text: 'An outside view of your code or your architecture. A written report within a few days.',
+          text: 'An outside view of your code or your architecture. A written report within 5 business days.',
           price: 'Quoted on request',
         },
       ],
