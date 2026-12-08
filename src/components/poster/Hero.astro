@@ -220,9 +220,20 @@ const availability = availabilityText(locale);
     border-inline: 10px solid currentColor;
     border-inline-end-width: 0;
   }
-  .sun-pause:hover {
-    background: var(--color-indigo);
-    color: var(--color-sand);
+  /* Not on a touch screen, where the hover would stay after the tap */
+  @media (hover: hover) and (pointer: fine) {
+    .sun-pause:hover {
+      background: var(--color-indigo);
+      color: var(--color-sand);
+    }
+  }
+  /* Forced colours would paint the transparent borders that cut the triangle: the icon keeps
+     its own, in the colour the system gives to the text of a button */
+  @media (forced-colors: active) {
+    .sun-pause::before {
+      forced-color-adjust: none;
+      color: ButtonText;
+    }
   }
   /* The breathing has ended while the button had the focus: it does nothing any more */
   .sun-pause[aria-disabled='true'] {

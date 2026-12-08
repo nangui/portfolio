@@ -102,7 +102,9 @@ for (const locale of ['fr', 'en'] as const) {
     expect(rule).toContain('alternate');
     expect(count % 2).toBe(0);
     // Without the script there is no breathing at all
-    expect(css).not.toMatch(/(?<!html\.sun-live )\.sun-travel-halo\{[^}]*animation:/);
+    expect(css).not.toMatch(/(?<!html\.sun-live |html\.sun-rested )\.sun-travel-halo\{[^}]*animation:/);
+    // Once ended it never starts again: the rule that says so comes after the one that starts it
+    expect(css).toMatch(/html\.sun-live \.sun-travel-halo\{animation:[^}]+\}.*html\.sun-rested \.sun-travel-halo\{animation:none\}/s);
     expect(css).toMatch(/html\.sun-paused \.sun-travel-halo\{animation-play-state:paused\}/);
     expect(css).toMatch(/@keyframes sun-breathe\{(?:from|0%)\{transform:none\}(?:to|100%)\{transform:scale\(1\.07\)\}\}/);
   });

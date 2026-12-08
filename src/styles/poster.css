@@ -3,7 +3,7 @@
 
 /* Spacing. One name per relation between two blocks, so that the same relation always gets
    the same gap. Sizes that follow the viewport stop growing at their third value: past
-   1500px wide the page keeps its proportions and only the margins grow. Every size is a multiple
+   1500px wide the page keeps its proportions and only the margins grow. Every token is a multiple
    of 8px at both ends (tests/unit/spacing.test.ts). */
 :root {
   /* Top and bottom of a section */
@@ -245,6 +245,11 @@ html.sun-live .sun-travel-halo {
 }
 html.sun-paused .sun-travel-halo {
   animation-play-state: paused;
+}
+/* The breathing has ended, or was cut short (the layer hidden for a print, or for a visitor who
+   turned reduced motion on): it never starts again, since its pause button is gone for good */
+html.sun-rested .sun-travel-halo {
+  animation: none;
 }
 @keyframes sun-breathe {
   from {

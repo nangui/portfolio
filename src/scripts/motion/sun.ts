@@ -299,9 +299,16 @@ export function startSun(readScroll: () => number): void {
   /**
    * The pause button of the hero. The halo breathes from the moment the sun shows (poster.css,
    * html.sun-live): the button is there for as long as it does, and goes when it has ended.
+   * The end is final (html.sun-rested): a layer hidden and shown again, by a print or by reduced
+   * motion turned on and off, would otherwise breathe again with no button to pause it.
    */
   function offerPause(): void {
     if (!pause || !halo || !pause.hidden || halo.getAnimations().length === 0) return;
+    // The page opens further down, where the halo has faded: nothing to see, nothing to pause
+    if (sunHalo(g, sunAt(g, readScroll()).p) <= HALO_SPENT) {
+      root.classList.add('sun-rested');
+      return;
+    }
     const show = () => {
       // The label is the state, alone: said once by a screen reader
       pause.toggleAttribute('data-paused', paused);
@@ -313,10 +320,14 @@ export function startSun(readScroll: () => number): void {
       show();
       request();
     };
+    let ended = false;
     const end = () => {
+      if (ended) return;
+      ended = true;
       pause.removeEventListener('click', toggle);
       paused = false;
       root.classList.remove('sun-paused');
+      root.classList.add('sun-rested');
       show();
       const hide = () => {
         pause.hidden = true;
@@ -332,6 +343,11 @@ export function startSun(readScroll: () => number): void {
     pause.addEventListener('click', toggle);
     halo.addEventListener('animationend', end, { once: true });
     halo.addEventListener('animationcancel', end, { once: true });
+    // The layer is hidden for a print and under reduced motion (poster.css). A breathing that
+    // had not begun yet is cut without a word: said here, so that the end never depends on it
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    still.addEventListener('change', () => still.matches && end());
+    window.addEventListener('beforeprint', end, { once: true });
     show();
     pause.hidden = false;
   }

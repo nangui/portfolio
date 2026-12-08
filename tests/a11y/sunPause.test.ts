@@ -228,6 +228,114 @@ describe.each(HOME_PAGES)('%s', (path) => {
     }
   });
 
+  const breathing = (page: Page) =>
+    page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'sun-breathe').length);
+
+  test('reduced motion turned on and off again during the visit: no breathing comes back, and no button', async () => {
+    const { ctx, page } = await open(browser, path, DESKTOP);
+    try {
+      await sunLive(page);
+      const button = page.locator('[data-sun-pause]');
+      await expect.poll(() => button.isVisible()).toBe(true);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect.poll(() => button.isVisible()).toBe(false);
+      expect(await breathing(page)).toBe(0);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.waitForTimeout(600);
+      // The sun is back, at rest: nothing moves, so nothing is left to pause
+      expect(await page.locator('.sun-layer').evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+      expect(await breathing(page)).toBe(0);
+      expect(await page.evaluate(() => getComputedStyle(document.querySelector('.sun-travel-halo')!).transform)).toBe('none');
+      expect(await button.isVisible()).toBe(false);
+      expect(await page.getByRole('button', { name: pauseLabel, exact: true }).count()).toBe(0);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('the same with a paused halo and the focus on the button: it stays, disabled, over a halo that is still', async () => {
+    const { ctx, page } = await open(browser, path, DESKTOP);
+    try {
+      await sunLive(page);
+      const button = page.locator('[data-sun-pause]');
+      await expect.poll(() => button.isVisible()).toBe(true);
+      await button.focus();
+      await page.keyboard.press('Space');
+      expect((await halo(page)).state).toBe('paused');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect.poll(() => button.getAttribute('aria-disabled')).toBe('true');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.waitForTimeout(600);
+      expect(await breathing(page)).toBe(0);
+      expect(await button.isVisible()).toBe(true);
+      expect(await button.getAttribute('aria-disabled')).toBe('true');
+      expect(await button.getAttribute('aria-label')).toBe(pauseLabel);
+      // It does nothing, and nothing moves
+      await page.keyboard.press('Space');
+      expect(await button.getAttribute('aria-label')).toBe(pauseLabel);
+      expect(await breathing(page)).toBe(0);
+      await page.keyboard.press('Tab');
+      await expect.poll(() => button.isVisible()).toBe(false);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('a page opened further down, where the halo has faded, offers no button', async () => {
+    const { ctx, page } = await open(browser, `${path}#contact`, DESKTOP);
+    try {
+      await sunLive(page);
+      await page.waitForTimeout(600);
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(2000);
+      expect(await page.locator('[data-sun-pause]').isVisible()).toBe(false);
+      expect(await breathing(page)).toBe(0);
+      // Back at the top the sun has its halo, still
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(600);
+      expect(await breathing(page)).toBe(0);
+      expect(await page.locator('[data-sun-pause]').isVisible()).toBe(false);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('on a touch screen the button does not keep the colours of a hover after a tap', async () => {
+    const { ctx, page } = await open(browser, path, PHONE);
+    try {
+      await sunLive(page);
+      const button = page.locator('[data-sun-pause]');
+      await expect.poll(() => button.isVisible()).toBe(true);
+      await button.tap();
+      expect(await button.getAttribute('aria-label')).toBe(resumeLabel);
+      await page.waitForTimeout(300);
+      expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(242, 232, 213)');
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test('in forced colours the resume icon is still a triangle', async () => {
+    const ctx = await browser.newContext({ viewport: DESKTOP, forcedColors: 'active', ignoreHTTPSErrors: true });
+    try {
+      const page = await ctx.newPage();
+      await page.goto(BASE + path, { waitUntil: 'load' });
+      await sunLive(page);
+      const button = page.locator('[data-sun-pause]');
+      await expect.poll(() => button.isVisible()).toBe(true);
+      await button.click();
+      const icon = await button.evaluate((el) => {
+        const style = getComputedStyle(el, '::before');
+        return { top: style.borderTopColor, bottom: style.borderBottomColor, start: style.borderLeftColor, button: getComputedStyle(el).color };
+      });
+      // The two borders that cut the triangle stay transparent; the third is the button's text colour
+      expect(icon.top).toBe('rgba(0, 0, 0, 0)');
+      expect(icon.bottom).toBe('rgba(0, 0, 0, 0)');
+      expect(icon.start).toBe(icon.button);
+    } finally {
+      await ctx.close();
+    }
+  });
+
   test('under reduced motion there is no breathing and no button', async () => {
     const { ctx, page } = await open(browser, path, { ...DESKTOP, motion: 'reduce' });
     try {
