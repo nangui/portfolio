@@ -27,6 +27,15 @@ for (const locale of ['fr', 'en'] as const) {
     expect(html).not.toContain('[availability]');
   });
 
+  test(`${locale}: the next start slot reads as a sentence, in the hero and in the contact block`, () => {
+    const line = locale === 'fr' ? /Prochain créneau de démarrage :\s*<strong[^>]*>janvier 2027<\/strong>/ : /Next start slot:\s*<strong[^>]*>January 2027<\/strong>/;
+    expect(html.match(new RegExp(line, 'g'))).toHaveLength(2);
+    const hero = html.match(/<p class="availability"[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '';
+    expect(hero).toMatch(line);
+    const contact = html.slice(html.indexOf('id="contact"'));
+    expect(contact).toMatch(line);
+  });
+
   test(`${locale}: exactly one CSS sun`, () => {
     expect(html.match(/data-poster-sun/g)).toHaveLength(1);
   });

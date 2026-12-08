@@ -14,7 +14,7 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const { hero, cta } = homeCopy[locale];
+const { hero, cta, contact } = homeCopy[locale];
 const availability = availabilityText(locale);
 ---
 
@@ -59,7 +59,13 @@ const availability = availabilityText(locale);
           </a>
           <a class="btn btn--ghost" href="#realisations" data-magnetic>{hero.secondaryCta}</a>
         </div>
-        {availability && <p class="availability">{availability}</p>}
+        {
+          availability && (
+            <p class="availability">
+              {contact.availabilityLead} <strong>{availability}</strong>
+            </p>
+          )
+        }
       </div>
     </div>
 
@@ -289,11 +295,21 @@ const availability = availabilityText(locale);
   .intro strong {
     font-weight: 700;
   }
+  /* The next start slot hangs under the baseline of the "21", on the row of "JOURS": it takes
+     no room, so the buttons stay on the baseline. Indigo on sand, 12:1 */
   .availability {
-    margin: 14px 0 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 12px 0 0;
     font-size: 16px;
-    font-weight: 600;
+    line-height: 1.4;
     color: var(--color-indigo);
+    text-wrap: balance;
+  }
+  .availability strong {
+    font-weight: 700;
   }
 
   /* The two buttons stack beside the numeral: one width, the wider one's */
@@ -371,6 +387,11 @@ const availability = availabilityText(locale);
     .hero-copy {
       margin-bottom: 0;
       background: var(--color-sand);
+    }
+    /* One column: the line is in the flow, under the buttons */
+    .availability {
+      position: static;
+      margin-top: 14px;
     }
     .hero-foot {
       background: var(--color-sand);

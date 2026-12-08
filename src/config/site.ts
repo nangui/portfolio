@@ -14,7 +14,7 @@ export const site: SiteConfig = {
   // The 30-minute discovery call. With null, the booking buttons open a prefilled e-mail instead
   bookingUrl: 'https://cal.com/adonai-nangui/appel-decouverte-30-min',
   // null renders nothing; never invent a date
-  availability: { fr: null, en: null },
+  availability: { fr: 'janvier 2027', en: 'January 2027' },
   newsletterUrl: null,
   linkedin: 'https://linkedin.com/in/adonai-nangui',
   github: 'https://github.com/nangui',
