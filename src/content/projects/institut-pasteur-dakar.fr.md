@@ -10,6 +10,14 @@ role_fr: "Ingénieur logiciel full-stack - Consultant"
 role_en: "Full-Stack Software Engineer - Consultant"
 period_fr: "Mars - Août 2026"
 period_en: "March - August 2026"
+poster_fr:
+  figure: "4"
+  caption: "fiches mises en service au Sénégal"
+  order: 1
+poster_en:
+  figure: "4"
+  caption: "forms put into service in Senegal"
+  order: 1
 ogImage: "/images/projects/institut-pasteur-dakar-og-fr.jpg"
 highlights_fr:
   - value: "Sénégal"

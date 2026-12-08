@@ -10,8 +10,17 @@ role_fr: "Senior Frontend Developer"
 role_en: "Senior Frontend Developer"
 period_fr: "Mars 2023 - Avril 2025"
 period_en: "March 2023 - April 2025"
+poster_fr:
+  figure: "13"
+  caption: "micro-frontends orchestrés"
+  order: 2
+poster_en:
+  figure: "13"
+  caption: "orchestrated micro-frontends"
+  order: 2
 demoUrl: "https://ms.gebeya.com"
 images: ["/images/projects/aws-landing-page.png", "/images/projects/microsoft-landing-page.png"]
+imageAlts_en: ["Home page of the AWS and Gebeya Talent Cloud: “Bringing AWS Cloud Training to Africa”, with a login button", "Home page of the Microsoft Talent Cloud: “Access Microsoft opportunities to boost your network”, with Courses and Jobs sections"]
 ---
 
 ## Context
@@ -37,6 +46,9 @@ As Senior Frontend Developer, I was responsible for the implementation of the mu
 ## Architecture
 
 The project is organized into **5 modules** containing **16 applications** (3 root configs + 13 micro-frontends):
+
+<!-- Text alternative of the diagram below, for screen readers (WCAG 1.1.1) -->
+<p class="sr-only" data-diagram-alt>Diagram: at the top, one box, “3 root configs (Single-SPA orchestrators with import maps)”. Three arrows go down from it to three boxes side by side: Admin SaaS (4 local MFs), Admin Tenant (2 local MFs) and Marketplace (2 local MFs). The three boxes then join into a single arrow, which goes down to a last box: g-saas-core (5 shared MFs).</p>
 
 ```
 ┌─────────────────────────────────────────────────────────┐

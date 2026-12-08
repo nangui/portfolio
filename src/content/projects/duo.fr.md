@@ -1,9 +1,9 @@
 ---
 slug: "duo-fr"
-title_fr: "Duo - Application mobile de budget à deux"
-title_en: "Duo - A Budgeting App for Two"
-description_fr: "Projet personnel en cours de développement : une application mobile où un couple ou un foyer tient son budget ensemble, comme un jeu coopératif. Conception du produit, application Expo et backend Supabase."
-description_en: "Personal project in development: a mobile app where a couple or a household keeps its budget together, as a cooperative game. Product design, Expo app and Supabase backend."
+title_fr: "Kola Duo - Application mobile de budget à deux"
+title_en: "Kola Duo - A Budgeting App for Two"
+description_fr: "Projet personnel : une application mobile où un couple ou un foyer tient son budget ensemble, comme un jeu coopératif. Bêta ouverte sur iPhone, en revue chez Apple pour l'App Store. Conception du produit, application Expo et backend Supabase."
+description_en: "Personal project: a mobile app where a couple or a household keeps its budget together, as a cooperative game. Open beta on iPhone, in review with Apple for the App Store. Product design, Expo app and Supabase backend."
 stack: ["React Native", "Expo", "TypeScript", "Reanimated", "Skia", "TanStack Query", "Supabase", "PostgreSQL"]
 featured: false
 role_fr: "Conception et développement - Projet personnel"
@@ -11,6 +11,9 @@ role_en: "Design and Development - Personal Project"
 period_fr: "Septembre 2026 - Aujourd'hui"
 period_en: "September 2026 - Present"
 image: "/images/projects/duo-tap.png"
+imageAlts_fr: ["Figure isométrique du trajet d’une dépense dans Kola Duo : clavier, afficheur du montant, cache local, file d’envoi et coffre du serveur, reliés par des câbles"]
+demoUrl: "https://koladuo.app"
+demoKind: "site"
 decisions_fr:
   - title: "Calculer le jeu côté serveur, jamais dans l'app"
     text: "Série, expérience et quêtes sont calculées par des fonctions Postgres. L'app envoie une dépense et reçoit une récompense. Cela demande des fonctions SQL à tester, mais un client ne peut pas s'attribuer de points, et la série dépend de ce que fait l'autre membre du foyer, que le téléphone ne connaît pas de façon fiable."
@@ -37,9 +40,9 @@ decisions_en:
 
 ## Contexte
 
-Duo est un projet personnel : une application mobile pour tenir un budget à deux. Chaque dépense notée fait avancer le foyer, avec une série partagée, des quêtes et une créature qui grandit. La saisie est manuelle et rapide, sans lien bancaire, pour convenir aussi bien au cash et au mobile money qu'aux cartes.
+Kola Duo est un projet personnel : une application mobile pour tenir un budget à deux. Chaque dépense notée fait avancer le foyer, avec une série partagée, des quêtes et une créature qui grandit. La saisie est manuelle et rapide, sans lien bancaire, pour convenir aussi bien au cash et au mobile money qu'aux cartes.
 
-**État du projet.** L'application est en cours de développement et n'est pas encore publiée sur les stores. Le nom est provisoire.
+**État du projet.** Bêta ouverte sur iPhone (TestFlight), en revue chez Apple pour la sortie sur l'App Store ; Android ensuite. Site : [koladuo.app](https://koladuo.app).
 
 ## Mon rôle
 

@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
+import { posterCodeTheme } from './src/design/shikiTheme.mjs';
 
 /**
  * @param {URL} dir
@@ -49,30 +50,53 @@ export default defineConfig({
   // "/page/" to "/page" and lets config redirects match both forms.
   trailingSlash: 'never',
   image: { layout: 'constrained' },
-  // Google Fonts downloaded at build time and served from the site: no render-blocking third-party
-  // stylesheet. Same families and weights as the former Google Fonts @import.
+  // Fonts served from the site: no render-blocking third-party stylesheet. Instrument Sans and
+  // DM Mono are downloaded from Google Fonts at build time, Archivo is a local file.
   // display 'optional': with 'swap', text painted in the fallback font jumped when the web fonts
   // arrived on slower connections (CLS up to 0.24) despite the metric-adjusted fallbacks. The
   // preloaded fonts are used when they arrive in time, and from cache on the next pages otherwise.
   fonts: [
     {
-      name: 'Inter',
-      cssVariable: '--font-inter',
+      // Archivo (SIL Open Font License), latin subset, kept in src/assets/fonts. Each file is
+      // variable in width (wdth 62-125): the width axis is what makes the poster titles
+      // condensed, without it every font-stretch in the CSS is a no-op. The single file variable
+      // in width and weight is 90 KB, and preloading it cost Lighthouse performance on the home
+      // page. So: one file at weight 900, which also answers 800 (a separate 800 file was one
+      // more request before the first paint, and arrived after the titles), and one at 700 for
+      // the headings of the article pages.
+      name: 'Archivo',
+      cssVariable: '--font-display',
+      provider: fontProviders.local(),
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/archivo-latin-wdth-700.woff2'], weight: 700, style: 'normal', stretch: '62% 125%', display: 'optional' },
+          { src: ['./src/assets/fonts/archivo-latin-wdth-900.woff2'], weight: '800 900', style: 'normal', stretch: '62% 125%', display: 'optional' },
+        ],
+      },
+      // "Archivo Fallback" is declared in global.css: a bold system face scaled down so that a
+      // title is never wider in the fallback than in condensed Archivo
+      fallbacks: ['Archivo Fallback', 'system-ui', 'sans-serif'],
+      optimizedFallbacks: false,
+    },
+    {
+      name: 'Instrument Sans',
+      cssVariable: '--font-text',
       provider: fontProviders.google(),
       weights: [400, 500, 600],
       styles: ['normal'],
-      subsets: ['latin', 'latin-ext'],
+      subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
       display: 'optional',
     },
     {
-      name: 'Space Grotesk',
-      cssVariable: '--font-space-grotesk',
+      // Labels only (eyebrows, chips, diagram text): never preloaded
+      name: 'DM Mono',
+      cssVariable: '--font-mono',
       provider: fontProviders.google(),
-      weights: [500, 600, 700],
+      weights: [500],
       styles: ['normal'],
-      subsets: ['latin', 'latin-ext'],
-      fallbacks: ['system-ui', 'sans-serif'],
+      subsets: ['latin'],
+      fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
       display: 'optional',
     },
   ],
@@ -91,12 +115,8 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      themes: {
-        light: 'github-light',
-        // github-dark-default keeps code comments readable (4.5:1+); github-dark comments were 3:1
-        dark: 'github-dark-default',
-      },
-      defaultColor: false,
+      // One theme, in the poster's inks: every token reaches 4.5:1 on cream
+      theme: posterCodeTheme,
       wrap: true,
     },
   },

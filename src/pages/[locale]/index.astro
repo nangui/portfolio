@@ -1,96 +1,66 @@
 ---
+import '../../styles/poster.css';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Hero from '@components/sections/Hero.astro';
-import About from '@components/sections/About.astro';
-import StackSection from '@components/sections/StackSection.astro';
-import Projects from '@components/sections/Projects.astro';
-import Experience from '@components/sections/Experience.astro';
-import BlogPreview from '@components/sections/BlogPreview.astro';
-import Contact from '@components/sections/Contact.astro';
-import ScrollAnimations from '@components/ui/ScrollAnimations.astro';
-import SignatureCoin from '@components/ui/SignatureCoin.astro';
-import ScrollThread from '@components/ui/ScrollThread.astro';
-import { isValidLocale, defaultLocale } from '@i18n/config';
+import Hero from '@components/poster/Hero.astro';
+import Days21 from '@components/poster/Days21.astro';
+import Work from '@components/poster/Work.astro';
+import Lab from '@components/poster/Lab.astro';
+import Offers from '@components/poster/Offers.astro';
+import Contact from '@components/poster/Contact.astro';
+import PosterMotion from '@components/poster/PosterMotion.astro';
+import SunTravel from '@components/poster/SunTravel.astro';
+import { isValidLocale, defaultLocale, type Locale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
 
 export async function getStaticPaths() {
-  return [
-    { params: { locale: 'fr' } },
-    { params: { locale: 'en' } },
-  ];
-}
-
-interface Props {
-  locale: string;
+  return [{ params: { locale: 'fr' } }, { params: { locale: 'en' } }];
 }
 
 const { locale: localeParam } = Astro.params;
-const locale = isValidLocale(localeParam || '') ? localeParam as 'fr' | 'en' : defaultLocale;
-
-const title = locale === 'fr' 
-  ? "Adonai Nangui - Senior Frontend Engineer & Tech Lead"
-  : "Adonai Nangui - Senior Frontend Engineer & Tech Lead";
-
-const description = locale === 'fr'
-  ? "Portfolio professionnel d'Adonai Nangui. Expertise en développement frontend et backend, architecture et systèmes scalables."
-  : "Professional portfolio of Adonai Nangui. Expertise in frontend and backend development, architecture and scalable systems.";
-
-const homepageKeywords = locale === 'fr'
-  ? [
-      'développeur frontend senior',
-      'tech lead',
-      'architecte frontend',
-      'micro frontend',
-      'module federation',
-      'react',
-      'vue',
-      'angular',
-      'next.js',
-      'typescript',
-      'laravel',
-      'nest.js',
-      'accessibilité web',
-      'performance web',
-      'expérience professionnelle',
-      'dakar sénégal',
-    ]
-  : [
-      'senior frontend engineer',
-      'tech lead',
-      'frontend architect',
-      'micro frontend',
-      'module federation',
-      'react',
-      'vue',
-      'angular',
-      'next.js',
-      'typescript',
-      'laravel',
-      'nest.js',
-      'web accessibility',
-      'web performance',
-      'professional experience',
-      'dakar senegal',
-    ];
+const locale: Locale = isValidLocale(localeParam || '') ? (localeParam as Locale) : defaultLocale;
+const { seo } = homeCopy[locale];
 ---
 
-<BaseLayout 
-  title={title}
-  description={description}
-  locale={locale}
-  keywords={homepageKeywords}
->
-  <div class="relative" data-thread-host>
-    <ScrollThread />
-    <div class="max-w-[1200px] mx-auto">
-      <Hero locale={locale} />
-      <StackSection locale={locale} />
-      <Projects locale={locale} />
-      <Experience locale={locale} />
-      <About locale={locale} />
-      <BlogPreview locale={locale} />
-      <Contact locale={locale} />
-    </div>
-  </div>
-  <ScrollAnimations />
-  <SignatureCoin locale={locale} />
+<BaseLayout title={seo.title} description={seo.description} locale={locale} displayPreload={[900]}>
+  <Fragment slot="head">
+    <!-- First render: the hero only (poster.css, html.render-later). The sections under it are
+         rendered right after, one per frame, by scripts/motion/render.ts. Not on a reload, a
+         back navigation or a link to an anchor: there the browser needs the real heights at once
+         to put the page where it was. -->
+    <script is:inline>
+      (function () {
+        var nav = performance.getEntriesByType('navigation')[0];
+        var root = document.documentElement;
+        // A link to a section: jump there at once. A smooth scroll aims at where the section
+        // was before the fonts arrived, and misses it by what they change above it
+        if (location.hash) {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('load', function () {
+            setTimeout(function () {
+              root.style.scrollBehavior = '';
+            }, 300);
+          });
+        }
+        if (nav && nav.type === 'navigate' && !location.hash && window.CSS && CSS.supports('content-visibility', 'auto')) {
+          root.classList.add('render-later');
+          // Safety net: if the motion script never runs (blocked, failed, an error at boot),
+          // the page is rendered in full shortly after the load all the same
+          addEventListener('load', function () {
+            setTimeout(function () {
+              root.classList.remove('render-later');
+            }, 1500);
+          });
+        }
+      })();
+    </script>
+  </Fragment>
+  <SunTravel slot="overlay" />
+  <Hero locale={locale} />
+  <Days21 locale={locale} />
+  <!-- The offer comes right after the proof; the lab, with OutbreakFlow, after the offer -->
+  <Work locale={locale} />
+  <Offers locale={locale} />
+  <Lab locale={locale} />
+  <Contact locale={locale} />
+  <PosterMotion />
 </BaseLayout>

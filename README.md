@@ -1,64 +1,90 @@
 # Portfolio - Adonai Nangui
 
-Portfolio professionnel d'Adonai Nangui, Senior Frontend Engineer & Tech Lead.
+Site d'Adonai Nangui, ingénieur senior freelance à Dakar. La promesse du site : **« Votre MVP SaaS en ligne en 21 jours »**. Une semaine de cadrage, deux semaines de développement, un produit en production au jour 21.
 
-## 🚀 Technologies
+Le design s'appelle « L'affiche » : une page d'accueil composée comme une affiche, en thème clair uniquement. Les missions clients servent de preuve, les projets de santé numérique servent de laboratoire.
 
-- **Framework**: [Astro](https://astro.build) - Framework web moderne et performant
-- **Styling**: [Tailwind CSS](https://tailwindcss.com) - Framework CSS utility-first
-- **3D Graphics**: [Three.js](https://threejs.org) - Bibliothèque WebGL pour les effets visuels
-- **Animations**: [GSAP](https://gsap.com) - Bibliothèque d'animations haute performance
-- **Language**: TypeScript - Typage statique pour une meilleure maintenabilité
+## Stack
 
-## ✨ Fonctionnalités
+- **Framework** : [Astro 7](https://astro.build), pages statiques, déployées avec l'adaptateur Vercel
+- **Styles** : [Tailwind CSS 4](https://tailwindcss.com) (plugin Vite), jetons dans `src/styles/global.css`, styles de l'affiche dans `src/styles/poster.css`
+- **Polices** : Archivo (fichiers locaux), Instrument Sans et DM Mono, servies depuis le site
+- **Animations** : [GSAP](https://gsap.com) et [Lenis](https://lenis.darkroom.engineering), chargés après le premier rendu et coupés si l'utilisateur demande moins de mouvement
+- **Code des articles** : Shiki, avec un thème aux couleurs de l'affiche
+- **Langage** : TypeScript
+- **Tests** : Vitest, Playwright avec axe-core, Lighthouse CI
 
-- **Design moderne** : Interface élégante avec animations fluides
-- **Effets WebGL** : Hover effects sur les cartes de projets avec Three.js et filtres SVG
-- **Blog** : Articles techniques sur le développement web et les projets
-- **Projets** : Présentation détaillée des projets avec stack technique
-- **Responsive** : Design adaptatif pour mobile, tablette et desktop
-- **Performance** : Optimisé pour un chargement rapide et une expérience fluide
-- **SEO** : Sitemap automatique et meta tags optimisés
+## Objectifs de qualité
 
-## 📁 Structure du Projet
+- Lighthouse 100 sur mobile dans les quatre catégories (performance, accessibilité, bonnes pratiques, SEO)
+- WCAG 2.2 niveau AA
+- Site en français et en anglais (`/fr`, `/en`) ; le blog et la page d'offre sont en français
+
+## Structure du projet
 
 ```
 portfolio/
 ├── src/
-│   ├── components/      # Composants Astro réutilisables
-│   │   ├── blog/       # Composants spécifiques au blog
-│   │   ├── sections/   # Sections de la page d'accueil
-│   │   └── ui/         # Composants UI (boutons, loader, etc.)
-│   ├── content/        # Contenu markdown (blog, projets)
-│   ├── layouts/        # Layouts de base
+│   ├── components/
+│   │   ├── poster/     # Sections de la page d'accueil (Hero, Days21, Work, Offers, Lab, Contact)
+│   │   ├── blog/       # Composants du blog
+│   │   ├── projects/   # Schémas des études de cas
+│   │   └── ui/         # Navigation, pied de page, image optimisée
+│   ├── config/         # Réglages du site (site.ts)
+│   ├── content/        # Contenu Markdown : blog, projects (missions), lab (expériences)
+│   ├── design/         # Palette et thème du code
+│   ├── i18n/           # Textes français et anglais
+│   ├── layouts/        # Gabarits de page
 │   ├── pages/          # Pages du site
-│   ├── styles/         # Styles globaux
-│   └── utils/          # Utilitaires (logger, i18n, etc.)
-├── public/             # Assets statiques (images, favicon)
-└── dist/               # Build de production
+│   ├── scripts/        # Animations et scripts de page
+│   ├── styles/         # Styles globaux et styles de l'affiche
+│   └── utils/          # Utilitaires
+├── tests/              # unit, build, a11y
+├── scripts/            # Scripts de build et serveur local pour Lighthouse CI
+└── public/             # Fichiers statiques (images, favicon)
 ```
 
-## 🧞 Commandes
+## Commandes
 
 Toutes les commandes sont exécutées depuis la racine du projet :
 
-| Commande                | Action                                           |
-| :---------------------- | :----------------------------------------------- |
-| `pnpm install`          | Installe les dépendances                         |
-| `pnpm dev`              | Démarre le serveur de développement             |
-| `pnpm build`            | Build le site pour la production                 |
-| `pnpm preview`           | Prévisualise le build localement                 |
-| `pnpm astro check`      | Vérifie les erreurs TypeScript                   |
+| Commande          | Action                                                                  |
+| :---------------- | :---------------------------------------------------------------------- |
+| `pnpm install`    | Installe les dépendances                                                |
+| `pnpm dev`        | Démarre le serveur de développement                                     |
+| `pnpm build`      | Construit le site, puis règle le cache des fichiers et les en-têtes de sécurité |
+| `pnpm preview`    | Prévisualise le build localement                                        |
 
-## 🚀 Déploiement
+## Tests
+
+Lancez-les dans cet ordre. Les trois derniers lisent le site construit, donc `pnpm build` passe avant.
+
+| Commande          | Ce qu'elle vérifie                                                      |
+| :---------------- | :---------------------------------------------------------------------- |
+| `pnpm check`      | Types TypeScript et fichiers Astro (`astro check`)                      |
+| `pnpm test`       | Tests unitaires (`tests/unit`)                                          |
+| `pnpm build`      | Le build de production                                                  |
+| `pnpm test:build` | Le HTML produit : pages, polices, page d'accueil, offre (`tests/build`) |
+| `pnpm test:a11y`  | Accessibilité dans un vrai navigateur : axe, clavier, espacement du texte, ancres (`tests/a11y`) |
+| `pnpm lhci`       | Lighthouse CI sur 5 pages, 5 passages chacune, score médian de 100 exigé |
+
+`pnpm test:a11y` et `pnpm lhci` ont besoin de Chrome. `pnpm lhci` démarre son propre serveur local en HTTPS (`scripts/lhci-server.mjs`), qui a besoin d'`openssl`.
+
+La même suite tourne sur chaque pull request (`.github/workflows/quality.yml`).
+
+## Réglages du site
+
+Les réglages à remplir sont dans `src/config/site.ts` :
+
+- `bookingUrl` : le lien de réservation de l'appel de 30 minutes. Avec `null`, les boutons ouvrent un e-mail prérempli
+- `availability` : la disponibilité affichée, par langue. Avec `null`, rien ne s'affiche
+- `newsletterUrl` : le lien de la newsletter. Avec `null`, le lien « suivre » du laboratoire pointe vers LinkedIn
+
+## Déploiement
 
 Le site est déployé sur **Vercel** et accessible à l'adresse : [https://adonainangui.dev](https://adonainangui.dev)
 
-### Configuration Vercel
-
-Le projet utilise la configuration par défaut d'Astro pour Vercel. Aucune configuration supplémentaire n'est nécessaire.
-
-## 📝 Contenu
+## Contenu
 
 ### Ajouter un article de blog
 
@@ -78,39 +104,47 @@ Le projet utilise la configuration par défaut d'Astro pour Vercel. Aucune confi
 
 ### Ajouter un projet
 
-1. Créer un fichier `.md` dans `src/content/projects/`
-2. Ajouter le frontmatter avec les métadonnées :
+1. Créer deux fichiers dans `src/content/projects/`, un par langue : `nom-du-projet.fr.md` et `nom-du-projet.en.md`
+2. Ajouter le frontmatter avec les métadonnées (ici le fichier français) :
    ```markdown
    ---
-   slug: "nom-du-projet"
-   title: "Titre du projet"
-   description: "Description du projet"
+   slug: "nom-du-projet-fr"
+   title_fr: "Titre du projet"
+   title_en: "Project title"
+   description_fr: "Description du projet"
+   description_en: "Project description"
    stack: ["Tech1", "Tech2"]
    featured: true
-   role: "Rôle dans le projet"
-   period: "Période"
+   role_fr: "Rôle dans le projet"
+   period_fr: "Janvier 2024 - Décembre 2025"
+   poster_fr:
+     figure: "4"
+     caption: "passerelles de paiement"
+     order: 3
    demoUrl: "https://demo.com"
    image: "/images/projects/project.png"
    ---
    ```
-3. Écrire la description détaillée en Markdown
+3. Écrire l'étude de cas en Markdown
 
-## 🎨 Personnalisation
+Le bloc `poster_fr` (ou `poster_en`) donne le grand chiffre affiché sur la page d'accueil. Chaque chiffre doit se retrouver dans le texte de la fiche. Le schéma complet est dans `src/content.config.ts`.
 
-### Thème
+### Ajouter une expérience du laboratoire
 
-Les couleurs et variables de thème sont définies dans `src/config/theme.ts` et `src/styles/global.css`.
+Créer `nom.fr.md` et `nom.en.md` dans `src/content/lab/`. Le champ `figures` liste les chiffres affichés, et le champ `source` indique le fichier d'où ils viennent.
 
-### Composants
+## Personnalisation
 
-Les composants sont modulaires et réutilisables. Chaque section de la page d'accueil est un composant séparé dans `src/components/sections/`.
+Les couleurs sont définies dans `src/design/palette.ts` et `src/styles/global.css`. Le site n'a pas de mode sombre.
 
-## 🔧 Développement
+Chaque section de la page d'accueil est un composant séparé dans `src/components/poster/`. Les textes de la page d'accueil sont dans `src/i18n/home.ts`.
+
+## Développement
 
 ### Prérequis
 
-- Node.js 18+ 
-- pnpm (recommandé) ou npm/yarn
+- Node.js 24
+- pnpm 10
 
 ### Installation
 
@@ -127,18 +161,10 @@ pnpm dev
 
 Le site sera accessible sur `http://localhost:4321`
 
-## 📄 Licence
-
-Ce projet est sous licence MIT. Voir le fichier `LICENSE` pour plus de détails.
-
-## 👤 Auteur
+## Auteur
 
 **Adonai Nangui**
 
 - Portfolio: [https://adonainangui.dev](https://adonainangui.dev)
 - GitHub: [@nangui](https://github.com/nangui)
 - Email: adonainangui03@gmail.com
-
----
-
-_Fait avec ❤️ en utilisant Astro_

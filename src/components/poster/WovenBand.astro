@@ -1,0 +1,75 @@
+---
+/**
+ * The woven band that runs through the page: one repeated tile (a diamond, then four warp
+ * threads crossed by a weft). Decorative: hidden from assistive technology. The motion layer
+ * finds every band by data-poster-band and slides its pattern (--band-shift).
+ *
+ * Drawn with CSS gradients only. An SVG tile in a data URI is shorter, but Lighthouse counts it
+ * as a request made before the first paint and the home page loses its performance score.
+ */
+interface Props {
+  thin?: boolean;
+}
+const { thin = false } = Astro.props;
+---
+
+<div class:list={['band', { 'band--thin': thin }]} data-poster-band aria-hidden="true"></div>
+
+<style>
+  /* The tile is 2u wide and u high: a diamond in the first half, the threads in the second */
+  .band {
+    --u: 60px;
+    --i: var(--color-indigo);
+    --o: var(--color-ochre);
+    --b: var(--color-brick);
+    --s: var(--color-sand);
+    --t: transparent;
+    /* The motion layer slides the pattern: --band-shift goes from 0 to 1 over one tile */
+    --x: calc(var(--u) * -2 * var(--band-shift, 0));
+    height: var(--u);
+    border-block: 4px solid var(--o);
+    background-color: var(--s);
+    background-repeat: repeat-x;
+    background-image:
+      /* weft: one ochre thread across the second half */
+      linear-gradient(90deg, var(--t) 50%, var(--o) 0),
+      /* warp: four threads, sand and brick, swapped between the top and the bottom rows */
+      linear-gradient(90deg, var(--t) 53.33%, var(--s) 0 60%, var(--t) 0 65%, var(--b) 0 71.67%, var(--t) 0 76.67%, var(--s) 0 83.33%, var(--t) 0 88.33%, var(--b) 0 95%, var(--t) 0),
+      linear-gradient(90deg, var(--t) 53.33%, var(--b) 0 60%, var(--t) 0 65%, var(--s) 0 71.67%, var(--t) 0 76.67%, var(--b) 0 83.33%, var(--t) 0 88.33%, var(--s) 0 95%, var(--t) 0),
+      /* the second half is plain indigo under the threads */
+      linear-gradient(90deg, var(--t) 50%, var(--i) 0),
+      /* diamond: three nested squares on their point, each cut by two diagonal bands */
+      linear-gradient(45deg, var(--i) 28.33%, var(--t) 0 71.67%, var(--i) 0),
+      linear-gradient(135deg, var(--i) 28.33%, var(--t) 0 71.67%, var(--i) 0),
+      linear-gradient(45deg, var(--o) 38.33%, var(--t) 0 61.67%, var(--o) 0),
+      linear-gradient(135deg, var(--o) 38.33%, var(--t) 0 61.67%, var(--o) 0),
+      linear-gradient(45deg, var(--b) 45%, var(--t) 0 55%, var(--b) 0),
+      linear-gradient(135deg, var(--b) 45%, var(--t) 0 55%, var(--b) 0);
+    background-position:
+      var(--x) calc(var(--u) * 29 / 60),
+      var(--x) calc(var(--u) / 15),
+      var(--x) calc(var(--u) * 32 / 60),
+      var(--x) 0,
+      var(--x) 0,
+      var(--x) 0,
+      var(--x) 0,
+      var(--x) 0,
+      var(--x) 0,
+      var(--x) 0;
+    background-size:
+      calc(var(--u) * 2) calc(var(--u) / 30),
+      calc(var(--u) * 2) calc(var(--u) * 0.4),
+      calc(var(--u) * 2) calc(var(--u) * 0.4),
+      calc(var(--u) * 2) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u),
+      var(--u) var(--u);
+  }
+  .band--thin {
+    --u: 30px;
+    border-block-width: 3px;
+  }
+</style>

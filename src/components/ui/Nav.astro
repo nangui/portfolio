@@ -1,7 +1,14 @@
 ---
-import LanguageSwitcher from '@components/i18n/LanguageSwitcher.astro';
-import ThemeToggle from '@components/ui/ThemeToggle.astro';
-import { defaultLocale, locales, localeCodes, offerLocale, type Locale } from '@i18n/config';
+/**
+ * Poster navigation: the home sections, the offer page, the blog and the language switch.
+ * The mobile menu is a native <details>: it opens and closes with the keyboard and without
+ * JavaScript. Its panel covers the page, so the script makes it modal while it is open: the
+ * page behind is inert, Tab stays in the menu, Escape closes it from anywhere and gives the
+ * focus back to the button.
+ */
+import { blogLocale, defaultLocale, localeCodes, localeLabels, locales, offerLocale, type Locale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
+import { bookingHref } from '../../config/site';
 import { getTranslation } from '@i18n/translations';
 import { formatPath, getLocaleSwitchPath } from '@i18n/utils';
 
@@ -10,442 +17,401 @@ interface Props {
 }
 
 const { locale = defaultLocale } = Astro.props;
+const copy = homeCopy[locale].nav;
+const { cta } = homeCopy[locale];
 
-// "Home" is reached through the name, "Contact" is the call-to-action button.
-// The blog stays reachable from its home page section and the footer, not from the main menu.
-const navItems: Array<{ key: string; href: string; section?: string; homeHref?: string; hreflang?: Locale }> = [
-  { key: 'offer', href: '/offre', hreflang: locale === offerLocale ? undefined : offerLocale },
-  { key: 'projects', href: '#projects', section: 'projects' },
-  { key: 'experience', href: '#experience', section: 'experience' },
+const normalizePath = (path: string): string => (path !== '/' && path.endsWith('/') ? path.slice(0, -1) : path);
+const currentPath = normalizePath(Astro.url.pathname);
+const homePath = formatPath('/', locale);
+const isHome = currentPath === homePath;
+// On the home page the anchors stay bare; elsewhere they lead back to it (/fr#jours, no slash)
+const anchor = (id: string): string => (isHome ? `#${id}` : `${homePath}#${id}`);
+
+const sections = [
+  { label: copy.days, href: anchor('jours') },
+  { label: copy.work, href: anchor('realisations') },
+  { label: copy.offers, href: anchor('offres') },
+  { label: copy.lab, href: anchor('labo') },
 ];
 
-const openMenuLabel = getTranslation('nav', 'openMenu', locale);
-const closeMenuLabel = getTranslation('nav', 'closeMenu', locale);
-const navLabel = locale === 'fr' ? 'Navigation principale' : 'Main navigation';
-const contactLabel = getTranslation('hero', 'ctaContact', locale);
-const themeLabel = locale === 'fr' ? 'Thème' : 'Theme';
+const offerHref = formatPath('/offre', offerLocale);
+const blogHref = formatPath('/blog', blogLocale);
+// Both pages exist in French only: on other languages the link says so
+const pages = [
+  {
+    label: getTranslation('nav', 'offer', locale),
+    href: offerHref,
+    hreflang: locale === offerLocale ? undefined : offerLocale,
+    current: currentPath === offerHref,
+  },
+  {
+    label: getTranslation('nav', 'blog', locale),
+    href: blogHref,
+    hreflang: locale === blogLocale ? undefined : blogLocale,
+    current: currentPath === blogHref || currentPath.startsWith(`${blogHref}/`),
+  },
+];
+
+const languages = locales.map((target) => ({
+  code: localeCodes[target],
+  name: localeLabels[target],
+  target,
+  href: getLocaleSwitchPath(Astro.url.pathname, target),
+  current: target === locale,
+}));
+
+// The same destination as every other booking button of the site
+const bookHref = bookingHref(locale);
 const languageLabel = locale === 'fr' ? 'Langue' : 'Language';
-const currentPathname = Astro.url.pathname;
-const homePath = formatPath('/', locale);
-
-const normalizePath = (path: string): string => {
-  if (path !== '/' && path.endsWith('/')) return path.slice(0, -1);
-  return path;
-};
-
-const isSectionLink = (href: string): boolean => href.startsWith('#');
-
-const isHomeRoute = normalizePath(currentPathname) === normalizePath(homePath);
-const isProjectRoute = /\/projects\//.test(currentPathname);
-
-const buildHref = (href: string, homeHref?: string): string => {
-  if (isHomeRoute && homeHref) return homeHref;
-  if (isHomeRoute && isSectionLink(href)) return href;
-  if (isSectionLink(href)) {
-    // No slash before the anchor: /fr#projects, not /fr/#projects (which 404s in dev and
-    // costs a 308 redirect in production)
-    return `${homePath}${href}`;
-  }
-  return formatPath(href, locale);
-};
-
-const isActivePath = (href: string): boolean => {
-  if (isSectionLink(href)) return false;
-  const target = normalizePath(formatPath(href, locale));
-  const current = normalizePath(currentPathname);
-  return current === target || current.startsWith(`${target}/`);
-};
-
-// On the home page the section spy decides; elsewhere highlight the matching page
-const isItemActive = (item: (typeof navItems)[number]): boolean => {
-  if (isHomeRoute) return false;
-  if (item.key === 'projects') return isProjectRoute;
-  if (item.key === 'offer') return normalizePath(currentPathname) === `/${offerLocale}/offre`;
-  return isActivePath(item.href);
-};
-
-const contactHref = buildHref('#contact');
+const homeLabel = locale === 'fr' ? 'Adonai Nangui — accueil' : 'Adonai Nangui — home';
+const menuLabel = 'Menu';
 ---
 
-<nav
-  class="site-nav sticky top-0 z-40 border-b"
-  aria-label={navLabel}
-  data-home-path={normalizePath(homePath)}
-  data-scrolled="false"
->
-  <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="h-16 md:h-[72px] flex items-center justify-between gap-6">
-      <a
-        href={formatPath('/', locale)}
-        class="font-heading text-lg font-semibold tracking-tight text-primary hover:text-accent rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        aria-label="Adonai Nangui"
-      >
-        Adonai Nangui
-      </a>
+<header class="site-nav">
+  <nav class="bar" aria-label={copy.ariaLabel}>
+    <a class="logo" href={homePath} aria-label={homeLabel}>
+      <i aria-hidden="true"></i><span>Adonai Nangui</span>
+    </a>
 
-      <div class="hidden md:flex items-center gap-7">
-        <ul class="flex items-center gap-7">
-          {navItems.map((item) => {
-            const active = isItemActive(item);
-            return (
-              <li>
-                <a
-                  href={item.key === 'offer' ? formatPath(item.href, offerLocale) : buildHref(item.href, item.homeHref)}
-                  hreflang={item.hreflang}
-                  data-nav-link="true"
-                  data-section={item.section}
-                  data-active={active ? 'true' : 'false'}
-                  class="nav-link-desktop block py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  aria-current={active ? 'page' : undefined}
-                >
-                  {getTranslation('nav', item.key, locale)}{item.hreflang && ' (FR)'}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        <span class="h-5 w-px bg-border-light" aria-hidden="true"></span>
-
-        <div class="flex items-center gap-1">
-          <ThemeToggle />
-          <LanguageSwitcher currentLocale={locale} currentPath={Astro.url.pathname} />
-        </div>
-
-        <a
-          href={contactHref}
-          class="nav-cta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          data-analytics-event="nav_cta_click"
-          data-analytics-label="contact"
-        >
-          {contactLabel}
-        </a>
-      </div>
-
-      <button
-        type="button"
-        class="md:hidden -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-sm text-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        aria-label={openMenuLabel}
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        id="mobile-menu-button"
-        data-open-label={openMenuLabel}
-        data-close-label={closeMenuLabel}
-      >
-        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <div id="mobile-menu" class="hidden md:hidden fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-primary">
-    <div class="flex min-h-full flex-col px-4 sm:px-6 pt-6 pb-8">
-      <ul class="flex flex-col">
-        {navItems.map((item) => {
-          const active = isItemActive(item);
-          return (
+    <div class="desktop">
+      <ul class="links">
+        {sections.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        {
+          pages.map((item) => (
             <li>
-              <a
-                href={item.key === 'offer' ? formatPath(item.href, offerLocale) : buildHref(item.href, item.homeHref)}
-                hreflang={item.hreflang}
-                data-nav-link="true"
-                data-section={item.section}
-                data-active={active ? 'true' : 'false'}
-                class="nav-link-mobile flex min-h-16 items-center justify-between border-b border-border-default font-heading text-[28px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                aria-current={active ? 'page' : undefined}
-              >
-                {getTranslation('nav', item.key, locale)}{item.hreflang && ' (FR)'}
-                <span class="nav-dot h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+              <a href={item.href} hreflang={item.hreflang} aria-current={item.current ? 'page' : undefined}>
+                {item.label}
+                {item.hreflang && ' (FR)'}
               </a>
             </li>
-          );
-        })}
+          ))
+        }
       </ul>
-
-      <div class="mt-auto flex flex-col gap-4 pt-10">
-        <a
-          href={contactHref}
-          class="nav-cta nav-cta-mobile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          data-analytics-event="nav_cta_click"
-          data-analytics-label="contact_mobile"
-        >
-          {contactLabel}
-        </a>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex rounded-full border border-border-default p-1" role="group" aria-label={languageLabel}>
-            {locales.map((targetLocale) => (
-              <a
-                href={getLocaleSwitchPath(currentPathname, targetLocale)}
-                hreflang={targetLocale}
-                class="lang-segment flex h-9 min-w-[52px] items-center justify-center rounded-full text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                aria-current={targetLocale === locale ? 'true' : undefined}
-              >
-                {localeCodes[targetLocale]}
+      <ul class="langs" aria-label={languageLabel}>
+        {
+          languages.map((lang) => (
+            <li>
+              <a href={lang.href} hreflang={lang.target} aria-current={lang.current ? 'true' : undefined}>
+                {lang.code}
+                <span class="sr-only" lang={lang.target}> — {lang.name}</span>
               </a>
-            ))}
-          </div>
-
-          <div class="flex items-center gap-1 rounded-full border border-border-default pl-4 pr-1 text-sm text-secondary">
-            <span>{themeLabel}</span>
-            <ThemeToggle />
-          </div>
-        </div>
-      </div>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="cta" href={bookHref} data-magnetic>{cta.bookShort}</a>
     </div>
-  </div>
-</nav>
+
+    <details class="menu" data-nav-menu>
+      <summary>
+        <span>{menuLabel}</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path class="open" d="M3 6h18M3 12h18M3 18h18"></path>
+          <path class="close" d="M5 5l14 14M19 5L5 19"></path>
+        </svg>
+      </summary>
+      <div class="panel" data-lenis-prevent>
+        <ul class="panel-links">
+          {sections.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          {
+            pages.map((item) => (
+              <li>
+                <a href={item.href} hreflang={item.hreflang} aria-current={item.current ? 'page' : undefined}>
+                  {item.label}
+                  {item.hreflang && ' (FR)'}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="cta cta--wide" href={bookHref}>{cta.book}</a>
+        <ul class="langs" aria-label={languageLabel}>
+          {
+            languages.map((lang) => (
+              <li>
+                <a href={lang.href} hreflang={lang.target} aria-current={lang.current ? 'true' : undefined}>
+                  {lang.code}
+                  <span class="sr-only" lang={lang.target}> — {lang.name}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </details>
+  </nav>
+</header>
 
 <style>
   .site-nav {
-    background-color: transparent;
-    border-bottom-color: transparent;
-    transition-property: background-color, border-color;
-    transition-duration: 160ms;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--color-sand);
+    border-bottom: 3px solid var(--color-indigo);
+    color: var(--color-indigo);
+  }
+  .bar {
+    max-width: 1360px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 3.2vw, 48px);
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    color: var(--color-indigo);
+  }
+  .site-nav :focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
   }
 
-  /* No backdrop-filter here: it would become the containing block of the fixed mobile menu */
-  .site-nav[data-scrolled='true'],
-  .site-nav:has(#mobile-menu:not(.hidden)) {
-    background-color: color-mix(in srgb, var(--color-bg-primary) 94%, transparent);
-    border-bottom-color: color-mix(in srgb, var(--color-border-default) 70%, transparent);
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* May shrink, and its name wrap, when the reader widens the text spacing */
+    min-width: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 85%;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .logo span {
+    white-space: nowrap;
+  }
+  /* Ochre sun and brick sun, side by side */
+  .logo i {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-right: 13px;
+    border-radius: 50%;
+    background: var(--color-ochre);
+    box-shadow: 13px 0 0 var(--color-brick);
   }
 
-  .nav-link-desktop {
-    border-bottom: 2px solid transparent;
+  .desktop {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .links {
+    display: flex;
+    gap: 20px;
+  }
+  .links a {
+    display: block;
+    padding-block: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+  }
+  .links a:hover,
+  .links a[aria-current='page'] {
+    border-bottom-color: var(--color-brick-dark);
   }
 
-  .nav-link-desktop[data-active='true'] {
-    color: var(--color-text-primary);
-    border-bottom-color: var(--color-accent);
+  .langs {
+    display: flex;
+    border: 2px solid var(--color-indigo);
+  }
+  .langs a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+  }
+  .langs a[aria-current='true'] {
+    background: var(--color-indigo);
+    color: var(--color-sand);
+  }
+  .langs a:not([aria-current]):hover {
+    text-decoration: underline;
   }
 
-  .nav-link-desktop[data-active='false'] {
-    color: var(--color-text-secondary);
-  }
-
-  .nav-link-desktop[data-active='false']:hover {
-    color: var(--color-text-primary);
-  }
-
-  .nav-cta {
+  .cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.5rem 1.125rem;
-    font-size: 0.875rem;
-    font-weight: 500;
+    padding: 10px 16px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 90%;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-decoration: none;
     white-space: nowrap;
-    background: #2563eb;
-    color: #f8fbff;
-    border: 2px solid #9ec5ff;
-    border-radius: 20px 10px 22px 9px / 10px 21px 9px 20px;
+    background: var(--color-brick-dark);
+    border: 3px solid var(--color-brick-dark);
+    color: var(--color-cream);
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s;
+  }
+  .cta:hover,
+  .cta:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: 4px 4px 0 var(--color-indigo);
   }
 
-  .nav-cta:hover {
-    background: #1d4ed8;
-    border-color: #d5e6ff;
-    color: #f8fbff;
-  }
-
-  .nav-cta-mobile {
-    min-height: 52px;
-    font-size: 1rem;
-    border-radius: 22px 12px 24px 14px / 12px 24px 13px 22px;
-  }
-
-  .nav-link-mobile[data-active='true'] {
-    color: var(--color-text-primary);
-  }
-
-  .nav-link-mobile[data-active='false'] {
-    color: var(--color-text-secondary);
-  }
-
-  .nav-link-mobile[data-active='false']:hover {
-    color: var(--color-text-primary);
-  }
-
-  .nav-link-mobile[data-active='false'] .nav-dot {
+  /* Mobile menu */
+  .menu {
     display: none;
   }
-
-  .lang-segment {
-    color: var(--color-text-secondary);
+  .panel {
+    overscroll-behavior: contain;
+  }
+  .menu {
+    flex: none;
+  }
+  .menu summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 2px solid var(--color-indigo);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 90%;
+    font-size: 15px;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+  .menu .close,
+  .menu[open] .open {
+    display: none;
+  }
+  .menu[open] .close {
+    display: inline;
+  }
+  .panel {
+    position: fixed;
+    inset: 71px 0 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 12px clamp(20px, 3.2vw, 48px) 32px;
+    background: var(--color-sand);
+  }
+  .panel-links a {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    border-bottom: 2px solid var(--color-indigo);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 80%;
+    font-size: 28px;
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .panel-links a[aria-current='page'] {
+    color: var(--color-brick-dark);
+  }
+  .cta--wide {
+    min-height: 56px;
+    font-size: 16px;
+  }
+  .panel .langs {
+    align-self: flex-start;
   }
 
-  .lang-segment[aria-current='true'] {
-    background: var(--color-bg-tertiary);
-    color: var(--color-text-primary);
+  @media (prefers-reduced-motion: reduce) {
+    .cta {
+      transition: none;
+    }
+  }
+  @media (max-width: 1279px) {
+    .desktop {
+      display: none;
+    }
+    .menu {
+      display: block;
+    }
+    .logo span {
+      white-space: normal;
+    }
+  }
+  @media (max-width: 380px) {
+    .logo span {
+      display: none;
+    }
   }
 </style>
 
 <script>
-  let controller: AbortController | null = null;
+  // The open menu is modal: its panel covers the page
+  document.querySelectorAll<HTMLDetailsElement>('[data-nav-menu]').forEach((menu) => {
+    const summary = menu.querySelector('summary');
+    const behind = document.querySelectorAll<HTMLElement>('main, .site-footer');
+    const stops = () => [...menu.querySelectorAll<HTMLElement>('summary, a[href]')];
 
-  const setLinkState = (link: Element, active: boolean) => {
-    link.setAttribute('data-active', active ? 'true' : 'false');
-    if (active) {
-      link.setAttribute('aria-current', 'page');
-    } else {
-      link.removeAttribute('aria-current');
-    }
-  };
-
-  const initScrolledState = (signal: AbortSignal) => {
-    const navElement = document.querySelector('nav[data-home-path]');
-    if (!navElement) return;
-
-    const update = () => {
-      navElement.setAttribute('data-scrolled', window.scrollY > 8 ? 'true' : 'false');
-    };
-
-    update();
-    window.addEventListener('scroll', update, { signal, passive: true });
-  };
-
-  const initSectionSpy = (signal: AbortSignal) => {
-    const navElement = document.querySelector('nav[data-home-path]');
-    if (!navElement) return;
-
-    const homePath = navElement.getAttribute('data-home-path') || '';
-    const normalizePath = (path: string) => (path !== '/' && path.endsWith('/') ? path.slice(0, -1) : path);
-    if (normalizePath(window.location.pathname) !== homePath) return;
-
-    const sectionLinks = Array.from(document.querySelectorAll('a[data-nav-link][data-section]'));
-    if (sectionLinks.length === 0) return;
-
-    const sectionIds = Array.from(
-      new Set(
-        sectionLinks
-          .map((link) => link.getAttribute('data-section'))
-          .filter((value): value is string => Boolean(value))
-      )
-    );
-
-    // The hero has no link: observing it clears the highlight when scrolling back to the top
-    const sections = [...sectionIds, 'hero']
-      .map((id) => document.getElementById(id))
-      .filter((section): section is HTMLElement => Boolean(section));
-    if (sections.length === 0) return;
-
-    const activateSection = (id: string) => {
-      sectionLinks.forEach((link) => {
-        setLinkState(link, link.getAttribute('data-section') === id);
-      });
-    };
-
-    const activateFromHash = (): boolean => {
-      const id = window.location.hash.replace('#', '');
-      if (!id || !sectionIds.includes(id)) return false;
-      activateSection(id);
-      return true;
-    };
-
-    if (!activateFromHash()) activateSection('hero');
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length === 0) return;
-        const currentId = (visible[0].target as HTMLElement).id;
-        if (currentId) activateSection(currentId);
-      },
-      {
-        rootMargin: '-38% 0px -50% 0px',
-        threshold: [0.1, 0.35, 0.6],
+    // The page under the panel can be neither focused nor read while the menu is open
+    menu.addEventListener('toggle', () => behind.forEach((el) => (el.inert = menu.open)));
+    // A link followed inside the page (an anchor) keeps the page loaded: close behind it
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!menu.open) return;
+      if (event.key === 'Escape') {
+        menu.open = false;
+        summary?.focus();
+        return;
       }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
-
-    sectionLinks.forEach((link) => {
-      link.addEventListener(
-        'click',
-        () => {
-          const id = link.getAttribute('data-section');
-          if (id) activateSection(id);
-        },
-        { signal }
-      );
+      if (event.key !== 'Tab') return;
+      // Tab goes round inside the menu, button included, and never to what the panel hides
+      const all = stops();
+      const first = all[0];
+      const last = all[all.length - 1];
+      const active = document.activeElement;
+      if (!menu.contains(active)) {
+        event.preventDefault();
+        first?.focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     });
-
-    window.addEventListener('hashchange', () => {
-      activateFromHash();
-    }, { signal });
-  };
-
-  const initMobileMenu = (signal: AbortSignal) => {
-    const menuButton = document.getElementById('mobile-menu-button');
-    const mobileMenu = document.getElementById('mobile-menu');
-    if (!menuButton || !mobileMenu) return;
-
-    const icon = menuButton.querySelector('svg');
-    const openLabel = menuButton.getAttribute('data-open-label') || 'Open navigation menu';
-    const closeLabel = menuButton.getAttribute('data-close-label') || 'Close navigation menu';
-
-    const renderIcon = (open: boolean) => {
-      if (!icon) return;
-      icon.innerHTML = open
-        ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6l-12 12"></path>'
-        : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"></path>';
-    };
-
-    const setOpen = (open: boolean) => {
-      mobileMenu.classList.toggle('hidden', !open);
-      menuButton.setAttribute('aria-expanded', String(open));
-      menuButton.setAttribute('aria-label', open ? closeLabel : openLabel);
-      document.body.style.overflow = open ? 'hidden' : '';
-      renderIcon(open);
-    };
-
-    const isOpen = () => !mobileMenu.classList.contains('hidden');
-
-    menuButton.addEventListener('click', () => setOpen(!isOpen()), { signal });
-
-    mobileMenu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => setOpen(false), { signal });
+    // Wide enough for the full bar: the menu and its panel are no longer displayed
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', (event) => {
+      if (event.matches) menu.open = false;
     });
-
-    document.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.key === 'Escape' && isOpen()) {
-          setOpen(false);
-          menuButton.focus();
-        }
-      },
-      { signal }
-    );
-
-    window.addEventListener(
-      'resize',
-      () => {
-        if (isOpen() && window.matchMedia('(min-width: 768px)').matches) setOpen(false);
-      },
-      { signal, passive: true }
-    );
-  };
-
-  const initNav = () => {
-    controller?.abort();
-    controller = new AbortController();
-    const signal = controller.signal;
-    initScrolledState(signal);
-    initMobileMenu(signal);
-    initSectionSpy(signal);
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initNav, { once: true });
-  } else {
-    initNav();
-  }
-
-  document.addEventListener('astro:page-load', initNav);
+  });
 </script>

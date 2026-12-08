@@ -1,50 +1,31 @@
 ---
+/**
+ * A case study, in the poster style of the home page: an indigo head (the name in poster type,
+ * the figures of the mission), then the facts on the left and the story on the right. The head
+ * carries view-transition-name: project-<slug>, the name of the card it comes from on the home
+ * page. HTML and CSS only.
+ */
+import '../../../styles/poster.css';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import Button from '@components/ui/Button.astro';
-import TextDistortion from '@components/ui/TextDistortion.astro';
 import OptimizedImage from '@components/ui/OptimizedImage.astro';
 import PasteurFlowDiagram from '@components/projects/PasteurFlowDiagram.astro';
+import WovenBand from '@components/poster/WovenBand.astro';
+import { homeCopy } from '@i18n/home';
 import { isValidLocale, defaultLocale } from '@i18n/config';
 import { getTranslation } from '@i18n/translations';
 import { formatPath } from '@i18n/utils';
+import { projectLocale, projectSlug } from '@utils/projectEntries';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
   const locales = ['fr', 'en'];
 
-  // Helper to extract locale from filename or slug
-  const getLocaleFromId = (entry: CollectionEntry<'projects'>): string | null => {
-    // First, check the slug (e.g., "socium-fr" -> "fr")
-    if (entry.data.slug) {
-      const slugMatch = entry.data.slug.match(/-(fr|en)$/);
-      if (slugMatch) {
-        return slugMatch[1] as 'fr' | 'en';
-      }
-    }
-
-    // Fallback: check the filename
-    const filename = entry.id.split('/').pop() || entry.id;
-    if (/\.fr\.(md|mdx)$/.test(filename)) return 'fr';
-    if (/\.en\.(md|mdx)$/.test(filename)) return 'en';
-    return null;
-  };
-
-  const getSlug = (entry: CollectionEntry<'projects'>) => {
-    if (entry.data.slug) {
-      // Normalize slug: remove locale suffix if present (e.g., "socium-fr" -> "socium")
-      return entry.data.slug.replace(/-(fr|en)$/, '');
-    }
-    const filename = entry.id.split('/').pop() || entry.id;
-    // Remove locale suffix if present (e.g., djoubo.en.md -> djoubo)
-    return filename.replace(/\.(fr|en)\.(md|mdx)$/, '').replace(/\.(md|mdx)$/, '');
-  };
-
   // Group projects by slug, but keep track of locale
   const projectsBySlug = new Map<string, CollectionEntry<'projects'>[]>();
 
   projects.forEach((project: CollectionEntry<'projects'>) => {
-    const slug = getSlug(project);
+    const slug = projectSlug(project);
     if (!projectsBySlug.has(slug)) {
       projectsBySlug.set(slug, []);
     }
@@ -57,14 +38,14 @@ export async function getStaticPaths() {
     locales.forEach((locale) => {
       // Try to find locale-specific file by checking the slug or ID
       let selectedProject = projectVariants.find(p => {
-        const fileLocale = getLocaleFromId(p);
+        const fileLocale = projectLocale(p);
         return fileLocale === locale;
       });
 
       // Fallback: if no locale-specific file found, try to find a file without locale suffix
       if (!selectedProject) {
         selectedProject = projectVariants.find(p => {
-          const fileLocale = getLocaleFromId(p);
+          const fileLocale = projectLocale(p);
           return fileLocale === null; // File without locale suffix
         });
       }
@@ -143,6 +124,10 @@ const ogImage = primaryImage
   : undefined;
 const pageKeywords = [...data.stack, projectRole, 'frontend project', locale === 'fr' ? 'portfolio développeur' : 'developer portfolio'].filter(Boolean);
 const stackLabel = locale === 'fr' ? 'Technologies utilisées' : 'Technologies used';
+// What each screenshot shows; without it, the image says at least which project it is
+const imageAlts = (locale === 'fr' ? data.imageAlts_fr : data.imageAlts_en) ?? [];
+const newTab = homeCopy[locale].lab.newTab;
+const slug = Astro.params.slug;
 ---
 
 <BaseLayout
@@ -151,372 +136,629 @@ const stackLabel = locale === 'fr' ? 'Technologies utilisées' : 'Technologies u
   locale={locale}
   ogImage={ogImage}
   keywords={pageKeywords}
+  displayPreload={[900]}
 >
-  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-16">
-    <nav class="mb-8 md:mb-10" aria-label="Breadcrumb">
-      <ol class="flex flex-wrap items-center gap-2 text-sm text-secondary">
-        <li>
-          <a href={formatPath('/', locale)} class="hover:text-accent transition-colors">
-            {getTranslation('nav', 'home', locale)}
-          </a>
-        </li>
-        <li class="text-secondary/60" aria-hidden="true">/</li>
-        <li>
-          <a href={`${formatPath('/', locale)}#projects`} class="hover:text-accent transition-colors">
-            {getTranslation('nav', 'projects', locale)}
-          </a>
-        </li>
-        <li class="text-secondary/60" aria-hidden="true">/</li>
-        <li class="text-primary truncate max-w-[200px] sm:max-w-[300px] md:max-w-none" aria-current="page">
-          {projectName}
-        </li>
-      </ol>
-    </nav>
-
-    <header class="mb-10 md:mb-14">
-      <TextDistortion animateOnLoad={true}>
-        <h1 class="font-heading font-semibold text-3xl sm:text-4xl lg:text-5xl leading-[1.1] tracking-[-0.02em] text-primary">
-          {projectName}
-        </h1>
-      </TextDistortion>
-      {projectSubtitle && (
-        <p class="mt-2 font-heading text-lg sm:text-xl lg:text-2xl leading-snug text-secondary">
-          {projectSubtitle}
-        </p>
-      )}
-
-      <p class="mt-5 md:mt-6 text-base sm:text-lg md:text-xl leading-relaxed text-secondary">
-        {projectDescription}
-      </p>
-
-      {(projectRole || projectPeriod) && (
-        <dl class="mt-7 md:mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 border-y border-border-default py-5 md:py-6">
-          {/* dt/dd must be direct children of the group div: the icon lives inside the dt */}
-          {projectRole && (
-            <div class="relative pl-8">
-              <dt class="text-xs text-text-tertiary uppercase tracking-wide mb-1">
-                <svg class="absolute left-0 top-0.5 w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                {getTranslation('projects', 'role', locale)}
-              </dt>
-              <dd class="text-primary font-medium">{projectRole}</dd>
-            </div>
-          )}
-          {projectPeriod && (
-            <div class="relative pl-8">
-              <dt class="text-xs text-text-tertiary uppercase tracking-wide mb-1">
-                <svg class="absolute left-0 top-0.5 w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                {getTranslation('projects', 'period', locale)}
-              </dt>
-              <dd class="text-primary font-medium">{projectPeriod}</dd>
-            </div>
-          )}
-        </dl>
-      )}
-
-      {projectHighlights.length > 0 && (
-        <dl class="mt-6 md:mt-7 grid grid-cols-3 gap-3 sm:gap-6">
-          {projectHighlights.map((highlight) => (
-            <div class="flex flex-col-reverse justify-end gap-1">
-              <dt class="text-xs sm:text-sm leading-snug text-secondary">{highlight.label}</dt>
-              <dd class="font-heading text-2xl sm:text-3xl font-semibold text-primary">{highlight.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      <ul class="mt-6 md:mt-7 flex flex-wrap gap-2" aria-label={stackLabel}>
-        {data.stack.map((tech: string) => (
-          <li class="px-3 py-1.5 bg-secondary/50 border border-border-default rounded-full text-xs sm:text-sm text-secondary whitespace-nowrap">
-            {tech}
-          </li>
-        ))}
-      </ul>
-
-      {(data.demoUrl || data.githubUrl) && (
-        <div class="mt-6 md:mt-8 flex flex-wrap gap-3 sm:gap-4">
-          {data.demoUrl && (
-            <Button
-              href={data.demoUrl}
-              variant="primary"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <svg class="w-4 h-4 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-              {getTranslation('projects', 'viewDemo', locale)}
-            </Button>
-          )}
-          {data.githubUrl && (
-            <Button
-              href={data.githubUrl}
-              variant="secondary"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <svg class="w-4 h-4 inline-block mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-              </svg>
-              {getTranslation('projects', 'viewSource', locale)}
-            </Button>
-          )}
-        </div>
-      )}
-    </header>
-
-    {hasDiagramCover ? (
-      <div class="project-cover mb-12 md:mb-16 flex min-h-[176px] items-center justify-center rounded-lg border border-border-default p-6 md:p-10">
-        <PasteurFlowDiagram locale={locale} />
-      </div>
-    ) : projectImages.length > 0 && (
-      <div class="mb-12 md:mb-16 space-y-6">
-        {projectImages.map((img: string, index: number) => (
-          <OptimizedImage
-            src={img}
-            alt={projectImages.length > 1 ? `${projectName} - Image ${index + 1}` : projectName}
-            class="w-full h-auto rounded-lg border border-border-default shadow-lg object-cover"
-            loading={index === 0 ? 'eager' : 'lazy'}
-            widths={[640, 1080, 1920]}
-            sizes="(min-width: 896px) 832px, calc(100vw - 32px)"
-          />
-        ))}
-      </div>
-    )}
-
-    <div class="prose max-w-none text-secondary leading-relaxed">
-      <Content />
-    </div>
-
-    {contributions.length > 0 && (
-      <section class="mt-14 md:mt-16" aria-labelledby="case-contributions-heading">
-        <h2 id="case-contributions-heading" class="case-heading">{caseLabels.contributions}</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {contributions.map((contribution) => (
-            <article class="flex flex-col gap-2.5 rounded-xl border border-border-default bg-secondary p-5 md:p-[22px]">
-              <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h3 class="font-heading text-lg font-semibold leading-snug text-primary">{contribution.title}</h3>
-                {contribution.share && (
-                  <span class="text-[13px] text-accent whitespace-nowrap">{contribution.share}</span>
-                )}
-              </div>
-              {contribution.role && (
-                <p class="text-xs uppercase tracking-wide text-text-tertiary">{contribution.role}</p>
-              )}
-              <p class="text-[15px] leading-relaxed text-secondary">{contribution.summary}</p>
-              {contribution.stack && contribution.stack.length > 0 && (
-                <ul class="flex flex-wrap gap-1.5" aria-label={stackLabel}>
-                  {contribution.stack.map((tech) => (
-                    <li class="rounded-full border border-border-default bg-bg-tertiary px-2.5 py-1 text-xs text-secondary">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {contribution.details && contribution.details.length > 0 && (
-                <details class="case-details mt-1">
-                  <summary class="flex min-h-11 md:min-h-0 w-fit cursor-pointer items-center text-sm font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                    <span class="case-details-show">{caseLabels.showDetails} ({contribution.details.length})</span>
-                    <span class="case-details-hide">{caseLabels.hideDetails}</span>
-                  </summary>
-                  <ul class="mt-3 flex flex-col gap-2.5">
-                    {contribution.details.map((detail) => (
-                      <li class="flex items-start gap-2.5 text-sm leading-relaxed text-secondary">
-                        <span class="mt-2 h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
-                        <span><strong class="font-semibold text-primary">{detail.title}</strong>{detail.text}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-    )}
-
-    {decisions.length > 0 && (
-      <section class="mt-14 md:mt-16" aria-labelledby="case-decisions-heading">
-        <h2 id="case-decisions-heading" class="case-heading">{caseLabels.decisions}</h2>
-        <dl class="border-t border-border-default">
-          {decisions.map((decision) => (
-            <div class="grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-2 md:gap-8 border-b border-border-default py-5 md:py-6">
-              <dt class="font-heading text-[17px] font-semibold leading-snug text-primary">{decision.title}</dt>
-              <dd class="text-base leading-[1.7] text-secondary">{decision.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    )}
-
-    {deliveries && deliveries.items.length > 0 && (
-      <section class="mt-14 md:mt-16" aria-labelledby="case-deliveries-heading">
-        <h2 id="case-deliveries-heading" class="case-heading">{caseLabels.deliveries}</h2>
-        {deliveries.intro && (
-          <p class="text-base md:text-lg leading-[1.7] text-secondary">{deliveries.intro}</p>
-        )}
-        <ul class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {deliveries.items.map((item) => (
-            <li class="flex flex-col gap-2 rounded-xl border border-border-default bg-secondary p-5">
-              <h3 class="font-heading text-[17px] font-semibold leading-snug text-primary">{item.title}</h3>
-              <p class="text-[15px] leading-relaxed text-secondary">{item.text}</p>
+  <article class="pj">
+    <header class="pj-head" style={`view-transition-name: project-${slug}`}>
+      <div class="wrap">
+        <nav class="pj-crumbs" aria-label={getTranslation('common', 'breadcrumb', locale)}>
+          <ol class="label">
+            <li><a href={formatPath('/', locale)}>{getTranslation('nav', 'home', locale)}</a></li>
+            <li>
+              <a href={`${formatPath('/', locale)}#realisations`}>{getTranslation('nav', 'projects', locale)}</a>
             </li>
-          ))}
-        </ul>
-        {deliveries.outro && (
-          <p class="mt-6 text-base md:text-lg leading-[1.7] text-secondary">{deliveries.outro}</p>
-        )}
-      </section>
-    )}
+            <li aria-current="page">{projectName}</li>
+          </ol>
+        </nav>
 
-    {proof && (
-      <section class="mt-14 md:mt-16 flex flex-col gap-3.5 rounded-xl border border-accent bg-secondary p-6 md:p-9" aria-labelledby="case-proof-heading">
-        <h2 id="case-proof-heading" class="text-xs font-semibold uppercase tracking-[0.08em] text-accent">{caseLabels.proof}</h2>
-        {proof.intro && <p class="text-sm text-secondary">{proof.intro}</p>}
-        <p class="font-heading text-xl md:text-[26px] leading-[1.35] text-primary">{proof.lead}</p>
-        {proof.text && <p class="text-base leading-[1.7] text-secondary">{proof.text}</p>}
-        {proof.note && (
-          <p class="mt-1 border-t border-border-default pt-3.5 text-sm leading-relaxed text-text-tertiary">{proof.note}</p>
-        )}
-      </section>
-    )}
+        <h1 class="display">{projectName}</h1>
+        {projectSubtitle && <p class="pj-sub">{projectSubtitle}</p>}
+        <p class="pj-lead">{projectDescription}</p>
+
+        {
+          projectHighlights.length > 0 && (
+            <dl class="pj-figures">
+              {projectHighlights.map((highlight) => (
+                <div>
+                  <dt>{highlight.label}</dt>
+                  <dd>{highlight.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+
+        {
+          (data.demoUrl || data.githubUrl) && (
+            <div class="pj-cta">
+              {data.demoUrl && (
+                <a class="btn btn--primary" href={data.demoUrl} target="_blank" rel="noopener noreferrer">
+                  {getTranslation('projects', data.demoKind === 'site' ? 'viewSite' : 'viewDemo', locale)}
+                  <span class="sr-only"> ({newTab})</span>
+                  <span class="arr" aria-hidden="true">↗</span>
+                </a>
+              )}
+              {data.githubUrl && (
+                <a class="btn btn--ghost" href={data.githubUrl} target="_blank" rel="noopener noreferrer">
+                  {getTranslation('projects', 'viewSource', locale)}
+                  <span class="sr-only"> ({newTab})</span>
+                  <span class="arr" aria-hidden="true">↗</span>
+                </a>
+              )}
+            </div>
+          )
+        }
+      </div>
+    </header>
+    <WovenBand thin />
+
+    <div class="wrap pj-body">
+      <aside class="pj-side">
+        {
+          (projectRole || projectPeriod) && (
+            <dl class="pj-facts">
+              {projectRole && (
+                <div>
+                  <dt class="label">{getTranslation('projects', 'role', locale)}</dt>
+                  <dd>{projectRole}</dd>
+                </div>
+              )}
+              {projectPeriod && (
+                <div>
+                  <dt class="label">{getTranslation('projects', 'period', locale)}</dt>
+                  <dd>{projectPeriod}</dd>
+                </div>
+              )}
+            </dl>
+          )
+        }
+        <div class="pj-stack">
+          <p class="label" id="pj-stack-label">{stackLabel}</p>
+          <ul class="pj-chips" aria-labelledby="pj-stack-label">
+            {data.stack.map((tech: string) => <li>{tech}</li>)}
+          </ul>
+        </div>
+      </aside>
+
+      <div class="pj-main">
+        {
+          hasDiagramCover ? (
+            <div class="pj-cover">
+              <PasteurFlowDiagram locale={locale} />
+            </div>
+          ) : (
+            projectImages.length > 0 && (
+              <div class="pj-shots">
+                {projectImages.map((img: string, index: number) => (
+                  <OptimizedImage
+                    src={img}
+                    alt={imageAlts[index] ?? (projectImages.length > 1 ? `${projectName} - Image ${index + 1}` : projectName)}
+                    class="pj-shot"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={index === 0 ? 'high' : undefined}
+                    widths={[640, 1080, 1920]}
+                    sizes="(min-width: 1456px) 880px, (min-width: 960px) 63vw, calc(100vw - 40px)"
+                  />
+                ))}
+              </div>
+            )
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          contributions.length > 0 && (
+            <section class="pj-case" aria-labelledby="case-contributions-heading">
+              <h2 id="case-contributions-heading">{caseLabels.contributions}</h2>
+              <div class="pj-cards">
+                {contributions.map((contribution) => (
+                  <article class="pj-card">
+                    <div class="pj-card-head">
+                      <h3>{contribution.title}</h3>
+                      {contribution.share && <span class="label pj-share">{contribution.share}</span>}
+                    </div>
+                    {contribution.role && <p class="label">{contribution.role}</p>}
+                    <p>{contribution.summary}</p>
+                    {contribution.stack && contribution.stack.length > 0 && (
+                      <ul class="pj-chips" aria-label={stackLabel}>
+                        {contribution.stack.map((tech) => (
+                          <li>{tech}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {contribution.details && contribution.details.length > 0 && (
+                      <details class="pj-details">
+                        <summary>
+                          <span class="pj-details-show">
+                            {caseLabels.showDetails} ({contribution.details.length})
+                          </span>
+                          <span class="pj-details-hide">{caseLabels.hideDetails}</span>
+                        </summary>
+                        <ul>
+                          {contribution.details.map((detail) => (
+                            <li>
+                              <strong>{detail.title}</strong>
+                              {detail.text}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
+          decisions.length > 0 && (
+            <section class="pj-case" aria-labelledby="case-decisions-heading">
+              <h2 id="case-decisions-heading">{caseLabels.decisions}</h2>
+              <dl class="pj-decisions">
+                {decisions.map((decision) => (
+                  <div>
+                    <dt>{decision.title}</dt>
+                    <dd>{decision.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )
+        }
+
+        {
+          deliveries && deliveries.items.length > 0 && (
+            <section class="pj-case" aria-labelledby="case-deliveries-heading">
+              <h2 id="case-deliveries-heading">{caseLabels.deliveries}</h2>
+              {deliveries.intro && <p class="pj-text">{deliveries.intro}</p>}
+              <ul class="pj-cards">
+                {deliveries.items.map((item) => (
+                  <li class="pj-card">
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                  </li>
+                ))}
+              </ul>
+              {deliveries.outro && <p class="pj-text">{deliveries.outro}</p>}
+            </section>
+          )
+        }
+
+        {
+          proof && (
+            <section class="pj-proof" aria-labelledby="case-proof-heading">
+              <h2 id="case-proof-heading" class="label">{caseLabels.proof}</h2>
+              {proof.intro && <p>{proof.intro}</p>}
+              <p class="pj-proof-lead">{proof.lead}</p>
+              {proof.text && <p>{proof.text}</p>}
+              {proof.note && <p class="pj-proof-note">{proof.note}</p>}
+            </section>
+          )
+        }
+      </div>
+    </div>
   </article>
 </BaseLayout>
 
 <style>
-  .project-cover {
-    background-color: var(--color-bg-primary);
-    background-image:
-      linear-gradient(color-mix(in srgb, var(--color-border-light) 25%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--color-border-light) 25%, transparent) 1px, transparent 1px);
-    background-size: 32px 32px;
+  /* Head: indigo, sand text, the name in ochre (large type only) */
+  .pj-head {
+    background: var(--color-indigo);
+    color: var(--color-sand);
+    padding-block: clamp(20px, 3vw, 36px) var(--sp-block);
+  }
+  .pj-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 10px;
+  }
+  .pj-crumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pj-crumbs li + li::before {
+    content: '/';
+    color: var(--color-ochre);
+  }
+  /* 44px tall to the finger */
+  .pj-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+  .pj-crumbs a:hover {
+    color: var(--color-ochre);
+  }
+  .pj-crumbs a:focus-visible {
+    outline: 3px solid var(--color-ochre);
+    outline-offset: 2px;
+  }
+  h1 {
+    margin-top: var(--sp-stack-l);
+    font-size: clamp(52px, 10.4vw, 156px);
+    line-height: 0.86;
+    color: var(--color-ochre);
+    text-wrap: balance;
+  }
+  .pj-sub {
+    margin-top: var(--sp-stack-m);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: clamp(21px, 2.4vw, 32px);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .pj-lead {
+    margin-top: var(--sp-stack-l);
+    max-width: var(--measure);
+    font-size: clamp(17px, 1.5vw, 20px);
+    line-height: 1.5;
+  }
+  /* The figures of the mission: the value first to the eye, the label first in the markup */
+  .pj-figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-stack-l);
+    margin-top: var(--sp-block);
+    padding-top: var(--sp-stack-l);
+    border-top: 3px solid var(--color-ochre);
+  }
+  .pj-figures div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--sp-stack-s);
+  }
+  .pj-figures dt {
+    font-size: 15px;
+    line-height: 1.4;
+    max-width: 22em;
+  }
+  .pj-figures dd {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 70%;
+    font-size: clamp(40px, 6.4vw, 96px);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    color: var(--color-ochre);
+  }
+  .pj-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: var(--sp-block);
+  }
+  .btn {
+    border: 3px solid var(--color-sand);
+    justify-content: center;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    box-shadow: 6px 6px 0 var(--color-brick);
+  }
+  /* Sand on indigo, 12:1 */
+  .btn:focus-visible {
+    outline: 3px solid var(--color-sand);
+    outline-offset: 3px;
+  }
+  .btn--primary {
+    background: var(--color-ochre);
+    border-color: var(--color-ochre);
+    color: var(--color-indigo);
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--color-sand);
   }
 
-  .case-heading {
-    margin-bottom: 1.25rem;
-    font-family: var(--font-heading);
-    font-size: 1.5rem;
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.25;
-    color: var(--color-text-primary);
+  /* Body: the facts on the left, where they stay in view; the story on the right */
+  .pj-body {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+    gap: clamp(32px, 5vw, 88px);
+    padding-block: var(--sp-section);
+    color: var(--color-ink);
+  }
+  .pj-side {
+    align-self: start;
+    position: sticky;
+    top: 104px;
+    display: grid;
+    gap: var(--sp-stack-l);
+  }
+  .pj-facts {
+    display: grid;
+    gap: var(--sp-stack-l);
+  }
+  .pj-facts div,
+  .pj-stack {
+    padding-top: var(--sp-stack-m);
+    border-top: 3px solid var(--color-indigo);
+  }
+  .pj-side .label {
+    color: var(--color-brick-dark);
+  }
+  .pj-facts dd {
+    margin-top: var(--sp-stack-s);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: 21px;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--color-indigo);
+  }
+  .pj-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-stack-s);
+  }
+  .pj-stack .pj-chips {
+    margin-top: 12px;
+  }
+  .pj-chips li {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.55;
+    padding: 5px 9px;
+    border: 1.5px solid currentColor;
+    color: var(--color-indigo);
   }
 
-  @media (min-width: 768px) {
-    .case-heading {
-      margin-bottom: 1.5rem;
-      font-size: 1.875rem;
-    }
+  .pj-cover,
+  .pj-shots {
+    margin-bottom: var(--sp-block);
+  }
+  .pj-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 176px;
+    padding: var(--sp-card);
+    background: var(--color-cream);
+    border: 3px solid var(--color-indigo);
+  }
+  .pj-shots {
+    display: grid;
+    gap: var(--sp-tile);
+  }
+  .pj-shots :global(.pj-shot) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 3px solid var(--color-indigo);
   }
 
-  .case-details summary {
+  /* Structured blocks of the case study, after the story */
+  .pj-case {
+    margin-top: var(--sp-block);
+  }
+  /* Same head as an h2 of the running text (global.css, .prose h2) */
+  .pj-case h2 {
+    margin-bottom: var(--sp-stack-l);
+    padding-top: var(--sp-stack-m);
+    border-top: 3px solid var(--color-indigo);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 75%;
+    font-size: clamp(30px, 3.4vw, 46px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--color-indigo);
+  }
+  .pj-text {
+    max-width: var(--measure);
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .pj-text + .pj-cards,
+  .pj-cards + .pj-text {
+    margin-top: var(--sp-stack-l);
+  }
+  .pj-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-tile);
+  }
+  .pj-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: clamp(18px, 2vw, 28px);
+    background: var(--color-cream);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .pj-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    width: 100%;
+  }
+  .pj-card h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: 22px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--color-indigo);
+  }
+  .pj-card .label {
+    color: var(--color-brick-dark);
+  }
+  .pj-details {
+    width: 100%;
+  }
+  /* 44px tall to the finger */
+  .pj-details summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
     list-style: none;
+    font-weight: 700;
+    color: var(--color-indigo);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
   }
-
-  .case-details summary::-webkit-details-marker {
+  .pj-details summary::-webkit-details-marker {
     display: none;
   }
-
-  .case-details-hide,
-  .case-details[open] .case-details-show {
+  .pj-details summary:hover {
+    text-decoration-thickness: 4px;
+  }
+  .pj-details summary:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 2px;
+  }
+  .pj-details-hide,
+  .pj-details[open] .pj-details-show {
     display: none;
   }
-
-  .case-details[open] .case-details-hide {
+  .pj-details[open] .pj-details-hide {
     display: inline;
   }
-
-  /* Markdown output is rendered by <Content />, outside this component's scope: target it with :global() */
-  .prose {
-    color: var(--color-text-secondary);
+  .pj-details ul {
+    display: grid;
+    gap: 10px;
+    margin-top: var(--sp-stack-s);
+    padding-left: 1.2em;
+    list-style: square;
+    font-size: 16px;
+  }
+  .pj-details li::marker {
+    color: var(--color-brick-dark);
+  }
+  .pj-details strong {
+    font-weight: 700;
   }
 
-  .prose :global(h2),
-  .prose :global(h3),
-  .prose :global(h4) {
-    color: var(--color-text-primary);
-    font-family: var(--font-heading);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.25;
+  .pj-decisions div {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 8px 32px;
+    padding-block: var(--sp-stack-l);
+    border-bottom: 1.5px solid var(--color-indigo);
+  }
+  .pj-decisions div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .pj-decisions div:first-child {
+    padding-top: 0;
+  }
+  .pj-decisions dt {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: 21px;
+    line-height: 1.12;
+    text-transform: uppercase;
+    color: var(--color-indigo);
+  }
+  .pj-decisions dd {
+    max-width: var(--measure);
+    font-size: 17px;
+    line-height: 1.65;
   }
 
-  .prose :global(h2) {
-    font-size: 1.5rem;
+  /* The proof: the one indigo block of the body. Ochre for the label and the large line only */
+  .pj-proof {
+    display: grid;
+    gap: var(--sp-stack-m);
+    margin-top: var(--sp-block);
+    padding: var(--sp-card);
+    background: var(--color-indigo);
+    color: var(--color-sand);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .pj-proof h2 {
+    color: var(--color-ochre);
+  }
+  /* The running text of the proof keeps the reading measure; the large line takes the block */
+  .pj-proof > p:not(.pj-proof-lead) {
+    max-width: var(--measure);
+  }
+  .pj-proof-lead {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: clamp(24px, 2.6vw, 36px);
+    line-height: 1.12;
+    color: var(--color-ochre);
+  }
+  .pj-proof-note {
+    padding-top: var(--sp-stack-m);
+    border-top: 1.5px solid var(--color-sand);
+    font-size: 16px;
   }
 
-  .prose :global(h3) {
-    font-size: 1.25rem;
-  }
-
-  @media (min-width: 768px) {
-    .prose :global(h2) {
-      font-size: 1.875rem;
+  /* Wide screens: the text column stops at 720px, so that little is left empty beside the text
+     (--measure) while the figures, the code and the rules of the titles end where the page ends.
+     The room goes to the left column, whose content stops at 400px. */
+  @media (min-width: 1280px) {
+    .pj-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 720px);
     }
-
-    .prose :global(h3) {
-      font-size: 1.375rem;
+    .pj-side {
+      width: 100%;
+      max-width: 400px;
     }
   }
-
-  .prose :global(strong) {
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-semibold);
+  @media (max-width: 960px) {
+    /* minmax(0, …): a wide code block scrolls inside the column, it does not widen it */
+    .pj-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pj-side {
+      position: static;
+    }
+    .pj-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-
-  .prose :global(a) {
-    color: var(--color-accent);
-    text-decoration: none;
+  @media (max-width: 700px) {
+    .pj-cards,
+    .pj-decisions div {
+      grid-template-columns: 1fr;
+    }
+    .pj-figures {
+      gap: var(--sp-stack-m);
+    }
+    .pj-figures dt {
+      font-size: 13px;
+    }
   }
-
-  .prose :global(a:hover) {
-    color: var(--color-accent-hover);
-    text-decoration: underline;
-  }
-
-  .prose :global(ul) {
-    list-style: disc;
-  }
-
-  .prose :global(ol) {
-    list-style: decimal;
-  }
-
-  .prose :global(li::marker) {
-    color: var(--color-accent);
-  }
-
-  .prose :global(:not(pre) > code) {
-    display: inline-block;
-    background-color: var(--color-bg-tertiary);
-    border: 1px solid var(--color-border-default);
-    color: var(--color-text-primary);
-    padding: 0.0625rem 0.4rem;
-    border-radius: 0.375rem;
-    font-size: 0.85em;
-    line-height: 1.5;
-  }
-
-  .prose :global(pre) {
-    background-color: var(--color-bg-secondary);
-    padding: 1rem;
-    border-radius: 0.5rem;
-    overflow-x: auto;
-  }
-
-  .prose :global(pre code) {
-    background-color: transparent;
-    padding: 0;
-  }
-
-  .prose :global(blockquote) {
-    border-left: 4px solid var(--color-accent);
-    padding-left: 1.25rem;
-    margin-left: 0;
-    font-family: var(--font-heading);
-    font-size: 1.25rem;
-    line-height: 1.5;
-    color: var(--color-text-primary);
+  @media (max-width: 520px) {
+    .pj-facts,
+    .pj-figures {
+      grid-template-columns: 1fr;
+    }
+    .pj-cta .btn {
+      width: 100%;
+    }
   }
 </style>

@@ -10,8 +10,17 @@ role_fr: "Senior Software Engineer"
 role_en: "Senior Software Engineer"
 period_fr: "Novembre 2022 - Septembre 2024"
 period_en: "November 2022 - September 2024"
+poster_fr:
+  figure: "3"
+  caption: "modules d'un SIRH et un portail de recrutement"
+  order: 4
+poster_en:
+  figure: "3"
+  caption: "HRIS modules and a recruitment portal"
+  order: 4
 demoUrl: "https://sociumjob.com"
 image: "/images/projects/socium-landing.png"
+imageAlts_en: ["Socium home page: job search by keyword, country and contract type, followed by the latest offers on the market"]
 ---
 
 ## Context

@@ -1,0 +1,289 @@
+/* Shared by the poster sections of the home page. Each section's scoped styles only add
+   what differs (colours, sizes, spacing). */
+
+/* Spacing. One name per relation between two blocks, so that the same relation always gets
+   the same gap. Sizes that follow the viewport stop growing at their third value: past
+   1500px wide the page keeps its proportions and only the margins grow. Every token is a multiple
+   of 8px at both ends (tests/unit/spacing.test.ts). */
+:root {
+  /* Top and bottom of a section */
+  --sp-section: clamp(64px, 8vw, 120px);
+  /* Section head, then the first block */
+  --sp-head: clamp(40px, 4.5vw, 64px);
+  /* Between two major blocks of a section */
+  --sp-block: clamp(40px, 5vw, 72px);
+  /* Poster tiles that touch: the cards of a grid */
+  --sp-tile: 8px;
+  /* A small note or caption under a block */
+  --sp-note: 16px;
+  /* Inner padding of a poster card */
+  --sp-card: clamp(24px, 3vw, 48px);
+  /* Text stack inside a card: label, title, text, link */
+  --sp-stack-s: 8px;
+  --sp-stack-m: 16px;
+  --sp-stack-l: 24px;
+  /* Reading measure of running text: about 65 characters a line, never more than 75. `ch` is
+     the width of the digit 0, and a letter of Instrument Sans is two thirds of it on average. */
+  --measure: 46ch;
+}
+
+/* Labels: eyebrows, chips, captions */
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.55;
+}
+
+/* Display type: condensed Archivo, never broken inside a word */
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.wrap {
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 3.2vw, 48px);
+}
+
+/* Section head: headline on the left, lead on the right */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 32px;
+  align-items: end;
+  margin-bottom: var(--sp-head);
+}
+.head h2 {
+  font-size: clamp(54px, 9.2vw, 142px);
+}
+.lead {
+  font-size: 18px;
+  line-height: 1.55;
+  max-width: 30em;
+  padding-bottom: 8px;
+}
+/* A headline too long for the left column: it takes the full width, on one line where the
+   screen allows, and the lead comes under it */
+.head--stack {
+  grid-template-columns: 1fr;
+  gap: var(--sp-stack-l);
+}
+.head--stack h2 {
+  font-size: clamp(54px, 8.4vw, 124px);
+}
+.head--stack .lead {
+  max-width: var(--measure);
+  padding-bottom: 0;
+}
+@media (max-width: 900px) {
+  .head {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 90%;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  line-height: 1.55;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 17px 24px;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.btn:hover,
+.btn:focus-visible {
+  transform: translate(-4px, -4px);
+}
+.arr {
+  display: inline-block;
+  transition: transform 0.18s;
+}
+.btn:hover .arr {
+  transform: translateX(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .arr {
+    transition: none;
+  }
+}
+@media (max-width: 520px) {
+  .btn {
+    white-space: normal;
+    line-height: 1.2;
+  }
+}
+
+/* Motion layer (src/scripts/motion). Nothing below applies before the scripts have loaded. */
+
+/* Magnetic buttons: the script moves them with two variables, on a property of their own so
+   that the hover transform and its transition are untouched */
+[data-magnetic] {
+  translate: var(--mx, 0) var(--my, 0);
+}
+
+/* Lenis animates the scroll itself: the native smooth scroll would fight it */
+html.lenis {
+  scroll-behavior: auto;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+/* Sun cursor: a decoration that trails the mouse. The system cursor stays as it is. */
+.sun-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-ochre);
+  box-shadow: 0 0 0 2px var(--color-indigo);
+  opacity: 0;
+  scale: 1;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    scale 0.2s;
+}
+.sun-cursor.is-on {
+  opacity: 0.9;
+}
+/* Over a link or a button the disc opens into a ring around the pointer */
+.sun-cursor.is-over {
+  scale: 2.6;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--color-ochre);
+}
+
+/* The sun. --sun-halo is the same ochre, thinner and thinner: no new hue. */
+:root {
+  --sun-halo: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-ochre) 55%, transparent) 0 62%,
+    color-mix(in srgb, var(--color-ochre) 30%, transparent) 74%,
+    color-mix(in srgb, var(--color-ochre) 12%, transparent) 88%,
+    transparent 100%
+  );
+}
+/* The travelling sun (SunTravel.astro, scripts/motion/sun.ts): one layer over the page, above
+   every background and under every text (the sections give their text z-index 2). */
+/* As wide as the window and as tall as the sun's journey (the script sets the height). What
+   goes past its edge is cut, not scrolled to: along the calendar the sun is half in the margin. */
+.sun-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  overflow: clip;
+  z-index: 1;
+  pointer-events: none;
+}
+/* Sized once to the hero disc (the script sets --d); after that only `transform` changes.
+   Hidden until the script has measured where it rests: until then the hero's own disc shows. */
+.sun-travel {
+  --d: 0px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d);
+  height: var(--d);
+  visibility: hidden;
+  will-change: transform;
+}
+html.sun-live .sun-travel {
+  visibility: visible;
+}
+html.sun-live [data-poster-sun] {
+  visibility: hidden;
+}
+.sun-travel > span {
+  position: absolute;
+  border-radius: 50%;
+}
+.sun-travel-disc {
+  inset: 0;
+  background: var(--color-ochre);
+}
+/* The halo breathes out and in, twice and slowly, from the moment the sun shows, then holds
+   still: ten seconds in all (4 x 2.5 s), ending at rest. More than five seconds of motion the
+   visitor did not start, so the hero has a button that pauses it (Hero.astro, .sun-pause;
+   WCAG 2.2.2): html.sun-paused is its doing. Scale only, on the compositor. The disc edge is at
+   62.5% of the gradient's radius. Its opacity belongs to the script: the halo fades on the way. */
+.sun-travel-halo {
+  inset: -30%;
+  background: var(--sun-halo);
+  filter: blur(calc(var(--d) * 0.025));
+}
+html.sun-live .sun-travel-halo {
+  animation: sun-breathe 2.5s ease-in-out 4 alternate;
+}
+html.sun-paused .sun-travel-halo {
+  animation-play-state: paused;
+}
+/* The breathing has ended, or was cut short (the layer hidden for a print, or for a visitor who
+   turned reduced motion on): it never starts again, since its pause button is gone for good */
+html.sun-rested .sun-travel-halo {
+  animation: none;
+}
+@keyframes sun-breathe {
+  from {
+    transform: none;
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sun-layer {
+    display: none;
+  }
+  /* Reduced motion turned on during the visit: the travelling sun is gone, the hero's own shows */
+  html.sun-live [data-poster-sun] {
+    visibility: visible;
+  }
+}
+@media print {
+  .sun-layer {
+    display: none;
+  }
+  html.sun-live [data-poster-sun] {
+    visibility: visible;
+  }
+}
+
+/* First render of the home page. While <html> has .render-later (set in the head, see
+   pages/[locale]/index.astro), what is under the hero is not laid out until it comes near the
+   screen: the first frame costs the hero, not the whole page. scripts/motion/render.ts then
+   renders each block, one per frame, and removes the class: after a few frames the page is
+   exactly what it is without this rule. */
+html.render-later main > * + *,
+html.render-later .site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100vh;
+}

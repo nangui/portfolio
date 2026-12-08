@@ -1,10 +1,17 @@
 ---
+/**
+ * An article, in the poster style: the title in poster type, the facts and the table of
+ * contents on the left, the text on the right. Its typography is global.css's (.prose).
+ */
+import '../../../styles/poster.css';
 import BlogLayout from '@layouts/BlogLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import TableOfContents from '@components/blog/TableOfContents.astro';
 import ReadingTime from '@components/blog/ReadingTime.astro';
 import SocialShare from '@components/blog/SocialShare.astro';
 import BlogNavigation from '@components/blog/BlogNavigation.astro';
+import WovenBand from '@components/poster/WovenBand.astro';
+import { getTranslation } from '@i18n/translations';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { isValidLocale, defaultLocale, blogLocale } from '@i18n/config';
@@ -88,7 +95,7 @@ const publishedTime = post.data.pubDate.toISOString();
 const articleKeywords = [...(post.data.tags || []), 'frontend engineering', 'web accessibility', 'performance'];
 ---
 
-<BlogLayout 
+<BlogLayout
   title={`${post.data.title} - Blog Adonai Nangui`}
   description={post.data.description}
   ogImage={ogImage}
@@ -109,7 +116,7 @@ const articleKeywords = [...(post.data.tags || []), 'frontend engineering', 'web
       dateModified: publishedTime,
       mainEntityOfPage: postUrl,
       inLanguage: locale,
-      image: ogImage || `${siteUrl}/hero-image.jpeg`,
+      image: ogImage || `${siteUrl}/images/og/site-${locale === 'en' ? 'en' : 'fr'}.jpg`,
       author: {
         '@type': 'Person',
         name: 'Adonai Nangui',
@@ -121,171 +128,172 @@ const articleKeywords = [...(post.data.tags || []), 'frontend engineering', 'web
       keywords: post.data.tags || [],
     })}
   />
-  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-    <!-- Breadcrumb - Go back link style AstroPaper -->
-    <nav class="mb-8" aria-label="Breadcrumb">
-      <a 
-        href={formatPath('/blog', locale)} 
-        class="inline-flex items-center gap-2 text-sm text-secondary hover:text-accent transition-colors group"
-      >
-        <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-        </svg>
-        {locale === 'fr' ? 'Retour au blog' : 'Go back'}
-      </a>
-    </nav>
-
-    <!-- Header -->
-    <header class="mb-8">
-      <h1 class="font-heading font-semibold text-3xl sm:text-4xl md:text-5xl mb-6 text-primary leading-tight">
-        {post.data.title}
-      </h1>
-      
-      <div class="flex flex-wrap items-center gap-4 text-sm text-secondary mb-4">
-        <time datetime={post.data.pubDate.toISOString()} class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span>
-            {locale === 'fr' ? 'Publié le' : 'Published on'} {post.data.pubDate.toLocaleDateString(locale === 'fr' ? 'fr-FR' : 'en-US', { 
-              year: 'numeric', 
-              month: 'long', 
-              day: 'numeric' 
-            })}
-          </span>
-        </time>
-        
-        {rawContent && <ReadingTime content={rawContent} locale={locale} />}
-      </div>
-      
-      {post.data.tags && post.data.tags.length > 0 && (
-        <div class="flex flex-wrap items-center gap-2">
-          <svg class="w-4 h-4 text-secondary/60 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-          </svg>
-          {post.data.tags.map((tag: string) => (
-            <span class="px-3 py-1 bg-secondary/50 border border-border-default rounded-full text-xs hover:bg-secondary transition-colors whitespace-nowrap">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
+  <article class="ar">
+    <header class="wrap ar-head">
+      <nav class="ar-back" aria-label={getTranslation('common', 'breadcrumb', locale)}>
+        <a class="label" href={formatPath('/blog', locale)}>
+          <span aria-hidden="true">←&nbsp;</span>{getTranslation('blog', 'back', locale)}
+        </a>
+      </nav>
+      <h1 class="display">{post.data.title}</h1>
     </header>
+    <WovenBand thin />
 
-    <hr class="border-border-default mb-8" />
-    
-    <!-- Table of Contents - Collapsible at top -->
-    <TableOfContents locale={locale} headings={headings} />
-    
-    <!-- Main Content -->
-    <div class="prose prose-invert prose-lg max-w-none text-secondary">
-      <Content />
-    </div>
-    
-    <!-- Code block enhancements script -->
-    <script is:inline>
-      (function() {
-        const enhanceCodeBlocks = () => {
-          const codeBlocks = document.querySelectorAll('pre.astro-code');
-          
-          codeBlocks.forEach((block) => {
-            // Force padding for line numbers visibility - override inline styles
-            block.style.setProperty('padding-left', '3.5rem', 'important');
-            
-            // Wrap in container if not already wrapped
-            let wrapper = block.parentElement;
-            if (!wrapper?.classList.contains('code-block-wrapper')) {
-              wrapper = document.createElement('div');
-              wrapper.className = 'code-block-wrapper relative group';
-              block.parentNode?.insertBefore(wrapper, block);
-              wrapper.appendChild(block);
-            }
-            
-            // Add copy button if it doesn't exist
-            if (!wrapper.querySelector('.copy-code-btn')) {
-              const copyBtn = document.createElement('button');
-              copyBtn.className = 'copy-code-btn absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity p-2 rounded-md bg-secondary/80 hover:bg-secondary border border-border-default hover:border-accent text-secondary hover:text-accent z-10';
-              copyBtn.setAttribute('aria-label', 'Copy code');
-              copyBtn.setAttribute('title', 'Copy code');
-              copyBtn.innerHTML = `
-                <svg class="copy-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                <svg class="check-icon w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-              `;
-              
-              copyBtn.addEventListener('click', async () => {
-                const code = block.querySelector('code');
-                if (!code) return;
-                
-                const text = code.textContent || '';
-                
-                try {
-                  await navigator.clipboard.writeText(text);
-                  
-                  // Show check icon
-                  const copyIcon = copyBtn.querySelector('.copy-icon');
-                  const checkIcon = copyBtn.querySelector('.check-icon');
-                  if (copyIcon && checkIcon) {
-                    copyIcon.classList.add('hidden');
-                    checkIcon.classList.remove('hidden');
-                  }
-                  
-                  // Reset after 2 seconds
-                  setTimeout(() => {
-                    if (copyIcon && checkIcon) {
-                      copyIcon.classList.remove('hidden');
-                      checkIcon.classList.add('hidden');
-                    }
-                  }, 2000);
-                } catch (err) {
-                  console.error('Failed to copy code:', err);
-                }
-              });
-              
-              wrapper.appendChild(copyBtn);
-            }
-          });
-        };
-        
-        // Run on load
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', enhanceCodeBlocks);
-        } else {
-          enhanceCodeBlocks();
+    <div class="wrap ar-body">
+      <aside class="ar-side">
+        <div class="ar-fact">
+          <p class="label">
+            {getTranslation('blog', 'published', locale)}{' '}
+            <time datetime={post.data.pubDate.toISOString()}>
+              {
+                post.data.pubDate.toLocaleDateString(locale === 'fr' ? 'fr-FR' : 'en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })
+              }
+            </time>
+          </p>
+          {
+            rawContent && (
+              <p class="label">
+                <ReadingTime content={rawContent} locale={locale} />
+              </p>
+            )
+          }
+        </div>
+        {
+          post.data.tags && post.data.tags.length > 0 && (
+            <ul class="ar-tags">
+              {post.data.tags.map((tag: string) => (
+                <li>{tag}</li>
+              ))}
+            </ul>
+          )
         }
-        
-        // Run on Astro page transitions
-        document.addEventListener('astro:page-load', enhanceCodeBlocks);
-      })();
-    </script>
-    
-    <hr class="border-border-default mt-12 mb-8" />
-    
-    <!-- Social Share -->
-    <SocialShare 
-      title={post.data.title}
-      url={postUrl}
-      description={post.data.description}
-      locale={locale}
-    />
-    
-    <!-- Blog Navigation -->
-    <BlogNavigation 
-      previous={previous} 
-      next={next} 
-      locale={locale}
-    />
+        <TableOfContents locale={locale} headings={headings} />
+      </aside>
+
+      <div class="ar-main">
+        <div
+          class="prose"
+          data-code-copy
+          data-copy-label={getTranslation('blog', 'copyCode', locale)}
+          data-copied-label={getTranslation('blog', 'codeCopied', locale)}
+        >
+          <Content />
+        </div>
+        {/* What the "copy the code" buttons say once it is done */}
+        <p id="code-copy-status" class="sr-only" role="status" aria-live="polite"></p>
+
+        <SocialShare title={post.data.title} url={postUrl} description={post.data.description} locale={locale} />
+        <BlogNavigation previous={previous} next={next} locale={locale} />
+      </div>
+    </div>
   </article>
 </BlogLayout>
 
+<script>
+  import { initCodeCopy } from '../../../scripts/codeCopy';
+  initCodeCopy();
+</script>
+
 <style>
-  /* Only the wrapper is styled here: scoped rules never reach the rendered Markdown,
-     so article typography lives in global.css */
-  .prose {
-    color: var(--color-text-secondary);
-    line-height: 1.75;
+  .ar {
+    background: var(--color-sand);
+    color: var(--color-ink);
+  }
+  .ar-head {
+    padding-block: clamp(20px, 3vw, 36px) var(--sp-block);
+  }
+  /* 44px tall to the finger */
+  .ar-back a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-indigo);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+  .ar-back a:hover {
+    color: var(--color-brick-dark);
+  }
+  .ar-back a:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 2px;
+  }
+  h1 {
+    margin-top: var(--sp-stack-l);
+    max-width: 18em;
+    font-size: clamp(38px, 6.2vw, 92px);
+    line-height: 0.92;
+    color: var(--color-indigo);
+    text-wrap: balance;
+  }
+
+  /* The facts and the table of contents on the left, in view; the text on the right */
+  .ar-body {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+    gap: clamp(32px, 5vw, 88px);
+    padding-block: var(--sp-section);
+  }
+  .ar-side {
+    align-self: start;
+    position: sticky;
+    top: 104px;
+    display: grid;
+    gap: var(--sp-stack-l);
+    /* A long table of contents scrolls inside the column, not out of the window */
+    max-height: calc(100vh - 128px);
+    overflow-y: auto;
+  }
+  .ar-fact {
+    display: grid;
+    gap: var(--sp-stack-s);
+    padding-top: var(--sp-stack-m);
+    border-top: 3px solid var(--color-indigo);
+    color: var(--color-brick-dark);
+  }
+  .ar-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-stack-s);
+  }
+  .ar-tags li {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.55;
+    padding: 5px 9px;
+    border: 1.5px solid currentColor;
+    color: var(--color-indigo);
+  }
+  /* Wide screens: the text column stops at 720px, so that little is left empty beside the text
+     (--measure) while the figures, the code and the rules of the titles end where the page ends.
+     The room goes to the left column, whose content stops at 400px. */
+  @media (min-width: 1280px) {
+    .ar-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 720px);
+    }
+    .ar-side {
+      width: 100%;
+      max-width: 400px;
+    }
+  }
+  @media (max-width: 960px) {
+    /* minmax(0, …): a wide code block scrolls inside the column, it does not widen it */
+    .ar-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sp-block);
+    }
+    .ar-side {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
   }
 </style>

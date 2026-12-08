@@ -1,0 +1,456 @@
+---
+/**
+ * Poster hero, screen-print style: the giant "21" (HTML text, the LCP element) printed twice,
+ * a flat brick pass off-register behind the indigo one, the CSS sun behind the "1", and the
+ * promise. Everything here is HTML and CSS; the motion layer only reads the data-* hooks.
+ */
+import type { Locale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
+import { availabilityText, bookingHref } from '../../config/site';
+import PosterSun from './PosterSun.astro';
+import WovenBand from './WovenBand.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { hero, cta, contact } = homeCopy[locale];
+const availability = availabilityText(locale);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <ul class="hero-meta label">
+      {hero.meta.map((item) => <li>{item}</li>)}
+    </ul>
+
+    <div class="hero-grid">
+      <div class="figure">
+        <PosterSun class="figure-sun" />
+        {/* Shown by scripts/motion/sun.ts for as long as the halo of the sun breathes */}
+        <button
+          class="sun-pause"
+          type="button"
+          hidden
+          data-sun-pause
+          aria-label={hero.sunPause.pause}
+          data-label-pause={hero.sunPause.pause}
+          data-label-resume={hero.sunPause.resume}
+        >
+        </button>
+        <div class="numeral" aria-hidden="true">
+          <span class="digits digits--print" aria-hidden="true" data-count-mirror>{hero.bigNumber}</span>
+          <span class="digits" data-count data-count-step>{hero.bigNumber}</span>
+          <span class="unit"><span>{hero.bigNumberUnit}</span></span>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <p class="label kicker" data-sun-avoid>{hero.kicker}</p>
+        <h1 id="hero-title" data-sun-avoid>
+          {hero.titleBefore}<em>{hero.titleEmphasis.replace(' ', ' ')}</em>
+        </h1>
+        <p class="intro">
+          {hero.intro.before}<strong>{hero.intro.name}</strong>{hero.intro.after}
+        </p>
+        <div class="cta-row">
+          <a class="btn btn--primary" href={bookingHref(locale)} data-magnetic>
+            {cta.book} <span class="arr" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn--ghost" href="#realisations" data-magnetic>{hero.secondaryCta}</a>
+        </div>
+        {
+          availability && (
+            <p class="availability">
+              {contact.availabilityLead} <strong>{availability}</strong>
+            </p>
+          )
+        }
+      </div>
+    </div>
+
+    <ul class="hero-foot">
+      {
+        hero.foot.map((item) => (
+          <li>
+            <strong>{item.title}</strong>
+            {item.text}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <WovenBand />
+</section>
+
+<style>
+  .hero {
+    /* Every size of the figure derives from these, so the alignments hold at any width.
+       --num is the font-size of the "21": bound by the width and by the height of the
+       viewport, so that the buttons, which sit on its baseline, stay above the fold. */
+    --vh: 1vh;
+    --num: clamp(240px, min(48vw, (100 * var(--vh) - 172px) * 1.227), 680px);
+    --unit: clamp(16px, 0.046 * var(--num), 31px); /* font-size of "JOURS" */
+    /* Baseline of the "21" to the top of "JOURS", under the brick pass */
+    --unit-gap: calc(clamp(10px, 0.03 * var(--num), 20px) + 0.035 * var(--num));
+    --hang: calc(var(--unit-gap) + 0.72 * var(--unit)); /* what hangs under the baseline */
+    position: relative;
+    background: var(--color-sand);
+    color: var(--color-ink);
+    overflow: hidden;
+  }
+  @supports (height: 1svh) {
+    .hero {
+      --vh: 1svh;
+    }
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 14px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-indigo) 35%, transparent);
+    color: var(--color-indigo);
+  }
+
+  .hero-grid {
+    display: grid;
+    /* The figure takes what the numeral needs; the copy takes the rest */
+    grid-template-columns: calc(1.05 * var(--num)) minmax(0, 1fr);
+    column-gap: clamp(20px, 3vw, 48px);
+    align-items: end;
+    padding-block: clamp(8px, 2 * var(--vh), 28px) clamp(24px, 3vw, 40px);
+  }
+
+  /* The figure. .numeral is exactly the ink box of the "21" (Archivo 900 at width 68%,
+     tabular figures: 0.836em wide, 0.7em tall), so its edges are the edges one sees. */
+  .figure {
+    position: relative;
+  }
+  .numeral {
+    position: relative;
+    z-index: 2;
+    width: 0.836em;
+    height: 0.7em;
+    /* room for the sun, which rises 0.115em above the numeral */
+    margin-top: calc(0.115em + 8px);
+    margin-bottom: var(--hang);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--num);
+    line-height: 1;
+    color: var(--color-indigo);
+    user-select: none;
+  }
+  .digits {
+    position: absolute;
+    left: -0.03em;
+    top: -0.134em;
+    font-stretch: 68%;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Second pass of the "21", flat brick, printed off-register behind the indigo one */
+  .digits--print {
+    color: var(--color-brick);
+    translate: 0.035em 0.035em;
+  }
+  /* "JOURS": its ink ends on the right edge of the "1" */
+  .unit {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--unit-gap));
+    height: 0.72em;
+    font-size: var(--unit);
+  }
+  .unit span {
+    position: absolute;
+    right: -0.32em; /* the trailing letter-spacing and the side bearing of the "S" */
+    top: -0.13em;
+    font-stretch: 125%;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  /* The sun: 0.63em, centred on the ink of the "1", its centre 0.2em under the top of the
+     numeral. The travelling sun (SunTravel) is measured on it. */
+  .figure :global(.figure-sun) {
+    position: absolute;
+    z-index: 0;
+    width: calc(0.63 * var(--num));
+    left: calc(0.335 * var(--num));
+    bottom: calc(var(--hang) + 0.185 * var(--num));
+  }
+
+  /* The pause button of the halo: a small disc at the upper right of the sun, outside it. It
+     takes no room in the layout. Indigo on sand, 12:1; 32px, more than the 24px of WCAG 2.5.8.
+     The two bars become a triangle when the halo is paused (data-paused, set by the script;
+     the label says the state, so there is no aria-pressed). */
+  .sun-pause {
+    position: absolute;
+    z-index: 3;
+    left: calc(0.965 * var(--num) + 4px);
+    top: 8px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 2px solid var(--color-indigo);
+    border-radius: 50%;
+    background: var(--color-sand);
+    color: var(--color-indigo);
+    cursor: pointer;
+  }
+  .sun-pause[hidden] {
+    display: none;
+  }
+  .sun-pause::before {
+    content: '';
+    box-sizing: border-box;
+    width: 10px;
+    height: 12px;
+    border-inline: 3px solid currentColor;
+  }
+  .sun-pause[data-paused]::before {
+    width: 0;
+    margin-left: 3px;
+    border-block: 6px solid transparent;
+    border-inline: 10px solid currentColor;
+    border-inline-end-width: 0;
+  }
+  /* Not on a touch screen, where the hover would stay after the tap */
+  @media (hover: hover) and (pointer: fine) {
+    .sun-pause:hover {
+      background: var(--color-indigo);
+      color: var(--color-sand);
+    }
+  }
+  /* Forced colours would paint the transparent borders that cut the triangle: the icon keeps
+     its own, in the colour the system gives to the text of a button */
+  @media (forced-colors: active) {
+    .sun-pause::before {
+      forced-color-adjust: none;
+      color: ButtonText;
+    }
+  }
+  /* The breathing has ended while the button had the focus: it does nothing any more */
+  .sun-pause[aria-disabled='true'] {
+    background: var(--color-sand);
+    color: var(--color-indigo);
+    cursor: default;
+  }
+  .sun-pause:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+
+  /* The travelling sun passes at z-index 1: over the paper, under everything printed on it */
+  .hero-meta,
+  .hero > :global(.band) {
+    position: relative;
+    z-index: 2;
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    margin-bottom: var(--hang); /* bottom of the buttons = baseline of the "21" */
+  }
+  .kicker {
+    color: var(--color-brick-dark);
+    margin: 0 0 clamp(10px, 2.2 * var(--vh), 18px);
+    text-wrap: balance;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 80%;
+    font-size: clamp(38px, min(4.5vw, 8 * var(--vh)), 66px);
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: manual;
+    text-transform: uppercase;
+    color: var(--color-indigo);
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--color-brick-dark);
+  }
+  .intro {
+    margin: clamp(12px, 2.7 * var(--vh), 22px) 0 0;
+    font-size: clamp(16px, min(1.4vw, 2.6 * var(--vh)), 19px);
+    line-height: 1.55;
+    max-width: 34em;
+  }
+  .intro strong {
+    font-weight: 700;
+  }
+  /* The next start slot hangs under the baseline of the "21", on the row of "JOURS": it takes
+     no room, so the buttons stay on the baseline. Indigo on sand, 12:1 */
+  .availability {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 12px 0 0;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--color-indigo);
+    text-wrap: balance;
+  }
+  .availability strong {
+    font-weight: 700;
+  }
+
+  /* The two buttons stack beside the numeral: one width, the wider one's */
+  .cta-row {
+    display: grid;
+    width: max-content;
+    max-width: 100%;
+    gap: 14px;
+    margin-top: clamp(16px, 3.6 * var(--vh), 30px);
+  }
+  .btn {
+    border: 3px solid var(--color-indigo);
+    justify-content: center;
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    box-shadow: 6px 6px 0 var(--color-ochre);
+  }
+  /* Indigo on sand, 12:1. An ochre ring on sand is 1.8:1: not a focus indicator */
+  .btn:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+  .btn--primary {
+    background: var(--color-brick-dark);
+    border-color: var(--color-brick-dark);
+    color: var(--color-cream);
+  }
+  .btn--primary:hover,
+  .btn--primary:focus-visible {
+    box-shadow: 6px 6px 0 var(--color-indigo);
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--color-indigo);
+  }
+
+  .hero-foot {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 3px solid var(--color-indigo);
+  }
+  .hero-foot li {
+    padding: 16px 18px 18px 0;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .hero-foot li + li {
+    padding-left: 18px;
+    border-left: 1px solid color-mix(in srgb, var(--color-indigo) 35%, transparent);
+  }
+  .hero-foot strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-indigo);
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      --num: clamp(150px, min(62vw, (100 * var(--vh) - 545px) * 1.176), 480px);
+    }
+    .hero-grid {
+      grid-template-columns: 1fr;
+      row-gap: clamp(18px, 3.4 * var(--vh), 40px);
+    }
+    /* One column: the copy is under the numeral, on the way of the sun. It is printed on
+       opaque paper, so the sun goes behind it and no line of text ever has ochre under it */
+    .hero-copy {
+      margin-bottom: 0;
+      background: var(--color-sand);
+    }
+    /* One column: the line is in the flow, under the buttons */
+    .availability {
+      position: static;
+      margin-top: 14px;
+    }
+    .hero-foot {
+      background: var(--color-sand);
+    }
+    /* Room for both buttons on one line */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      width: auto;
+    }
+    .hero-meta li:nth-child(n + 3) {
+      display: none;
+    }
+    .hero-foot {
+      grid-template-columns: 1fr;
+    }
+    .hero-foot li + li {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid color-mix(in srgb, var(--color-indigo) 35%, transparent);
+    }
+  }
+  /* Phones: the buttons come before the paragraph, so that the first screen ends on the call
+     to action. The order in the HTML does not change. */
+  @media (max-width: 600px) {
+    .hero {
+      --num: clamp(150px, min(62vw, (100 * var(--vh) - 400px) * 1.176), 480px);
+    }
+    .hero-meta {
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .cta-row {
+      display: grid;
+      width: 100%;
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      font-size: clamp(30px, min(9.1vw, 6.2 * var(--vh)), 38px);
+    }
+    .intro {
+      order: 1;
+      margin-top: 22px;
+    }
+    /* A label that takes two lines breaks in the middle, not before its last word */
+    .btn {
+      text-wrap: balance;
+    }
+    .cta-row {
+      margin-top: clamp(16px, 3.4 * var(--vh), 26px);
+    }
+  }
+  /* Two labels of 12px do not fit under 380px: the place goes */
+  @media (max-width: 379px) {
+    .hero-meta li:nth-child(n + 2) {
+      display: none;
+    }
+  }
+</style>

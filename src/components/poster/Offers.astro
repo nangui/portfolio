@@ -1,0 +1,312 @@
+---
+/**
+ * "Travailler ensemble": four offers as posters, the 21-day MVP first. One price, the starting
+ * price of the 21 days (approved 2026-12-08); the three others are quoted. HTML and CSS only.
+ * Colours: cream on brick-dark, indigo on sand, sand on indigo (ochre only for large text).
+ */
+import { offerLocale, type Locale } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
+import { formatPath } from '@i18n/utils';
+import { bookingHref } from '../../config/site';
+import WovenBand from './WovenBand.astro';
+
+interface Props {
+  locale: Locale;
+  /** On the offer page, which is the flagship's own page: the other offers only, under that page's head */
+  othersOnly?: { id: string; eyebrow: string; title: string; intro: string };
+}
+const { locale, othersOnly } = Astro.props;
+const { offers, cta } = homeCopy[locale];
+const [main, ...others] = offers.items;
+const head = othersOnly ?? { id: 'offres', eyebrow: offers.eyebrow, title: offers.title, intro: offers.intro };
+const firstNumber = othersOnly ? 1 : 2;
+const offerHref = formatPath('/offre', offerLocale);
+const offerHreflang = locale === offerLocale ? undefined : offerLocale;
+---
+
+<section class="offers" id={head.id} aria-labelledby="offers-title">
+  <div class="wrap">
+    <header class="head head--stack">
+      <div>
+        <p class="label eyebrow">{head.eyebrow}</p>
+        <h2 id="offers-title" class="display" data-reveal>{head.title}</h2>
+      </div>
+      <p class="lead">{head.intro}</p>
+    </header>
+
+    <div class="grid">
+      {
+        !othersOnly && (
+          <article class="offer offer--main" aria-labelledby="offer-main-title">
+            <div class="xl" aria-hidden="true">21</div>
+            <div class="main-copy">
+              <p class="label badge">{offers.mainBadge}</p>
+              <h3 id="offer-main-title">{main.title}</h3>
+              <p>{main.text}</p>
+            </div>
+            <div class="main-actions">
+              <p class="price">{main.price}</p>
+              <a class="btn btn--primary" href={bookingHref(locale)} data-magnetic>
+                {cta.book} <span class="arr" aria-hidden="true">→</span>
+              </a>
+              <a class="details" href={offerHref} hreflang={offerHreflang}>{offers.details}</a>
+            </div>
+          </article>
+        )
+      }
+
+      {
+        others.map((item, index) => (
+          <article class="offer offer--alt">
+            <span class="label num" aria-hidden="true">
+              {String(index + firstNumber).padStart(2, '0')}
+            </span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            <p class="price">{item.price}</p>
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      !othersOnly && (
+        <div class="filter">
+          <h3 class="filter-title">{offers.filter.title}</h3>
+          <ol>
+            {
+              offers.filter.items.map((item, index) => (
+                <li>
+                  <span class="label" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <strong>{item.title}</strong>
+                  {item.text}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      )
+    }
+  </div>
+</section>
+<WovenBand thin />
+
+<style>
+  .offers {
+    background: var(--color-brick-dark);
+    color: var(--color-cream);
+    padding-block: var(--sp-section);
+  }
+  h2,
+  h3,
+  p,
+  ol {
+    margin: 0;
+    color: inherit;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+
+  .eyebrow {
+    margin-bottom: var(--sp-stack-m);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-tile);
+  }
+  .offer {
+    position: relative;
+    padding: var(--sp-card);
+  }
+  .offer h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 74%;
+    font-size: clamp(28px, 2.7vw, 40px);
+    line-height: 0.95;
+    text-transform: uppercase;
+    margin: 14px 0 12px;
+  }
+  .offer p {
+    font-size: 16px;
+    line-height: 1.5;
+    max-width: var(--measure);
+  }
+  .num {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+
+  /* The flagship: a sand poster with the big 21 and an ochre sun behind it */
+  .offer--main {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(20px, 3vw, 48px);
+    align-items: end;
+    background: var(--color-sand);
+    color: var(--color-indigo);
+    overflow: hidden;
+  }
+  .offer--main::before {
+    content: '';
+    position: absolute;
+    left: clamp(90px, 11vw, 170px);
+    top: -45%;
+    width: clamp(170px, 20vw, 300px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-ochre);
+  }
+  .offer--main > * {
+    position: relative;
+  }
+  .xl {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 66%;
+    font-size: clamp(150px, 19vw, 290px);
+    line-height: 0.72;
+    letter-spacing: -0.04em;
+    color: var(--color-indigo);
+    z-index: 1;
+  }
+  .offer--main h3 {
+    font-size: clamp(34px, 4.2vw, 64px);
+    margin-top: 10px;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--color-brick-dark);
+    color: var(--color-cream);
+    padding: 5px 9px;
+  }
+  .main-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  /* 44px tall to the finger */
+  .details {
+    padding-block: 9px;
+    margin-block: -9px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-indigo);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .details:hover {
+    text-decoration-color: var(--color-brick-dark);
+  }
+  .details:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+
+  /* The price line: Archivo figures, never broken inside the amount (no-break spaces) */
+  .offer .price {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 76%;
+    font-size: clamp(26px, 2.6vw, 38px);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .offer--alt {
+    display: flex;
+    flex-direction: column;
+    border: 3px solid var(--color-cream);
+  }
+  /* « Sur devis » on one line across the three cards, whatever the length of their text */
+  .offer--alt .price {
+    margin-top: auto;
+    padding-top: var(--sp-stack-l);
+    font-size: 22px;
+  }
+  .offer--alt:hover {
+    background: var(--color-indigo);
+    border-color: var(--color-indigo);
+  }
+
+  .btn {
+    border: 3px solid var(--color-brick-dark);
+  }
+  .btn--primary {
+    background: var(--color-brick-dark);
+    color: var(--color-cream);
+  }
+  .btn:hover,
+  .btn:focus-visible {
+    box-shadow: 6px 6px 0 var(--color-indigo);
+  }
+  .btn:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+
+  /* What a useful first call needs. Not a fifth offer: no tile, a block of its own on the
+     background of the section, a full block gap under the offers */
+  .filter {
+    margin-top: var(--sp-block);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .filter-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 76%;
+    font-size: clamp(26px, 2.8vw, 40px);
+    line-height: 0.98;
+    text-transform: uppercase;
+  }
+  .filter ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-stack-l);
+  }
+  .filter li {
+    border-top: 3px solid var(--color-cream);
+    padding-top: 10px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .filter li .label {
+    display: block;
+    margin-bottom: 4px;
+  }
+  .filter li strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: 18px;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1000px) {
+    .filter {
+      grid-template-columns: 1fr;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .offer--main {
+      grid-template-columns: 1fr;
+    }
+    .filter ol {
+      grid-template-columns: 1fr;
+      gap: var(--sp-stack-m);
+    }
+  }
+</style>

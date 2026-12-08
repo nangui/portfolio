@@ -8,10 +8,19 @@ stack: ["Laravel", "React", "React Native", "Astro", "Next.js", "Google Maps API
 featured: true
 role_fr: "Tech Lead / Développeur Full-Stack"
 role_en: "Tech Lead / Full-Stack Developer"
-period_fr: "Janvier 2024 - Décembre 2025"
-period_en: "January 2024 - December 2025"
+period_fr: "Janvier 2025 - Décembre 2025"
+period_en: "January 2025 - December 2025"
+poster_fr:
+  figure: "4"
+  caption: "passerelles de paiement"
+  order: 3
+poster_en:
+  figure: "4"
+  caption: "payment gateways"
+  order: 3
 demoUrl: "https://djoubo.eu"
 image: "/images/projects/djoubo-landing.png"
+imageAlts_en: ["Djoubo home page: three-step booking form with departure, destination, date and time"]
 ---
 
 ## Context

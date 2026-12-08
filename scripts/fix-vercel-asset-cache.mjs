@@ -1,7 +1,8 @@
 // Post-build fix for the Vercel adapter output.
 //
 // @astrojs/vercel appends its long-term cache header route for hashed assets
-// (`^/_astro/(.*)$` -> `cache-control: public, max-age=31536000, immutable`) after the
+// (`^/_astro/(.*)$` up to adapter 11, `^/_astro(?:/(.*))$` with `continue: true` since adapter 12;
+// -> `cache-control: public, max-age=31536000, immutable`) after the
 // `{ handle: "filesystem" }` phase. Static files are served during that phase, so the header
 // never reaches them and production serves /_astro/* with `max-age=0`.
 // This moves the route to the top of the routing table, where it applies to every request.
@@ -26,15 +27,17 @@ const routes = Array.isArray(config.routes) ? config.routes : [];
 
 const isAssetCacheRoute = (route) =>
   typeof route.src === 'string' &&
-  route.src.startsWith('^/_astro/') &&
+  (route.src.startsWith('^/_astro/') || route.src.startsWith('^/_astro(')) &&
   route.headers &&
   Object.keys(route.headers).some((key) => key.toLowerCase() === 'cache-control');
 
 const assetRouteIndex = routes.findIndex(isAssetCacheRoute);
 
 if (assetRouteIndex === -1 || !routes.some((route) => route.handle === 'filesystem')) {
-  console.warn('[fix-vercel-asset-cache] asset cache route or filesystem phase not found, skipping');
-  process.exit(0);
+  // Without this route, production serves /_astro/* with max-age=0: fail the build, like
+  // add-security-headers.mjs does, so a change in the adapter's output is seen
+  console.error('[fix-vercel-asset-cache] asset cache route or filesystem phase not found');
+  process.exit(1);
 }
 
 const listFiles = (dir, prefix = '') =>

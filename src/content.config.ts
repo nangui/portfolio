@@ -29,6 +29,13 @@ const proofSchema = z.object({
   note: z.string().optional(),
 });
 
+// Poster figure of a client mission: one big number and its caption, ordered on the home page
+const posterSchema = z.object({
+  figure: z.string(),
+  caption: z.string(),
+  order: z.number(),
+});
+
 // Collection Projets
 const projects = defineCollection({
   loader: glob({
@@ -49,9 +56,14 @@ const projects = defineCollection({
     stack: z.array(z.string()),
     featured: z.boolean().optional().default(true),
     demoUrl: z.url().optional(),
+    // Label of the demoUrl button: 'site' reads « Voir le site » instead of « Voir la démo »
+    demoKind: z.enum(['demo', 'site']).default('demo'),
     githubUrl: z.url().optional(),
     image: z.string().optional(),
     images: z.array(z.string()).optional(), // Support for multiple images
+    // What each screenshot shows, in the order of image/images (the .fr file carries _fr, the .en file _en)
+    imageAlts_fr: z.array(z.string()).optional(),
+    imageAlts_en: z.array(z.string()).optional(),
     // Share image (Open Graph), used instead of image/images and never shown on the page
     ogImage: z.string().optional(),
     role: z.string().optional(),
@@ -63,6 +75,9 @@ const projects = defineCollection({
     // Key figures shown on the spotlight card of the projects section
     highlights_fr: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
     highlights_en: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+    // Mission poster of the home page (client missions only, never experiments)
+    poster_fr: posterSchema.optional(),
+    poster_en: posterSchema.optional(),
     contributions_fr: z.array(contributionSchema).optional(),
     contributions_en: z.array(contributionSchema).optional(),
     decisions_fr: z.array(titledTextSchema).optional(),
@@ -97,4 +112,26 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { projects, blog };
+// Collection Labo: personal experiments, never presented as client missions.
+// One file per locale; `source` is the path of the README the figures come from.
+const lab = defineCollection({
+  loader: glob({
+    pattern: '**/*.md',
+    base: './src/content/lab'
+  }),
+  schema: z.object({
+    slug: z.string(),
+    locale: z.enum(['fr', 'en']),
+    title: z.string(),
+    status: z.enum(['live', 'private', 'in-progress']),
+    // One plain-language line: what the experiment shows a client. Never a claim the README does not support
+    proof: z.string().optional(),
+    summary: z.string(),
+    figures: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
+    source: z.string(),
+    order: z.number(),
+  }),
+});
+
+export const collections = { projects, blog, lab };

@@ -43,6 +43,9 @@ Au lieu d'organiser par type technique (`components/`, `utils/`, `hooks/`), nous
 
 Voici la structure de dossiers recommandée pour une application Next.js moderne :
 
+<!-- Text alternative of the diagram below, for screen readers (WCAG 1.1.1) -->
+<p class="sr-only" data-diagram-alt>Arborescence du dossier src, qui contient huit dossiers. Un : app (Next.js App Router), avec [locale] pour l'internationalisation, qui contient le groupe de routes (auth) et les pages students, courses et instructors ; api pour les routes d'API, avec students et courses ; et layout.tsx, le layout racine. Deux : components (composants React), avec students (domaine Students), qui contient StudentList.tsx, StudentDetail.tsx, hooks/useStudentViewModel.ts, services/studentFormatter.ts, services/studentStatusHelper.ts et shared/StudentHeader.tsx ; courses (domaine Courses) ; ui (composants UI réutilisables), qui contient Button.tsx, DataTable.tsx et SearchField.tsx ; et providers (context providers), qui contient QueryProvider.tsx et ThemeProvider.tsx. Trois : hooks (hooks métier globaux), avec useStudents.ts, useCourses.ts et useInstructors.ts. Quatre : lib (bibliothèques et configuration), avec api (clients d'API), qui contient client.ts, queries/students.ts et queries/courses.ts ; query (configuration TanStack Query), qui contient query-client.ts et query-keys.ts ; et utils (utilitaires), qui contient date-formatter.ts et error-handling.ts. Cinq : adapters (adapters pour services externes), avec analytics, qui contient AnalyticsAdapter.ts, types.ts et __mocks__/AnalyticsAdapter.mock.ts ; et notifications, qui contient NotificationAdapter.ts. Six : contexts (React Contexts), avec AdapterContext.tsx et RepositoryContext.tsx. Sept : types (types TypeScript globaux), avec api.ts et index.ts. Huit : test (utilitaires de test), avec test-utils.tsx.</p>
+
 ```
 src/
 ├── app/                          # Next.js App Router
