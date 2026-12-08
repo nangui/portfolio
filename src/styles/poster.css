@@ -228,14 +228,21 @@ html.sun-live [data-poster-sun] {
   inset: 0;
   background: var(--color-ochre);
 }
-/* The halo breathes out and in, twice, when the sun appears, then holds still: nothing on the
-   page moves by itself for more than five seconds (WCAG 2.2.2). The disc edge is at 62.5% of
-   the gradient's radius. Its opacity belongs to the script: the halo fades on the way. */
+/* The halo breathes out and in, twice and slowly, from the moment the sun shows, then holds
+   still: ten seconds in all (4 x 2.5 s), ending at rest. More than five seconds of motion the
+   visitor did not start, so the hero has a button that pauses it (Hero.astro, .sun-pause;
+   WCAG 2.2.2): html.sun-paused is its doing. Scale only, on the compositor. The disc edge is at
+   62.5% of the gradient's radius. Its opacity belongs to the script: the halo fades on the way. */
 .sun-travel-halo {
   inset: -30%;
   background: var(--sun-halo);
   filter: blur(calc(var(--d) * 0.025));
-  animation: sun-breathe 1.2s ease-in-out 4 alternate;
+}
+html.sun-live .sun-travel-halo {
+  animation: sun-breathe 2.5s ease-in-out 4 alternate;
+}
+html.sun-paused .sun-travel-halo {
+  animation-play-state: paused;
 }
 @keyframes sun-breathe {
   from {

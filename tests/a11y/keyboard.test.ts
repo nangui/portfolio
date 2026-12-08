@@ -124,7 +124,7 @@ describe.each(POSTER_PAGES)('%s', (path) => {
     }
   });
 
-  test('nothing keeps moving by itself: the bands rest when the page does', async () => {
+  test('nothing keeps moving by itself: the bands rest when the page does, the halo after ten seconds', async () => {
     const { ctx, page } = await open(browser, path, DESKTOP);
     try {
       // A real input, so the motion layer loads as it does for a visitor
@@ -133,14 +133,27 @@ describe.each(POSTER_PAGES)('%s', (path) => {
       const sample = () =>
         page.evaluate(() => ({
           bands: [...document.querySelectorAll<HTMLElement>('.band')].map((b) => getComputedStyle(b).getPropertyValue('--band-shift')).join(','),
-          running: document.getAnimations().filter((a) => a.playState === 'running').length,
+          running: document
+            .getAnimations()
+            .filter((a) => a.playState === 'running')
+            .map((a) => (a as CSSAnimation).animationName ?? 'other'),
+          // The offer page has no travelling sun, so no button
+          pause: document.querySelector<HTMLElement>('[data-sun-pause]')?.hidden === false,
         }));
       await page.waitForTimeout(6000);
       const at6 = await sample();
       await page.waitForTimeout(2000);
       const at8 = await sample();
       expect(at8.bands).toBe(at6.bands);
-      expect(at8.running).toBe(0);
+      // Past five seconds the one thing still moving is the halo of the sun, which breathes for
+      // ten: it has its pause button for as long as it does (WCAG 2.2.2, tests/a11y/sunPause.test.ts)
+      expect(at8.running.filter((name) => name !== 'sun-breathe')).toEqual([]);
+      if (at8.running.length > 0) expect(at8.pause).toBe(true);
+      await page.waitForTimeout(4500);
+      const at12 = await sample();
+      expect(at12.bands).toBe(at6.bands);
+      expect(at12.running).toEqual([]);
+      expect(at12.pause).toBe(false);
     } finally {
       await ctx.close();
     }

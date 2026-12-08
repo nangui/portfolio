@@ -2,7 +2,8 @@
  * « 21 levers de soleil »: the hero sun leaves the "1", crosses the sky while the page scrolls
  * and comes to rest on day 21 of the calendar. One element in page coordinates, moved with
  * `transform` only, written at most once per frame. With a mouse it also leans a few pixels
- * towards the pointer.
+ * towards the pointer. Its halo breathes for ten seconds when it appears: a button next to the
+ * hero sun pauses it for as long as it lasts (WCAG 2.2.2).
  *
  * The first half of this file is the route, as pure functions (tests/unit/sun.test.ts); the
  * second half measures the page and drives the element. Never started under reduced motion:
@@ -102,6 +103,44 @@ export function firstProgress(test: (p: number) => boolean, from = 0): number {
   return 1;
 }
 
+/** A box of text on the page that the sun must not go under */
+export type SunBox = { left: number; right: number; top: number; bottom: number };
+
+/** The crossing takes this share of the journey when the page lets it, and never less than MIN */
+export const CROSSING = 0.37;
+export const CROSSING_MIN = 0.06;
+/** The share of the crossing over which the halo fades: it is spent well before the far side */
+export const HALO_FADE = 0.6;
+/** Under this opacity the halo no longer counts as ochre under a text */
+const HALO_SPENT = 0.05;
+
+/** The halo of a crossing that starts at `from` and ends at `to` */
+export const haloWindow = (from: number, to: number): [number, number] => [from, from + (to - from) * HALO_FADE];
+
+/**
+ * Where the crossing starts: the earliest progress, at most CROSSING before its end `pEdge`,
+ * from which the sun reaches `xEdge` without ever touching one of the `avoid` boxes, its halo
+ * included for as long as it shows. If there is none, the crossing keeps its minimum length.
+ */
+export function crossingStart(g: SunGeometry, pEdge: number, xEdge: number, avoid: SunBox[], pad = 8): number {
+  const latest = Math.max(0, pEdge - CROSSING_MIN);
+  const clear = (from: number): boolean => {
+    const lit = { ...g, halo: haloWindow(from, pEdge) };
+    const keys: SunKey[] = [[from, g.ax], [pEdge, xEdge]];
+    for (let p = from; p <= pEdge; p += 0.005) {
+      const x = sunX(keys, p);
+      const y = sunPageY(g, p);
+      const reach = g.d0 * sunScale(g, p) * (sunHalo(lit, p) > HALO_SPENT ? HALO_REACH : 0.5) + pad;
+      for (const box of avoid) {
+        if (Math.hypot(x - clamp(x, box.left, box.right), y - clamp(y, box.top, box.bottom)) < reach) return false;
+      }
+    }
+    return true;
+  };
+  for (let from = Math.max(0, pEdge - CROSSING); from < latest; from += 0.005) if (clear(from)) return from;
+  return latest;
+}
+
 // ---------------------------------------------------------------------------------------
 
 /** Starts the sun. `readScroll` is the scroll position to follow (Lenis has its own). */
@@ -114,6 +153,8 @@ export function startSun(readScroll: () => number): void {
   if (!sun || !rest || !dock || !calendar) return;
   const head = calendar.parentElement?.querySelector<HTMLElement>('.head');
   const copy = document.querySelector<HTMLElement>('.hero-copy');
+  const avoid = [...document.querySelectorAll<HTMLElement>('[data-sun-avoid]')];
+  const pause = document.querySelector<HTMLButtonElement>('[data-sun-pause]');
   const halo = sun.querySelector<HTMLElement>('[data-sun-halo]');
   const bar = document.querySelector<HTMLElement>('.site-nav');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -153,12 +194,14 @@ export function startSun(readScroll: () => number): void {
 
     // The route. Ochre behind sand, cream or brick text cannot be read, so the sun never goes
     // under such text:
-    //   1. it stays where the hero has it, behind the numeral, until the hero's copy (brick
-    //      kicker and headline) has scrolled above it, halo included;
-    //   2. it then crosses to the right at the top of its arc, over the hero's foot (ink, which
-    //      reads on ochre), the woven band and the empty top of the 21 days, and is in the
-    //      margin right of the calendar before the title of the 21 days is level with it.
-    //      The halo fades along that crossing: from there on the sun is the disc alone;
+    //   1. it rises where the hero has it, behind the numeral, until the brick kicker and the
+    //      headline of the hero ([data-sun-avoid]) are far enough above it, halo included;
+    //   2. it then crosses to the right, slowly (CROSSING, about a third of the journey): under
+    //      the paragraph and the buttons of the hero and over its foot (ink and indigo, which
+    //      read on ochre, and buttons with a ground of their own), the woven band and the empty
+    //      top of the 21 days, and is in the margin right of the calendar before the title of
+    //      the 21 days is level with it. The halo fades over the first part of that crossing:
+    //      from there on the sun is the disc alone;
     //   3. it goes down in the margin, outside the calendar, and enters day 21, the last cell of
     //      the last column, from the side, once it is level with it.
     const size = (p: number) => g.d0 * sunScale(g, p);
@@ -166,14 +209,6 @@ export function startSun(readScroll: () => number): void {
     const edge = (p: number) => cal.right + window.scrollX + size(p) / 2 + 4;
     const PAD = 8;
 
-    let pHold = 0;
-    if (copy) {
-      const box = copy.getBoundingClientRect();
-      // A copy with a ground of its own (small screens) hides the sun: nothing to wait for
-      const bare = /\b0\)$|transparent/.test(getComputedStyle(copy).backgroundColor);
-      const copyBottom = box.bottom + window.scrollY;
-      if (bare) pHold = firstProgress((p) => sunPageY(g, p) - size(p) * HALO_REACH >= copyBottom + PAD);
-    }
     let pEdge = at(calTop - b.d);
     if (head) {
       const tops = [...head.children].map((el) => textBox(el).top + window.scrollY);
@@ -182,9 +217,18 @@ export function startSun(readScroll: () => number): void {
       const past = firstProgress((p) => sunPageY(g, p) + size(p) / 2 + PAD > headTop);
       pEdge = Math.max(0.02, past - 0.005);
     }
-    // Not enough of the journey between the two: the crossing keeps a minimum length
-    if (pHold > pEdge - 0.06) pHold = Math.max(0, pEdge - 0.06);
-    g.halo = [pHold, pEdge];
+    // A copy with a ground of its own (small screens) hides the sun: nothing to wait for
+    const bare = copy ? /\b0\)$|transparent/.test(getComputedStyle(copy).backgroundColor) : false;
+    let pHold = 0;
+    if (bare) {
+      const boxes = avoid.map((el) => {
+        const r = textBox(el);
+        return { left: r.left + window.scrollX, right: r.right + window.scrollX, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+      });
+      pHold = crossingStart(g, pEdge, edge(pEdge), boxes, PAD);
+    }
+    // Behind an opaque copy the halo lasts the whole crossing, as it always did
+    g.halo = bare ? haloWindow(pHold, pEdge) : [pHold, pEdge];
 
     const keys: SunKey[] = [[0, a.x]];
     if (pHold > 0) keys.push([pHold, a.x]);
@@ -201,6 +245,8 @@ export function startSun(readScroll: () => number): void {
   const pointer = { x: 0, y: 0, inside: false };
   let queued = false;
   let last = 0;
+  /** The visitor has paused the sun: its halo holds still and it no longer leans to the pointer */
+  let paused = false;
 
   function frame(now: number): void {
     queued = false;
@@ -210,7 +256,7 @@ export function startSun(readScroll: () => number): void {
     const { p, x, y, s } = sunAt(g, scroll);
 
     const amp = finePointer.matches ? FOLLOW_PX * mix(1, 0.35, p) : 0;
-    if (amp && pointer.inside) {
+    if (amp && pointer.inside && !paused) {
       const dx = pointer.x + window.scrollX - x;
       const dy = pointer.y + scroll - y;
       const dist = Math.hypot(dx, dy) || 1;
@@ -250,11 +296,44 @@ export function startSun(readScroll: () => number): void {
     queued = true;
     requestAnimationFrame(frame);
   }
+  /**
+   * The pause button of the hero. The halo breathes from the moment the sun shows (poster.css,
+   * html.sun-live): the button is there for as long as it does, and goes when it has ended.
+   */
+  function offerPause(): void {
+    if (!pause || !halo || !pause.hidden || halo.getAnimations().length === 0) return;
+    const show = () => {
+      pause.setAttribute('aria-pressed', String(paused));
+      pause.setAttribute('aria-label', (paused ? pause.dataset.labelResume : pause.dataset.labelPause) ?? '');
+    };
+    const toggle = () => {
+      paused = !paused;
+      root.classList.toggle('sun-paused', paused);
+      show();
+      request();
+    };
+    const end = () => {
+      pause.removeEventListener('click', toggle);
+      paused = false;
+      root.classList.remove('sun-paused');
+      // Never taken away from under the keyboard: it goes when the focus has left it
+      if (pause.matches(':focus')) pause.addEventListener('blur', () => (pause.hidden = true), { once: true });
+      else pause.hidden = true;
+    };
+    pause.addEventListener('click', toggle);
+    halo.addEventListener('animationend', end, { once: true });
+    halo.addEventListener('animationcancel', end, { once: true });
+    show();
+    pause.hidden = false;
+  }
   /** Measures, then shows the travelling sun in place of the hero's own disc */
   function layout(): void {
     measure();
     if (g.d0 <= 1) return;
-    root.classList.add('sun-live');
+    if (!root.classList.contains('sun-live')) {
+      root.classList.add('sun-live');
+      offerPause();
+    }
     request();
   }
 

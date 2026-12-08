@@ -72,6 +72,40 @@ for (const locale of ['fr', 'en'] as const) {
     expect(day21).toContain('data-sun-dock');
   });
 
+  test(`${locale}: the pause button of the sun is a real button, hidden until the script shows it`, () => {
+    const buttons = html.match(/<button[^>]*data-sun-pause[^>]*>/g) ?? [];
+    expect(buttons).toHaveLength(1);
+    const button = buttons[0] ?? '';
+    const [pause, resume] = locale === 'fr' ? ["Mettre l'animation en pause", "Reprendre l'animation"] : ['Pause the animation', 'Resume the animation'];
+    const decoded = button.replace(/&#39;|&apos;/g, "'");
+    expect(button).toMatch(/\shidden(?=[\s>])/);
+    expect(button).toContain('type="button"');
+    expect(button).toContain('aria-pressed="false"');
+    expect(decoded).toContain(`aria-label="${pause}"`);
+    expect(decoded).toContain(`data-label-pause="${pause}"`);
+    expect(decoded).toContain(`data-label-resume="${resume}"`);
+    // Not inside anything hidden from assistive technology
+    const before = html.slice(html.indexOf('<section class="hero'), html.indexOf(button));
+    const open = (before.match(/<(div|span|ul|p)[^>]*aria-hidden="true"[^>]*>/g) ?? []).filter((tag) => !tag.includes('data-poster-sun'));
+    expect(open).toEqual([]);
+  });
+
+  test(`${locale}: the halo breathes for ten seconds, only once the script has shown the sun`, () => {
+    const css = [...html.matchAll(/<link rel="stylesheet" href="\/_astro\/([^"]+)"/g)]
+      .map((m) => readFileSync(join(STATIC_DIR, '_astro', m[1]), 'utf8'))
+      .join('');
+    const rule = css.match(/html\.sun-live \.sun-travel-halo\{animation:([^}]+)\}/)?.[1] ?? '';
+    const seconds = Number(rule.match(/([\d.]+)s/)?.[1]);
+    const count = Number(rule.match(/(?:^|\s)(\d+)(?:\s|$)/)?.[1]);
+    expect(seconds * count).toBe(10);
+    expect(rule).toContain('alternate');
+    expect(count % 2).toBe(0);
+    // Without the script there is no breathing at all
+    expect(css).not.toMatch(/(?<!html\.sun-live )\.sun-travel-halo\{[^}]*animation:/);
+    expect(css).toMatch(/html\.sun-paused \.sun-travel-halo\{animation-play-state:paused\}/);
+    expect(css).toMatch(/@keyframes sun-breathe\{(?:from|0%)\{transform:none\}(?:to|100%)\{transform:scale\(1\.07\)\}\}/);
+  });
+
   test(`${locale}: the calendar and the copy button carry their hooks`, () => {
     expect(html.match(/data-calendar/g)).toHaveLength(1);
     expect(html).toMatch(/id="copy-status"[^>]*aria-live="polite"/);

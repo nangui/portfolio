@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addKey, firstProgress, sunAt, sunHalo, sunPageY, sunProgressAt, sunScale, sunScreenY, sunX, type SunGeometry, type SunKey } from '../../src/scripts/motion/sun';
+import { CROSSING, CROSSING_MIN, HALO_FADE, HALO_REACH, addKey, crossingStart, firstProgress, haloWindow, sunAt, sunHalo, sunPageY, sunProgressAt, sunScale, sunScreenY, sunX, type SunGeometry, type SunKey } from '../../src/scripts/motion/sun';
 
 // 1440 x 900: the hero sun at (530, 330), 428px wide; day 21 at (1300, 1900), 82px wide
 const g: SunGeometry = {
@@ -116,4 +116,60 @@ test('a key just before the end is kept: the sun enters day 21 at the last momen
   expect(keys).toHaveLength(2);
   addKey(keys, 0.999, 1400);
   expect(keys).toHaveLength(2);
+});
+
+// The crossing: from the "1" to the margin right of the calendar, reached at 0.6 of the journey
+const X_EDGE = 1400;
+const P_EDGE = 0.6;
+/** Every point of a crossing that starts at `from`, with the reach of the sun there */
+function crossing(from: number) {
+  const keys: SunKey[] = [[from, g.ax], [P_EDGE, X_EDGE]];
+  const lit: SunGeometry = { ...g, halo: haloWindow(from, P_EDGE) };
+  const points = [];
+  for (let p = from; p <= P_EDGE; p += 0.005) {
+    const size = g.d0 * sunScale(g, p);
+    points.push({ x: sunX(keys, p), y: sunPageY(g, p), reach: size * (sunHalo(lit, p) > 0.05 ? HALO_REACH : 0.5) });
+  }
+  return points;
+}
+
+test('with nothing in its way the crossing takes its full share of the journey: three times the old one and more', () => {
+  expect(crossingStart(g, P_EDGE, X_EDGE, [])).toBeCloseTo(P_EDGE - CROSSING, 6);
+  // 1440 x 900, a journey of some 1200px: about 450px of scroll, where it took 150
+  expect(CROSSING * 1224).toBeGreaterThan(430);
+  expect(CROSSING * 1224).toBeLessThan(470);
+  expect(crossingStart(g, 0.2, X_EDGE, [])).toBe(0);
+});
+
+test('the crossing waits until the sun, halo included, clears the text it must not go under', () => {
+  // A headline in the column right of the numeral, level with the sun at rest
+  const headline = { left: 850, right: 1340, top: 170, bottom: 640 };
+  const from = crossingStart(g, P_EDGE, X_EDGE, [headline]);
+  expect(from).toBeGreaterThan(P_EDGE - CROSSING);
+  expect(from).toBeLessThan(P_EDGE - CROSSING_MIN);
+  for (const { x, y, reach } of crossing(from)) {
+    const dx = x - Math.min(Math.max(x, headline.left), headline.right);
+    const dy = y - Math.min(Math.max(y, headline.top), headline.bottom);
+    expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(reach);
+  }
+  // One step earlier it would have touched it
+  const early = crossing(from - 0.005).some(({ x, y, reach }) => {
+    const dx = x - Math.min(Math.max(x, headline.left), headline.right);
+    const dy = y - Math.min(Math.max(y, headline.top), headline.bottom);
+    return Math.hypot(dx, dy) < reach + 8;
+  });
+  expect(early).toBe(true);
+});
+
+test('a text that cannot be cleared leaves the crossing its minimum length', () => {
+  const wall = { left: 0, right: 2000, top: 0, bottom: 3000 };
+  expect(crossingStart(g, P_EDGE, X_EDGE, [wall])).toBeCloseTo(P_EDGE - CROSSING_MIN, 6);
+  expect(crossingStart(g, 0.03, X_EDGE, [wall])).toBe(0);
+});
+
+test('the halo is spent well before the far side of the crossing', () => {
+  const [from, to] = haloWindow(0.2, 0.6);
+  expect(from).toBe(0.2);
+  expect(to).toBeCloseTo(0.2 + 0.4 * HALO_FADE, 6);
+  expect(to).toBeLessThan(0.6);
 });

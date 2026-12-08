@@ -84,6 +84,8 @@ export type HomeCopy = {
     bigNumber: string;
     bigNumberUnit: string;
     secondaryCta: string;
+    /** The button that pauses the breathing of the sun's halo, and its label once paused */
+    sunPause: { pause: string; resume: string };
     foot: { title: string; text: string }[];
   };
   days: {
@@ -192,6 +194,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       bigNumber: '21',
       bigNumberUnit: 'jours',
       secondaryCta: "Voir ce que j'ai livré",
+      sunPause: { pause: "Mettre l'animation en pause", resume: "Reprendre l'animation" },
       foot: [
         {
           title: 'Cadrage',
@@ -519,6 +522,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       bigNumber: '21',
       bigNumberUnit: 'days',
       secondaryCta: "See what I've delivered",
+      sunPause: { pause: 'Pause the animation', resume: 'Resume the animation' },
       foot: [
         {
           title: 'Scoping',

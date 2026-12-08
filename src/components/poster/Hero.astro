@@ -25,9 +25,21 @@ const availability = availabilityText(locale);
     </ul>
 
     <div class="hero-grid">
-      <div class="figure" aria-hidden="true">
+      <div class="figure">
         <PosterSun class="figure-sun" />
-        <div class="numeral">
+        {/* Shown by scripts/motion/sun.ts for as long as the halo of the sun breathes */}
+        <button
+          class="sun-pause"
+          type="button"
+          hidden
+          data-sun-pause
+          aria-pressed="false"
+          aria-label={hero.sunPause.pause}
+          data-label-pause={hero.sunPause.pause}
+          data-label-resume={hero.sunPause.resume}
+        >
+        </button>
+        <div class="numeral" aria-hidden="true">
           <span class="digits digits--print" aria-hidden="true" data-count-mirror>{hero.bigNumber}</span>
           <span class="digits" data-count data-count-step>{hero.bigNumber}</span>
           <span class="unit"><span>{hero.bigNumberUnit}</span></span>
@@ -35,8 +47,8 @@ const availability = availabilityText(locale);
       </div>
 
       <div class="hero-copy">
-        <p class="label kicker">{hero.kicker}</p>
-        <h1 id="hero-title">
+        <p class="label kicker" data-sun-avoid>{hero.kicker}</p>
+        <h1 id="hero-title" data-sun-avoid>
           {hero.titleBefore}<em>{hero.titleEmphasis.replace(' ', ' ')}</em>
         </h1>
         <p class="intro">
@@ -170,6 +182,51 @@ const availability = availabilityText(locale);
     width: calc(0.63 * var(--num));
     left: calc(0.335 * var(--num));
     bottom: calc(var(--hang) + 0.185 * var(--num));
+  }
+
+  /* The pause button of the halo: a small disc at the upper right of the sun, outside it. It
+     takes no room in the layout. Indigo on sand, 12:1; 32px, more than the 24px of WCAG 2.5.8.
+     The two bars become a triangle when it is pressed (paused). */
+  .sun-pause {
+    position: absolute;
+    z-index: 3;
+    left: calc(0.965 * var(--num) + 4px);
+    top: 8px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 2px solid var(--color-indigo);
+    border-radius: 50%;
+    background: var(--color-sand);
+    color: var(--color-indigo);
+    cursor: pointer;
+  }
+  .sun-pause[hidden] {
+    display: none;
+  }
+  .sun-pause::before {
+    content: '';
+    box-sizing: border-box;
+    width: 10px;
+    height: 12px;
+    border-inline: 3px solid currentColor;
+  }
+  .sun-pause[aria-pressed='true']::before {
+    width: 0;
+    margin-left: 3px;
+    border-block: 6px solid transparent;
+    border-inline: 10px solid currentColor;
+    border-inline-end-width: 0;
+  }
+  .sun-pause:hover {
+    background: var(--color-indigo);
+    color: var(--color-sand);
+  }
+  .sun-pause:focus-visible {
+    outline: 3px solid var(--color-indigo);
+    outline-offset: 3px;
   }
 
   /* The travelling sun passes at z-index 1: over the paper, under everything printed on it */
