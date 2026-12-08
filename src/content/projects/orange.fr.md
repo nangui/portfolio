@@ -20,6 +20,7 @@ poster_en:
   order: 5
 demoUrl: "https://boutique.orange.sn"
 image: "/images/projects/orange-landing.png"
+imageAlts_fr: ["Page d’accueil de la boutique en ligne Orange Sénégal : bannière promotionnelle, marques de téléphones, recherche par catégorie et produits en promotion"]
 ---
 
 ## Contexte

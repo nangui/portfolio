@@ -20,6 +20,7 @@ poster_en:
   order: 2
 demoUrl: "https://ms.gebeya.com"
 images: ["/images/projects/aws-landing-page.png", "/images/projects/microsoft-landing-page.png"]
+imageAlts_en: ["Home page of the AWS and Gebeya Talent Cloud: “Bringing AWS Cloud Training to Africa”, with a login button", "Home page of the Microsoft Talent Cloud: “Access Microsoft opportunities to boost your network”, with Courses and Jobs sections"]
 ---
 
 ## Context

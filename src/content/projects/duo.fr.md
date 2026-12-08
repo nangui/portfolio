@@ -11,6 +11,7 @@ role_en: "Design and Development - Personal Project"
 period_fr: "Septembre 2026 - Aujourd'hui"
 period_en: "September 2026 - Present"
 image: "/images/projects/duo-tap.png"
+imageAlts_fr: ["Figure isométrique du trajet d’une dépense dans Kola Duo : clavier, afficheur du montant, cache local, file d’envoi et coffre du serveur, reliés par des câbles"]
 demoUrl: "https://koladuo.app"
 demoKind: "site"
 decisions_fr:

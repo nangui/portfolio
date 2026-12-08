@@ -1,6 +1,12 @@
 ---
+/**
+ * The blog index, in the poster style: the title in poster type, then one row per article.
+ * HTML and CSS only.
+ */
+import '../../../styles/poster.css';
 import BlogLayout from '@layouts/BlogLayout.astro';
 import BlogCard from '@components/blog/BlogCard.astro';
+import WovenBand from '@components/poster/WovenBand.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { isValidLocale, defaultLocale, blogLocale } from '@i18n/config';
 import { getTranslation } from '@i18n/translations';
@@ -26,7 +32,7 @@ const title = getTranslation('blog', 'title', locale);
 const description = getTranslation('blog', 'description', locale);
 ---
 
-<BlogLayout 
+<BlogLayout
   title={`${title} - Adonai Nangui`}
   description={description}
   locale={locale}
@@ -38,26 +44,32 @@ const description = getTranslation('blog', 'description', locale);
     'TypeScript',
   ]}
 >
-  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <header class="mb-12">
-      <h1 class="font-heading font-semibold text-4xl md:text-5xl mb-4 text-primary">
-        {title}
-      </h1>
-      <p class="text-lg text-secondary">
-        {description}
-      </p>
-    </header>
-
-    <section class="space-y-8">
-      {blogPosts.map((post: CollectionEntry<'blog'>, index: number) => (
-        <BlogCard entry={post} locale={locale} eager={index === 0} />
-      ))}
-    </section>
-
-    {blogPosts.length === 0 && (
-      <p class="text-center text-secondary py-12">
-        {getTranslation('blog', 'noPosts', locale)}
-      </p>
-    )}
-  </main>
+  <div class="bl">
+    <div class="wrap">
+      <header class="head">
+        <h1 class="display">{title}</h1>
+        <p class="lead">{description}</p>
+      </header>
+    </div>
+    <WovenBand thin />
+    <div class="wrap bl-list">
+      {blogPosts.map((post: CollectionEntry<'blog'>, index: number) => <BlogCard entry={post} locale={locale} eager={index === 0} />)}
+      {blogPosts.length === 0 && <p>{getTranslation('blog', 'noPosts', locale)}</p>}
+    </div>
+  </div>
 </BlogLayout>
+
+<style>
+  .bl {
+    background: var(--color-sand);
+    color: var(--color-ink);
+    padding-top: clamp(36px, 5vw, 72px);
+  }
+  h1 {
+    font-size: clamp(54px, 9.2vw, 142px);
+    color: var(--color-indigo);
+  }
+  .bl-list {
+    padding-block: var(--sp-head) var(--sp-section);
+  }
+</style>

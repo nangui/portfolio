@@ -11,6 +11,7 @@ role_en: "Design and Development - Personal Project"
 period_fr: "Septembre 2026 - Aujourd'hui"
 period_en: "September 2026 - Present"
 image: "/images/projects/duo-tap.png"
+imageAlts_en: ["Isometric figure of an expense travelling through Kola Duo: keypad, amount display, local cache, send queue and server vault, linked by cables"]
 demoUrl: "https://koladuo.app"
 demoKind: "site"
 decisions_fr:
@@ -56,4 +57,4 @@ I design and build all of it: the product document, the mobile app and the backe
 
 ## Going further
 
-I described the path of one entry, from the finger to the server, in an article with an interactive figure (in French): [Le trajet d'un tap dans une app React Native](/fr/blog/trajet-tap-react-native).
+I described the path of one entry, from the finger to the server, in an article with an interactive figure (in French): <a href="/fr/blog/trajet-tap-react-native" hreflang="fr" lang="fr">Le trajet d'un tap dans une app React Native</a>.

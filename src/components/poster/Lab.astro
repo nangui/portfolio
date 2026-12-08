@@ -97,7 +97,8 @@ const followLabel = site.newsletterUrl ? build.follow.newsletter : build.follow.
           </article>
         ))
       }
-      <article class="poster tone-cream" data-duo>
+      {/* Same name as the head of the case study page: the browser grows one into the other */}
+      <article class="poster tone-cream" data-duo style="view-transition-name: project-duo">
         <ul class="tags">
           <li class="chip">{`${lab.entryLabel} ${pad(entries.length + 1)}`}</li>
           <li class="chip badge">{lab.duo.status}</li>

@@ -20,6 +20,7 @@ poster_en:
   order: 4
 demoUrl: "https://sociumjob.com"
 image: "/images/projects/socium-landing.png"
+imageAlts_en: ["Socium home page: job search by keyword, country and contract type, followed by the latest offers on the market"]
 ---
 
 ## Context

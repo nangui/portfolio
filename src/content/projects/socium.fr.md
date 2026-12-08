@@ -20,6 +20,7 @@ poster_en:
   order: 4
 demoUrl: "https://sociumjob.com"
 image: "/images/projects/socium-landing.png"
+imageAlts_fr: ["Page d’accueil de Socium : recherche d’emploi par mot-clé, pays et type de contrat, suivie des dernières offres du marché"]
 ---
 
 ## Contexte

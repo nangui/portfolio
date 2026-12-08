@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
+import { posterCodeTheme } from './src/design/shikiTheme.mjs';
 
 /**
  * @param {URL} dir
@@ -114,10 +115,8 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      themes: {
-        light: 'github-light',
-      },
-      defaultColor: false,
+      // One theme, in the poster's inks: every token reaches 4.5:1 on cream
+      theme: posterCodeTheme,
       wrap: true,
     },
   },

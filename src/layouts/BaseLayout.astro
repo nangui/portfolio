@@ -230,29 +230,11 @@ const ogImageType = getImageType(resolvedOgImage);
     {/* What a page lays over itself, outside the main element (the home page's travelling sun) */}
     <slot name="overlay" />
     <Nav locale={locale} />
-    <main id="main-content" role="main">
+    <main id="main-content">
       <slot />
     </main>
     <Footer locale={locale} />
     
-    <!-- External links icons -->
-    <script>
-      const initExternalLinks = () => {
-        import('@utils/externalLinks').then(({ addExternalLinkIcons }) => {
-          addExternalLinkIcons();
-        }).catch((err) => {
-          console.error('Failed to load external links utility:', err);
-        });
-      };
-      
-      // Run on initial load
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initExternalLinks);
-      } else {
-        initExternalLinks();
-      }
-    </script>
-
     <!-- Lightweight analytics events -->
     <script is:inline>
       (function() {

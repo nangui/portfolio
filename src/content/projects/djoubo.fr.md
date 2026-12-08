@@ -20,6 +20,7 @@ poster_en:
   order: 3
 demoUrl: "https://djoubo.eu"
 image: "/images/projects/djoubo-landing.png"
+imageAlts_fr: ["Page d’accueil de Djoubo : formulaire de réservation en trois étapes, avec lieu de départ, destination, date et heure"]
 ---
 
 ## Contexte

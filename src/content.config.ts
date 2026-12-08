@@ -61,6 +61,9 @@ const projects = defineCollection({
     githubUrl: z.url().optional(),
     image: z.string().optional(),
     images: z.array(z.string()).optional(), // Support for multiple images
+    // What each screenshot shows, in the order of image/images (the .fr file carries _fr, the .en file _en)
+    imageAlts_fr: z.array(z.string()).optional(),
+    imageAlts_en: z.array(z.string()).optional(),
     // Share image (Open Graph), used instead of image/images and never shown on the page
     ogImage: z.string().optional(),
     role: z.string().optional(),

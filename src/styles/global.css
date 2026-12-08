@@ -227,201 +227,258 @@ textarea,
   background: var(--color-border-light);
 }
 
-/* Shiki syntax highlighting - single light theme */
-/* Astro uses .astro-code class, not .shiki */
-pre.astro-code {
-  border-radius: 0.5rem;
-  padding: 1.5rem !important;
-  padding-left: 3.5rem !important; /* Space for line numbers */
-  overflow-x: auto;
-  overflow-y: visible;
-  margin-top: 2rem !important;
-  margin-bottom: 2rem !important;
-  border: 1px solid var(--color-border-default) !important;
-  position: relative;
+/* Page to page: the browser's own cross-document transition, no script. A browser that does
+   not know the rule navigates as usual. Not declared at all for a visitor who asked for less
+   motion. The home card and the head of the case study share view-transition-name:
+   project-<slug>, so one grows into the other. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
-/* Override inline styles from Shiki that might interfere */
-pre.astro-code[style*="overflow-x"] {
-  padding-left: 3.5rem !important;
+/* Running text written in Markdown: the case studies and the articles. Scoped styles never
+   reach rendered Markdown, so its typography lives here. Text keeps a reading measure; code
+   and images take the whole column. */
+.prose {
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 1.7;
+}
+.prose > * {
+  max-width: 68ch;
+  margin-block: 0 24px;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+.prose > pre,
+.prose > .code-block,
+.prose > figure,
+.prose > p:has(> img) {
+  max-width: none;
 }
 
-/* Ensure line numbers are always visible */
-pre.astro-code {
-  padding-left: 3.5rem !important;
-}
-
-pre.astro-code code {
-  background: transparent !important;
-  padding: 0 !important;
-  font-size: 0.875rem !important;
-  line-height: 1.6 !important;
-  display: block;
-  counter-reset: line;
-  position: relative;
-  white-space: pre;
-}
-
-/* Line numbers */
-pre.astro-code code .line {
-  counter-increment: line;
-  position: relative;
-  display: block;
-  padding-left: 0.5rem;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  min-height: 0;
-  line-height: 1.6;
-  height: auto;
-}
-
-pre.astro-code code .line::before {
-  content: counter(line);
-  position: absolute;
-  left: -3.5rem;
-  width: 2.5rem;
-  text-align: right;
-  padding-right: 1rem;
-  color: var(--color-text-tertiary);
-  font-size: 0.8125rem;
-  line-height: 1.6;
-  font-variant-numeric: tabular-nums;
-  user-select: none;
-  pointer-events: none;
-  opacity: 0.6;
-  white-space: nowrap;
-}
-
-/* Single light Shiki theme */
-pre.astro-code code .line::before {
-  color: #6e7681;
-  opacity: 0.7;
-}
-
-pre.astro-code,
-pre.astro-code span {
-  color: var(--shiki-light) !important;
-  background-color: var(--shiki-light-bg) !important;
-}
-
-pre.astro-code {
-  border-color: #d0d7de !important;
-}
-
-/* Blog prose styles - Espacement amélioré pour la lisibilité */
-.prose p {
-  margin-top: 0 !important;
-  margin-bottom: 1.75rem !important;
-  line-height: 1.8 !important;
-  font-size: 1.125rem !important;
-}
-
-/* Heading sizes live here: the scoped styles of the article page never reach the rendered
-   Markdown, which left h2/h3 at 16px under 18px paragraphs */
-.prose h1,
 .prose h2,
-.prose h3,
-.prose h4,
-.prose h5,
-.prose h6 {
-  margin-top: 2.5rem !important;
-  margin-bottom: 1.25rem !important;
-  color: var(--color-text-primary);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.prose h2 {
-  margin-top: 3rem !important;
-  margin-bottom: 1.5rem !important;
-  font-size: 1.5rem;
-}
-
 .prose h3 {
-  margin-top: 2.5rem !important;
-  margin-bottom: 1.25rem !important;
-  font-size: 1.25rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
-
+.prose h2 {
+  max-width: none;
+  margin-top: 56px;
+  margin-bottom: 24px;
+  padding-top: 16px;
+  border-top: 3px solid var(--color-indigo);
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--color-indigo);
+}
+.prose > h2:first-child {
+  margin-top: 0;
+}
+.prose h3 {
+  margin-top: 40px;
+  margin-bottom: 16px;
+  font-weight: 800;
+  font-stretch: 85%;
+  font-size: clamp(21px, 2vw, 26px);
+  line-height: 1.12;
+  color: var(--color-brick-dark);
+}
 .prose h4 {
-  margin-top: 2rem !important;
-  margin-bottom: 1rem !important;
-  font-size: 1.125rem;
+  margin-top: 32px;
+  margin-bottom: 8px;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+.prose strong {
+  font-weight: 700;
+  color: var(--color-ink);
 }
 
-@media (min-width: 768px) {
-  .prose h2 {
-    font-size: 1.875rem;
-  }
-
-  .prose h3 {
-    font-size: 1.5rem;
-  }
-
-  .prose h4 {
-    font-size: 1.25rem;
-  }
+/* Links: underlined, always. Colour alone never says "link" (WCAG 1.4.1) */
+.prose a {
+  color: var(--color-indigo);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
-
-.prose h2 + p,
-.prose h3 + p,
-.prose h4 + p {
-  margin-top: 0 !important;
+.prose a:hover {
+  color: var(--color-brick-dark);
+  text-decoration-thickness: 4px;
+}
+.prose a:focus-visible {
+  outline: 3px solid var(--color-indigo);
+  outline-offset: 2px;
 }
 
 .prose ul,
 .prose ol {
-  margin-top: 1rem !important;
-  margin-bottom: 1.5rem !important;
-  padding-left: 1.625rem !important;
+  padding-left: 1.4em;
 }
-
+.prose ul {
+  list-style: square;
+}
+.prose ol {
+  list-style: decimal;
+}
 .prose li {
-  margin-bottom: 0.75rem !important;
-  line-height: 1.7 !important;
+  margin-bottom: 8px;
+  padding-left: 0.2em;
 }
-
-.prose p + ul,
-.prose p + ol {
-  margin-top: 1.5rem !important;
+.prose li::marker {
+  color: var(--color-brick-dark);
+  font-weight: 700;
 }
-
-.prose pre {
-  margin-top: 1.5rem !important;
-  margin-bottom: 1.5rem !important;
-  padding: 1.25rem !important;
+.prose li > ul,
+.prose li > ol {
+  margin-top: 8px;
 }
 
 .prose blockquote {
-  margin-top: 1.5rem !important;
-  margin-bottom: 1.5rem !important;
-  padding-left: 1.25rem !important;
+  margin-inline: 0;
+  padding: 4px 0 4px 20px;
+  border-left: 6px solid var(--color-ochre);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 90%;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.3;
+  color: var(--color-indigo);
+}
+.prose blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 .prose img {
-  margin-top: 2rem !important;
-  margin-bottom: 2rem !important;
-  border-radius: 0.5rem !important;
-  max-width: 100% !important;
-  height: auto !important;
-  display: block !important;
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 3px solid var(--color-indigo);
 }
-
-.prose p + img,
-.prose img + p {
-  margin-top: 2rem !important;
-}
-
-.prose h2 + img,
-.prose h3 + img {
-  margin-top: 1.5rem !important;
-}
-
 .prose hr {
-  margin-top: 3rem !important;
-  margin-bottom: 3rem !important;
-  border: none !important;
-  border-top: 1px solid var(--color-border-default) !important;
+  max-width: none;
+  margin-block: 48px;
+  border: 0;
+  border-top: 3px solid var(--color-indigo);
+}
+
+/* Code. Inline: a word in DM Mono on cream. */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 2px 6px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-indigo);
+  overflow-wrap: anywhere;
+}
+
+/* Blocks: printed in the poster's inks on cream (src/design/shikiTheme.mjs: three colours, all
+   above 4.5:1 on cream). A block wider than the column scrolls by itself. */
+pre.astro-code {
+  position: relative;
+  margin-block: 32px;
+  padding: 20px 20px 20px 60px;
+  border: 3px solid var(--color-indigo);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+pre.astro-code:focus-visible {
+  outline: 3px solid var(--color-indigo);
+  outline-offset: 3px;
+}
+pre.astro-code code {
+  display: block;
+  font: inherit;
+  counter-reset: line;
+  white-space: pre;
+}
+/* Line numbers, in the margin. Part of the line itself, so an empty line keeps its number in
+   place. inline-block, not block: the lines are already separated by line breaks */
+pre.astro-code code .line {
+  counter-increment: line;
+  display: inline-block;
+  min-width: 100%;
+}
+pre.astro-code code .line::before {
+  content: counter(line);
+  display: inline-block;
+  width: 44px;
+  margin-left: -60px;
+  margin-right: 16px;
+  text-align: right;
+  font-style: normal;
+  color: var(--color-indigo);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+/* In an article, each block has a bar with a "copy the code" button (scripts/codeCopy.ts). The
+   bar is the block's own top border, so the page is laid out before the script runs. Without
+   JavaScript there is no button, and no bar. */
+html:not(.no-js) [data-code-copy] pre.astro-code {
+  border-top-width: 44px;
+}
+.code-block {
+  position: relative;
+  margin-block: 32px;
+}
+.code-block > pre.astro-code {
+  margin: 0;
+}
+.code-copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  height: 44px;
+  padding-inline: 16px;
+  background: var(--color-indigo);
+  color: var(--color-sand);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.code-copy > span {
+  grid-area: 1 / 1;
+  text-align: right;
+}
+.code-copy > span + span,
+.code-copy.is-copied > span:first-child {
+  opacity: 0;
+}
+.code-copy.is-copied > span + span {
+  opacity: 1;
+  color: var(--color-ochre);
+}
+.code-copy:hover > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+/* Ochre on indigo, 6.9:1, inside the bar */
+.code-copy:focus-visible {
+  outline: 3px solid var(--color-ochre);
+  outline-offset: -5px;
 }

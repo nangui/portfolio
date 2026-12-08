@@ -20,6 +20,7 @@ poster_en:
   order: 3
 demoUrl: "https://djoubo.eu"
 image: "/images/projects/djoubo-landing.png"
+imageAlts_en: ["Djoubo home page: three-step booking form with departure, destination, date and time"]
 ---
 
 ## Context

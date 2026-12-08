@@ -20,6 +20,7 @@ poster_en:
   order: 5
 demoUrl: "https://boutique.orange.sn"
 image: "/images/projects/orange-landing.png"
+imageAlts_en: ["Home page of the Orange Sénégal online shop: promotional banner, phone brands, search by category and products on offer"]
 ---
 
 ## Context
