@@ -115,15 +115,15 @@ export const offerCopy: OfferCopy = {
     schedule: {
       title: 'Paiement en trois fois',
       items: [
-        { amount: '2 250 $', text: 'à la signature' },
-        { amount: '3 000 $', text: 'à la validation du cadrage (J7)' },
-        { amount: '2 250 $', text: 'à la mise en production (J21)' },
+        { amount: '2 250 $', text: 'à la signature' },
+        { amount: '3 000 $', text: 'à la validation du cadrage (J7)' },
+        { amount: '2 250 $', text: 'à la mise en production (J21)' },
       ],
     },
     more: [
       {
         title: 'Le cadrage seul (semaine 1)',
-        text: '1 500 $, déduits du prix si vous continuez.',
+        text: '1 500 $, déduits du prix si vous continuez.',
       },
       {
         title: 'Un périmètre fixe protège le prix',
@@ -166,7 +166,7 @@ export const offerCopy: OfferCopy = {
       {
         question: 'Combien ça coûte ?',
         answer:
-          'À partir de 7 500 $ pour le MVP en 21 jours, payés en trois fois : à la signature, au jour 7 et au jour 21. Le prix final est fixé au cadrage, selon le périmètre. Les autres missions sont sur devis.',
+          'À partir de 7 500 $ pour le MVP en 21 jours, payés en trois fois : à la signature, au jour 7 et au jour 21. Le prix final est fixé au cadrage, selon le périmètre. Les autres missions sont sur devis.',
       },
       {
         question: 'Que se passe-t-il avant le jour 1 ?',

@@ -49,7 +49,9 @@ test('« Projet au forfait » is gone, and the only price is the approved one, i
   // Every amount printed is one of the approved grid
   const amounts = [...main.matchAll(/(\d[\d\u202f\u00a0 ]*)\u00a0\$/g)].map((m) => m[1]);
   expect(amounts.length).toBeGreaterThanOrEqual(7);
-  expect(new Set(amounts)).toEqual(new Set(['7\u202f500', '2\u202f250', '3\u202f000', '1\u202f500']));
+  expect(new Set(amounts)).toEqual(new Set(['7\u00a0500', '2\u00a0250', '3\u00a0000', '1\u00a0500']));
+  // Thousands are set off with an ordinary no-break space (U+00A0), never the narrow one (U+202F)
+  expect(html).not.toContain('\u202f');
   expect(main).not.toMatch(/\$\s?\d/);
   // « Sur devis »: the three other offers, and the answer about the cost
   expect(text(main).match(/sur devis/gi)).toHaveLength(4);
@@ -57,7 +59,7 @@ test('« Projet au forfait » is gone, and the only price is the approved one, i
 
 test('the header says the price above the booking button', () => {
   const header = main.slice(main.indexOf('id="offre-titre"'), main.indexOf('id="pour-qui"'));
-  const price = header.indexOf('>À partir de 7\u202f500\u00a0$</p>');
+  const price = header.indexOf('>À partir de 7\u00a0500\u00a0$</p>');
   expect(price).toBeGreaterThan(0);
   expect(price).toBeLessThan(header.indexOf('class="btn'));
 });
@@ -67,13 +69,13 @@ test('the price block: the figure, three payments, the scoping alone and the fix
   expect(at.every((index) => index > 0)).toBe(true);
   expect([...at].sort((a, b) => a - b)).toEqual(at);
   const block = plain(main.slice(at[1], at[2]));
-  expect(block).toContain('À partir de 7\u202f500\u00a0$');
+  expect(block).toContain('À partir de 7\u00a0500\u00a0$');
   expect(block).toContain('Paiement en trois fois');
   for (const line of [
-    '2\u202f250\u00a0$ à la signature',
-    '3\u202f000\u00a0$ à la validation du cadrage (J7)',
-    '2\u202f250\u00a0$ à la mise en production (J21)',
-    '1\u202f500\u00a0$, déduits du prix si vous continuez',
+    '2\u00a0250\u00a0$ à la signature',
+    '3\u00a0000\u00a0$ à la validation du cadrage (J7)',
+    '2\u00a0250\u00a0$ à la mise en production (J21)',
+    '1\u00a0500\u00a0$, déduits du prix si vous continuez',
   ]) expect(block).toContain(line);
   expect(block).toMatch(/périmètre validé au jour 7 est chiffré à part, ou passe en phase 2/);
   // The three payments are an ordered list
@@ -83,7 +85,7 @@ test('the price block: the figure, three payments, the scoping alone and the fix
 test('« Combien ça coûte ? » gives the price, the three payments and the quote for the rest', () => {
   const item = main.match(/<details[^>]*>(?:(?!<\/details>)[\s\S])*Combien ça coûte[\s\S]*?<\/details>/)![0];
   const answer = plain(item);
-  expect(answer).toContain('À partir de 7\u202f500\u00a0$ pour le MVP en 21 jours');
+  expect(answer).toContain('À partir de 7\u00a0500\u00a0$ pour le MVP en 21 jours');
   expect(answer).toMatch(/trois fois/);
   expect(answer).toMatch(/fixé au cadrage/);
   expect(answer).toMatch(/sur devis/);

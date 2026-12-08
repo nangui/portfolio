@@ -436,14 +436,14 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     offers: {
       eyebrow: 'Quatre façons de commencer',
       title: 'Travailler ensemble',
-      intro: 'Le MVP en 21 jours démarre à 7 500 $ ; les autres missions sont chiffrées après un premier appel.',
+      intro: 'Le MVP en 21 jours démarre à 7 500 $ ; les autres missions sont chiffrées après un premier appel.',
       mainBadge: 'Offre phare',
       details: "Le détail de l'offre",
       items: [
         {
           title: 'MVP SaaS en 21 jours',
           text: 'Un cadrage que vous validez, puis un produit mis en production au jour 21. Le code, les comptes et la documentation sont à votre nom.',
-          price: 'À partir de 7 500 $',
+          price: 'À partir de 7 500 $',
         },
         {
           title: 'Mission longue',

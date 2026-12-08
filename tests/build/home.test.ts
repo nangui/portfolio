@@ -118,7 +118,7 @@ test.each(['fr', 'en'])('%s: contact has a live region for the copy confirmation
 // The price approved on 2026-12-08: French figures with a narrow no-break space in the
 // thousands and a no-break space before the dollar sign, English ones as $7,500.
 test.each([
-  ['fr', 'À partir de 7\u202f500\u00a0$', 'démarre à 7\u202f500\u00a0$', 'Sur devis'],
+  ['fr', 'À partir de 7\u00a0500\u00a0$', 'démarre à 7\u00a0500\u00a0$', 'Sur devis'],
   ['en', 'From $7,500', 'starts at $7,500', 'Quoted on request'],
 ])('%s: the 21-day offer shows its price, the three others are quoted', (locale, price, intro, quoted) => {
   const html = readPage(`${locale}/index.html`);
