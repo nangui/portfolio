@@ -66,10 +66,10 @@ test('the price block: the figure, three payments, the scoping alone and the fix
   const block = text(main.slice(main.indexOf('id="prix"'), main.indexOf('id="limites"')));
   for (const line of [
     'From $7,500',
-    'Paid in three instalments',
+    'Paid in three installments',
     '$2,250 on signing',
-    '$3,000 when you approve the scoping (D7)',
-    '$2,250 at go-live (D21)',
+    '$3,000 when you approve the scoping (day 7)',
+    '$2,250 at go-live (day 21)',
     '$1,500, deducted from the price if you continue.',
     'quoted separately, or moves to phase 2',
   ]) expect(block).toContain(line);
@@ -78,7 +78,7 @@ test('the price block: the figure, three payments, the scoping alone and the fix
 test('“How much does it cost?” mirrors the French answer', () => {
   const item = main.match(/<details[^>]*>(?:(?!<\/details>)[\s\S])*How much does it cost\?[\s\S]*?<\/details>/)![0];
   const answer = text(item);
-  expect(answer).toContain('From $7,500 for the 21-day MVP, paid in three instalments: on signing, on day 7 and on day 21.');
+  expect(answer).toContain('From $7,500 for the 21-day MVP, paid in three installments: on signing, on day 7 and on day 21.');
   expect(answer).toContain('The final price is set at the scoping');
   expect(answer).toContain('quoted on request');
 });

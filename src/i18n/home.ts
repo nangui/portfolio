@@ -812,7 +812,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       github: 'GitHub',
       about: {
         title: 'About',
-        text: "Senior engineer and tech lead, I have been building web and mobile products since 2016: notably at Orange Senegal, then for Gebeya, Socium and Djoubo, and in 2026 for the Institut Pasteur de Dakar, where I built the forms service of a national health surveillance programme. Based in Dakar, I work remotely.",
+        text: "Senior engineer and tech lead, I have been building web and mobile products since 2016: notably at Orange Senegal, then for Gebeya, Socium and Djoubo, and in 2026 for the Institut Pasteur de Dakar, where I built the forms service of a national health surveillance program. Based in Dakar, I work remotely.",
       },
     },
     seo: {

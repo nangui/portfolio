@@ -120,12 +120,14 @@ const firstNumber = othersOnly ? 1 : 2;
   .offer {
     position: relative;
     padding: var(--sp-card);
+    /* The titles size to the card: « Accompagnement d'équipe » is one long word in capitals */
+    container-type: inline-size;
   }
   .offer h3 {
     font-family: var(--font-display);
     font-weight: 900;
     font-stretch: 74%;
-    font-size: clamp(28px, 2.7vw, 40px);
+    font-size: clamp(28px, min(2.7vw, 11cqi), 40px);
     line-height: 0.95;
     text-transform: uppercase;
     margin: 14px 0 12px;

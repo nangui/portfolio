@@ -263,11 +263,11 @@ export const offerCopy: Record<Locale, OfferCopy> = {
       title: 'The price',
       note: 'The final price is set at the scoping, depending on the scope.',
       schedule: {
-        title: 'Paid in three instalments',
+        title: 'Paid in three installments',
         items: [
           { amount: '$2,250', text: 'on signing' },
-          { amount: '$3,000', text: 'when you approve the scoping (D7)' },
-          { amount: '$2,250', text: 'at go-live (D21)' },
+          { amount: '$3,000', text: 'when you approve the scoping (day 7)' },
+          { amount: '$2,250', text: 'at go-live (day 21)' },
         ],
       },
       more: [
@@ -316,7 +316,7 @@ export const offerCopy: Record<Locale, OfferCopy> = {
         {
           question: 'How much does it cost?',
           answer:
-            'From $7,500 for the 21-day MVP, paid in three instalments: on signing, on day 7 and on day 21. The final price is set at the scoping, depending on the scope. The other engagements are quoted on request.',
+            'From $7,500 for the 21-day MVP, paid in three installments: on signing, on day 7 and on day 21. The final price is set at the scoping, depending on the scope. The other engagements are quoted on request.',
         },
         {
           question: 'What happens before day 1?',

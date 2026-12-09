@@ -2,8 +2,8 @@
 slug: "institut-pasteur-dakar-en"
 title_fr: "Institut Pasteur de Dakar - Plateforme de surveillance épidémiologique"
 title_en: "Institut Pasteur de Dakar - Epidemiological Surveillance Platform"
-description_fr: "Conception et remplacement progressif du service de formulaires d'un programme national de surveillance sanitaire, en service au Sénégal et prêt pour les autres pays où la plateforme est déployée."
-description_en: "Design and progressive replacement of the forms service of a national health surveillance programme, in service in Senegal and ready for the other countries where the platform is deployed."
+description_fr: "Conception et remplacement progressif du service de formulaires d'un program national de surveillance sanitaire, en service au Sénégal et prêt pour les autres pays où la plateforme est déployée."
+description_en: "Design and progressive replacement of the forms service of a national health surveillance program, in service in Senegal and ready for the other countries where the platform is deployed."
 stack: ["NestJS", "Angular", "TypeScript", "PostgreSQL", "Docker"]
 featured: true
 role_fr: "Ingénieur logiciel full-stack - Consultant"
@@ -77,7 +77,7 @@ decisions_en:
   - title: "Declaring the sample circuit in the form schema"
     text: "The alternative, a list of types maintained in the backend, would have preserved exactly the coupling we were trying to remove. The success criterion was that a new form should no longer require a developer."
   - title: "Writing a custom rendering engine on the field side"
-    text: "Rather than keeping the existing dependency. Roughly 4,400 lines to maintain, against full control of offline behaviour, per-step validation, and prefilling — precisely what real-world use depended on."
+    text: "Rather than keeping the existing dependency. Roughly 4,400 lines to maintain, against full control of offline behavior, per-step validation, and prefilling — precisely what real-world use depended on."
   - title: "Extracting components before duplicating them"
     text: "Three applications, one versioned and published library: a fix made once benefits all three, and visual drift never sets in."
 deliveries_en:
@@ -100,7 +100,7 @@ proof_en:
 
 ## Context
 
-Institut Pasteur de Dakar is one of West Africa's leading public health institutions, and runs health surveillance programmes.
+Institut Pasteur de Dakar is one of West Africa's leading public health institutions, and runs health surveillance programs.
 
 In practice: health workers enter epidemiological forms in the field, some of them with samples. At the laboratory, specimens are linked to a form. Both applications send their data to the forms service, which processes it and then forwards it to the biobank.
 
