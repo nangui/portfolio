@@ -143,7 +143,7 @@ export type HomeCopy = {
     title: string;
     intro: string;
     mainBadge: string;
-    /** Link to the offer page (French only) */
+    /** Link to the offer page */
     details: string;
     /** `price`: the 21-day MVP shows its starting price (approved 2026-12-08), the others are quoted */
     items: { title: string; text: string; price: string }[];
@@ -767,7 +767,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
       title: 'Work together',
       intro: 'The 21-day MVP starts at $7,500; the other engagements are quoted after a first call.',
       mainBadge: 'Flagship offer',
-      details: 'Offer details (in French)',
+      details: 'Offer details',
       items: [
         {
           title: 'SaaS MVP in 21 days',

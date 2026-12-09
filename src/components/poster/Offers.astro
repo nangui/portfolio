@@ -4,9 +4,8 @@
  * price of the 21 days (approved 2026-12-08); the three others are quoted. HTML and CSS only.
  * Colours: cream on brick-dark, indigo on sand, sand on indigo (ochre only for large text).
  */
-import { offerLocale, type Locale } from '@i18n/config';
+import { offerPath, type Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
-import { formatPath } from '@i18n/utils';
 import { bookingHref } from '../../config/site';
 import WovenBand from './WovenBand.astro';
 
@@ -20,8 +19,6 @@ const { offers, cta } = homeCopy[locale];
 const [main, ...others] = offers.items;
 const head = othersOnly ?? { id: 'offres', eyebrow: offers.eyebrow, title: offers.title, intro: offers.intro };
 const firstNumber = othersOnly ? 1 : 2;
-const offerHref = formatPath('/offre', offerLocale);
-const offerHreflang = locale === offerLocale ? undefined : offerLocale;
 ---
 
 <section class="offers" id={head.id} aria-labelledby="offers-title">
@@ -49,7 +46,7 @@ const offerHreflang = locale === offerLocale ? undefined : offerLocale;
               <a class="btn btn--primary" href={bookingHref(locale)} data-magnetic>
                 {cta.book} <span class="arr" aria-hidden="true">→</span>
               </a>
-              <a class="details" href={offerHref} hreflang={offerHreflang}>{offers.details}</a>
+              <a class="details" href={offerPath(locale)}>{offers.details}</a>
             </div>
           </article>
         )

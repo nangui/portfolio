@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { blogLocale, offerLocale } from '@i18n/config';
+import { blogLocale, offerPath } from '@i18n/config';
 
 const locales = ['fr', 'en'] as const;
 
@@ -15,10 +15,10 @@ export const GET: APIRoute = async ({ site }) => {
 
   locales.forEach((locale) => {
     urls.add(`/${locale}`);
+    urls.add(offerPath(locale));
   });
 
-  // The blog and the offer page are French only: their English URLs are redirects
-  urls.add(`/${offerLocale}/offre`);
+  // The blog is French only: its English URLs are redirects
   urls.add(`/${blogLocale}/blog`);
   blogPosts.forEach((post) => {
     const slug = post.data.slug || post.id.replace(/\.(md|mdx)$/, '');

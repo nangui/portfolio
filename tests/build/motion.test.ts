@@ -135,8 +135,8 @@ for (const locale of ['fr', 'en'] as const) {
   });
 }
 
-test('the offer page does not load the motion script, and is rendered in one go', () => {
-  expect(readPage('fr/offre/index.html')).not.toContain('classList.add("render-later")');
-  expect(readPage('fr/offre/index.html')).not.toContain("classList.add('render-later')");
-  expect(readPage('fr/offre/index.html')).not.toMatch(/src="\/_astro\/index\.astro/);
+test.each(['fr/offre/index.html', 'en/offer/index.html'])('%s does not load the motion script, and is rendered in one go', (file) => {
+  expect(readPage(file)).not.toContain('classList.add("render-later")');
+  expect(readPage(file)).not.toContain("classList.add('render-later')");
+  expect(readPage(file)).not.toMatch(/src="\/_astro\/index\.astro/);
 });

@@ -2,6 +2,8 @@ import { expect, test } from 'vitest';
 import { readPage } from './helpers';
 
 const BOOKING_URL = 'https://cal.com/adonai-nangui/appel-decouverte-30-min';
+/** The offer page has its own path in each language */
+const OFFER_PATHS: Record<string, string> = { fr: '/fr/offre', en: '/en/offer' };
 
 for (const locale of ['fr', 'en'] as const) {
   const html = readPage(`${locale}/index.html`);
@@ -111,7 +113,8 @@ test.each(['fr', 'en'])('%s: the nav reaches every home section, the offer and t
   expect(nav).not.toContain('href="#contact"');
   expect(nav.split(`href="${BOOKING_URL}"`)).toHaveLength(3);
   expect(nav).not.toContain('href="mailto:');
-  expect(nav).toContain('href="/fr/offre"');
+  expect(nav).toContain(`href="${OFFER_PATHS[locale]}"`);
+  expect(nav).not.toContain(`href="${OFFER_PATHS[locale === 'fr' ? 'en' : 'fr']}"`);
   expect(nav).toContain('href="/fr/blog"');
   expect(nav).toContain(`href="/${locale === 'fr' ? 'en' : 'fr'}"`);
 });
@@ -132,7 +135,9 @@ test.each([
 ])('%s: the 21-day offer shows its price, the three others are quoted', (locale, price, intro, quoted) => {
   const html = readPage(`${locale}/index.html`);
   const offers = html.slice(html.indexOf('id="offres"'), html.indexOf('id="labo"'));
-  expect(offers).toContain('href="/fr/offre"');
+  // The link to the details of the offer stays in the language of the page
+  expect(offers).toMatch(new RegExp(`<a class="details"[^>]*href="${OFFER_PATHS[locale]}"(?![^>]*hreflang)[^>]*>${locale === 'fr' ? 'Le détail de l(\'|&#39;)offre' : 'Offer details'}</a>`));
+  expect(offers).not.toContain('in French');
   const flagship = offers.match(/<article class="offer offer--main[\s\S]*?<\/article>/)![0];
   expect(flagship).toContain(`<p class="price"`);
   expect(flagship).toContain(`>${price}</p>`);
@@ -216,7 +221,7 @@ test.each([
 ])('%s: the nav tells the offer page from the offers section', (locale, page, section) => {
   const html = readPage(`${locale}/index.html`);
   const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
-  expect(nav).toMatch(new RegExp(`<a href="/fr/offre"[^>]*>\\s*${page}`));
+  expect(nav).toMatch(new RegExp(`<a href="${OFFER_PATHS[locale]}"(?![^>]*hreflang)[^>]*>\\s*${page}\\s*</a>`));
   expect(nav).toMatch(new RegExp(`<a href="#offres"[^>]*>${section}</a>`));
   expect(html).toMatch(new RegExp(`<h2 id="offers-title"[^>]*>${section}</h2>`));
 });
@@ -307,7 +312,7 @@ test.each(['fr', 'en'])('%s: a figure that counts up is hidden from screen reade
   expect(/<span class="sr-only"[^>]*>13 [^<]+<\/span>/.test(work)).toBe(true);
 });
 
-test.each(['fr/index.html', 'en/index.html', 'fr/offre/index.html', '404.html', 'fr/projects/orange/index.html'])(
+test.each(['fr/index.html', 'en/index.html', 'fr/offre/index.html', 'en/offer/index.html', '404.html', 'fr/projects/orange/index.html'])(
   '%s: every link to a section of the home page finds its section',
   (page) => {
     const html = readPage(page);

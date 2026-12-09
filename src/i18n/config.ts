@@ -26,10 +26,14 @@ export const localeCodes: Record<Locale, string> = {
 export const blogLocale: Locale = 'fr';
 
 /**
- * The offer page targets French-speaking direct clients: it exists under /fr/offre only, and
- * /en/offre redirects there.
+ * The offer page exists in both languages, under a path in the language of the page:
+ * /fr/offre and /en/offer (/en/offre redirects to the second).
  */
-export const offerLocale: Locale = 'fr';
+export const offerSlugs: Record<Locale, string> = { fr: 'offre', en: 'offer' };
+
+export function offerPath(locale: Locale): string {
+  return `/${locale}/${offerSlugs[locale]}`;
+}
 
 /**
  * Check if a string is a valid locale

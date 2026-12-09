@@ -45,6 +45,7 @@ test.each([
   ['fr/index.html', '/images/og/site-fr.jpg'],
   ['en/index.html', '/images/og/site-en.jpg'],
   ['fr/offre/index.html', '/images/og/offre-fr.jpg'],
+  ['en/offer/index.html', '/images/og/offre-en.jpg'],
   ['fr/blog/index.html', '/images/og/site-fr.jpg'],
   ['404.html', '/images/og/site-fr.jpg'],
 ])('%s shares %s, a 1200 x 630 JPEG of 200 KB at most', async (file, image) => {
