@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright';
 import { launch, open, scrollThrough } from './browser';
-import { HOME_PAGES, OFFER_PAGE } from './pages';
+import { HOME_PAGES, OFFER_PAGES } from './pages';
 
 // The reading measure: running text is set at about 65 characters a line (poster.css, --measure).
 // Material Design asks for 40 to 60, WCAG 1.4.8 for no more than 80: past 75, the test fails.
@@ -27,7 +27,7 @@ const PROJECTS = globSync('src/content/projects/*.md').map((file) => {
   return `/${locale}/projects/${slug}`;
 });
 const ARTICLES = globSync('src/content/blog/*.md').map((file) => `/fr/blog/${basename(file, '.md')}`);
-const PAGES = [...PROJECTS, ...ARTICLES, OFFER_PAGE, ...HOME_PAGES].sort();
+const PAGES = [...PROJECTS, ...ARTICLES, ...OFFER_PAGES, ...HOME_PAGES].sort();
 
 test('every case study and every article is on the list', () => {
   expect(PROJECTS.length).toBeGreaterThanOrEqual(12);
