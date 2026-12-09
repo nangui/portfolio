@@ -1,6 +1,7 @@
 ---
 /**
- * The offer page, « MVP SaaS en 21 jours », in the poster style of the home page. Nine
+ * The offer page, « MVP SaaS en 21 jours », in the poster style of the home page: one file for
+ * /fr/offre and /en/offer, the last segment being the word for "offer" in the language. Nine
  * sections, in the order approved on 2026-12-08: header, who it is for, the 21 days, what you
  * receive (and, under it, the price), what is not included, the other offers, the proof, the questions, contact.
  * HTML and CSS only; the motion layer is the home page's and the page is whole without it.
@@ -15,19 +16,18 @@ import PosterMotion from '@components/poster/PosterMotion.astro';
 import PosterSun from '@components/poster/PosterSun.astro';
 import Work from '@components/poster/Work.astro';
 import WovenBand from '@components/poster/WovenBand.astro';
-import { offerLocale } from '@i18n/config';
+import { locales, offerPath, offerSlugs, type Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
-import { offerCopy as copy, offerPrice } from '@i18n/offer';
+import { offerCopy, offerPrice } from '@i18n/offer';
 import { bookingHref, projectMailHref } from '../../config/site';
 
 export async function getStaticPaths() {
-  return [
-    // Written for French-speaking direct clients; /offre and /en/offre redirect here
-    { params: { locale: offerLocale } },
-  ];
+  // /fr/offre and /en/offer; /offre and /en/offre are redirects (astro.config.mjs)
+  return locales.map((locale) => ({ params: { locale, offer: offerSlugs[locale] } }));
 }
 
-const locale = offerLocale;
+const locale = Astro.params.locale as Locale;
+const copy = offerCopy[locale];
 const home = homeCopy[locale];
 const days = home.days;
 
@@ -37,13 +37,14 @@ const summary = copy.days.labels.map((label, index) => ({ label, ...home.hero.fo
 const received = [copy.received.product, ...days.owned.items];
 // The flagship is the first of the home page's offers: its title and its price are said once
 const flagship = home.offers.items[0];
-const pageUrl = new URL(`/${locale}/offre`, Astro.site).href;
+const pageUrl = new URL(offerPath(locale), Astro.site).href;
 const service = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: flagship.title,
   description: copy.seo.description,
   url: pageUrl,
+  inLanguage: locale,
   provider: { '@type': 'Person', name: 'Adonai Nangui', url: new URL('/', Astro.site).href },
   offers: {
     '@type': 'Offer',
@@ -64,9 +65,8 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
   title={copy.seo.title}
   description={copy.seo.description}
   locale={locale}
-  alternates={false}
   keywords={copy.seo.keywords}
-  ogImage="/images/og/offre-fr.jpg"
+  ogImage={copy.ogImage}
   displayPreload={[900]}
 >
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(service)} />
@@ -544,11 +544,15 @@ const ticks = Array.from({ length: 21 }, (_, index) => index + 1);
     font-family: var(--font-display);
     font-weight: 900;
     font-stretch: 72%;
-    /* Capped by the card so that "COMPTES" and "PRODUIT" fit (4.4em in Archivo 900 at 72%) */
-    font-size: min(clamp(34px, 3.6vw, 52px), calc(100cqi / 4.4));
+    /* Capped by the card so that the longest word fits, in Archivo 900 at 72%: "COMPTES" is
+       4.13em wide (cap at 4.4), "ACCOUNTS" 4.65em (cap at 4.95) */
+    font-size: min(clamp(34px, 3.6vw, 52px), calc(100cqi / var(--rec-fit, 4.4)));
     line-height: 0.9;
     text-transform: uppercase;
     margin-bottom: var(--sp-stack-m);
+  }
+  .rec-list:lang(en) {
+    --rec-fit: 4.95;
   }
   .rec-list p {
     font-size: 16px;

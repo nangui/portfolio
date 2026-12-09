@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from 'playwright';
 import { launch, open, scrollThrough } from './browser';
-import { HOME_PAGES, OFFER_PAGE, POSTER_PAGES } from './pages';
+import { HOME_PAGES, OFFER_PAGES, POSTER_PAGES } from './pages';
 
 // What axe cannot see: where focus goes, what user text spacing cuts off, what never stops moving.
 
@@ -199,7 +199,7 @@ describe.each(HOME_PAGES)('%s: the first screen', (path) => {
   });
 });
 
-describe(`${OFFER_PAGE}: the questions`, () => {
+describe.each(OFFER_PAGES)('%s: the questions', (OFFER_PAGE) => {
   test.each([DESKTOP, PHONE])('open and close with the keyboard, with a visible focus, at $width', async (viewport) => {
     const { ctx, page } = await open(browser, OFFER_PAGE, viewport);
     try {

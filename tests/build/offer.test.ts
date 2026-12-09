@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { readPage } from './helpers';
 
-// The offer page, « MVP SaaS en 21 jours »: /fr/offre only (/en/offre redirects to it).
+// The offer page, « MVP SaaS en 21 jours », in French: /fr/offre. Its English twin, /en/offer,
+// is in offer-en.test.ts.
 
 const html = readPage('fr/offre/index.html');
 const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
@@ -100,6 +101,7 @@ test('structured data: a Service whose offer starts at 7500 USD', () => {
   expect(service['@context']).toBe('https://schema.org');
   expect(service.name).toBe('MVP SaaS en 21 jours');
   expect(service.url).toBe('https://adonainangui.dev/fr/offre');
+  expect(service.inLanguage).toBe('fr');
   expect(service.provider).toMatchObject({ '@type': 'Person', name: 'Adonai Nangui' });
   expect(service.offers['@type']).toBe('Offer');
   expect(service.offers.priceSpecification).toEqual({ '@type': 'PriceSpecification', minPrice: 7500, priceCurrency: 'USD' });
@@ -157,8 +159,11 @@ test('nothing is left of the old page’s utility classes', () => {
   expect(old).toEqual([]);
 });
 
-test('French only: no alternate language, and the page is indexed', () => {
-  expect(html).not.toMatch(/rel="alternate" hreflang/);
+test('in French, indexed, and paired with the English page', () => {
   expect(html).toMatch(/<html lang="fr"/);
   expect(html).toContain('<link rel="canonical" href="https://adonainangui.dev/fr/offre"');
+  expect(html).toContain('<link rel="alternate" hreflang="fr" href="https://adonainangui.dev/fr/offre"');
+  expect(html).toContain('<link rel="alternate" hreflang="en" href="https://adonainangui.dev/en/offer"');
+  expect(html).not.toContain('https://adonainangui.dev/en/offre');
+  expect(html).toMatch(/<meta name="robots" content="index, follow/);
 });

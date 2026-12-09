@@ -50,6 +50,8 @@ const htmlLang = locale === 'fr' ? 'fr' : 'en';
 const ogLocale = locale === 'fr' ? 'fr_FR' : 'en_US';
 const skipToContent = getTranslation('common', 'skipToContent', locale);
 const siteUrl = String(Astro.site || 'https://adonainangui.dev').replace(/\/$/, '');
+// x-default: the French version of this same page (the default locale), never another page
+const xDefaultUrl = alternateUrls.find(({ lang }) => lang === 'fr')?.url ?? `${siteUrl}/fr`;
 
 // Aligned on the home page promise (homeCopy.seo): the freelance offer, then the fields
 const baseKeywords: Record<Locale, string[]> = {
@@ -161,7 +163,7 @@ const ogImageType = getImageType(resolvedOgImage);
     {showAlternates && alternateUrls.map(({ lang, url }) => (
       <link rel="alternate" hreflang={lang} href={url} />
     ))}
-    {showAlternates && <link rel="alternate" hreflang="x-default" href={`${siteUrl}/fr`} />}
+    {showAlternates && <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />}
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />

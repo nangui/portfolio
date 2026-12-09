@@ -106,9 +106,9 @@ export default defineConfig({
   redirects: {
     '/': '/fr',
     '/blog': '/fr/blog',
-    // The offer page is French only
+    // The offer page: /fr/offre and /en/offer
     '/offre': '/fr/offre',
-    '/en/offre': '/fr/offre',
+    '/en/offre': '/en/offer',
     ...legacyProjectRedirects,
     ...legacyBlogRedirects,
     ...englishBlogRedirects,

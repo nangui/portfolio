@@ -6,7 +6,7 @@
  * page behind is inert, Tab stays in the menu, Escape closes it from anywhere and gives the
  * focus back to the button.
  */
-import { blogLocale, defaultLocale, localeCodes, localeLabels, locales, offerLocale, type Locale } from '@i18n/config';
+import { blogLocale, defaultLocale, localeCodes, localeLabels, locales, offerPath, type Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
 import { bookingHref } from '../../config/site';
 import { getTranslation } from '@i18n/translations';
@@ -34,14 +34,14 @@ const sections = [
   { label: copy.lab, href: anchor('labo') },
 ];
 
-const offerHref = formatPath('/offre', offerLocale);
+const offerHref = offerPath(locale);
 const blogHref = formatPath('/blog', blogLocale);
-// Both pages exist in French only: on other languages the link says so
+// The blog exists in French only: on other languages the link says so
 const pages = [
   {
     label: getTranslation('nav', 'offer', locale),
     href: offerHref,
-    hreflang: locale === offerLocale ? undefined : offerLocale,
+    hreflang: undefined,
     current: currentPath === offerHref,
   },
   {

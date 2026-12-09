@@ -20,16 +20,16 @@ export const INNER_PAGES = [...PROJECT_PAGES, BLOG_INDEX, ...ARTICLE_PAGES, NOT_
 export const FIGURE_PAGE = '/figures/duo-tap.html';
 
 /** Pages the gate holds to zero axe violations. */
-export const PAGES = ['/fr', '/en', '/fr/offre', ...INNER_PAGES, FIGURE_PAGE] as const;
+export const PAGES = ['/fr', '/en', '/fr/offre', '/en/offer', ...INNER_PAGES, FIGURE_PAGE] as const;
 
 /** Pages with the poster motion layers, where the keyboard, text-spacing and motion checks run. */
 export const HOME_PAGES = ['/fr', '/en'] as const;
 
-/** The offer page: French only, in the poster style, with the calendar but without the travelling sun. */
-export const OFFER_PAGE = '/fr/offre';
+/** The offer page, in both languages: in the poster style, with the calendar but without the travelling sun. */
+export const OFFER_PAGES = ['/fr/offre', '/en/offer'] as const;
 
 /** Every page in the poster style: the keyboard, text-spacing and rest checks run on each. */
-export const POSTER_PAGES = [...HOME_PAGES, OFFER_PAGE] as const;
+export const POSTER_PAGES = [...HOME_PAGES, ...OFFER_PAGES] as const;
 
 export const VIEWPORTS = [
   { width: 1440, height: 900 },
