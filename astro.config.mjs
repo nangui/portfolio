@@ -26,22 +26,25 @@ const legacyProjectRedirects = Object.fromEntries(
     })
 );
 
-// Legacy unprefixed blog URLs duplicated the localized pages; articles are written in French.
+// Articles exist in French, in English or in both (<slug>.md or <slug>.fr.md, <slug>.en.md).
 const blogDir = new URL('./src/content/blog/', import.meta.url);
+/** @type {Map<string, Set<string>>} slug -> languages */
+const blogLocales = new Map();
+for (const file of readdirSync(blogDir).filter((name) => name.endsWith('.md'))) {
+  const slug = readSlug(blogDir, file) ?? file.replace(/\.md$/, '').replace(/\.(fr|en)$/, '');
+  const locale = readFileSync(new URL(file, blogDir), 'utf8').match(/^locale:\s*["']?(fr|en)["']?\s*$/m)?.[1] ?? 'fr';
+  blogLocales.set(slug, (blogLocales.get(slug) ?? new Set()).add(locale));
+}
+// Legacy unprefixed blog URLs point to the French version, else the English one
 const legacyBlogRedirects = Object.fromEntries(
-  readdirSync(blogDir)
-    .filter((file) => file.endsWith('.md'))
-    .flatMap((file) => {
-      const slug = readSlug(blogDir, file) ?? file.replace(/\.md$/, '');
-      return [[`/blog/${slug}`, `/fr/blog/${slug}`]];
-    })
+  [...blogLocales].map(([slug, langs]) => [`/blog/${slug}`, `/${langs.has('fr') ? 'fr' : 'en'}/blog/${slug}`])
 );
-
-// The blog is written in French only: English blog URLs point to the French articles.
-const englishBlogRedirects = Object.fromEntries([
-  ['/en/blog', '/fr/blog'],
-  ...Object.values(legacyBlogRedirects).map((frenchPath) => [frenchPath.replace(/^\/fr\//, '/en/'), frenchPath]),
-]);
+// An article missing in one language: its URL in that language leads to the existing version
+const missingLanguageRedirects = Object.fromEntries(
+  [...blogLocales].flatMap(([slug, langs]) =>
+    ['fr', 'en'].filter((lang) => !langs.has(lang)).map((lang) => [`/${lang}/blog/${slug}`, `/${lang === 'fr' ? 'en' : 'fr'}/blog/${slug}`])
+  )
+);
 
 // https://astro.build/config
 export default defineConfig({
@@ -111,7 +114,7 @@ export default defineConfig({
     '/en/offre': '/en/offer',
     ...legacyProjectRedirects,
     ...legacyBlogRedirects,
-    ...englishBlogRedirects,
+    ...missingLanguageRedirects,
   },
   markdown: {
     shikiConfig: {

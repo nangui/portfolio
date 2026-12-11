@@ -24,6 +24,8 @@ interface Props {
   noindex?: boolean;
   /** hreflang links to the other languages; off for pages that exist in one language only */
   alternates?: boolean;
+  /** Languages the page exists in, when not all of them: limits the hreflang links and the language switch */
+  available?: readonly Locale[];
   /** Archivo files to preload: 700 for the headings of the article pages, 900 (also used for 800) for the poster type */
   displayPreload?: Array<700 | 900>;
 }
@@ -39,13 +41,14 @@ const {
   modifiedTime,
   noindex = false,
   alternates = true,
+  available,
   displayPreload = [700, 900],
 } = Astro.props;
 
 const showAlternates = alternates && !noindex;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://adonainangui.dev');
-const alternateUrls = getAlternateUrls(Astro.url.pathname, Astro.site ? String(Astro.site) : undefined);
+const alternateUrls = getAlternateUrls(Astro.url.pathname, Astro.site ? String(Astro.site) : undefined, available);
 const htmlLang = locale === 'fr' ? 'fr' : 'en';
 const ogLocale = locale === 'fr' ? 'fr_FR' : 'en_US';
 const skipToContent = getTranslation('common', 'skipToContent', locale);
@@ -231,7 +234,7 @@ const ogImageType = getImageType(resolvedOgImage);
     <a href="#main-content" class="skip-link">{skipToContent}</a>
     {/* What a page lays over itself, outside the main element (the home page's travelling sun) */}
     <slot name="overlay" />
-    <Nav locale={locale} />
+    <Nav locale={locale} available={available} />
     <main id="main-content">
       <slot />
     </main>

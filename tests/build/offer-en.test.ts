@@ -151,9 +151,7 @@ test('structured data: a Service in English whose offer starts at 7500 USD', () 
 test('the language switcher goes from one offer page to the other', () => {
   const switchOf = (page: string, target: string) =>
     [...page.slice(page.indexOf('<nav'), page.indexOf('</nav>')).matchAll(new RegExp(`<a href="([^"]+)" hreflang="${target}"`, 'g'))]
-      .map((m) => m[1])
-      // The blog is French only, and its link says so with the same attribute
-      .filter((href) => !href.includes('/blog'));
+      .map((m) => m[1]);
   // Desktop bar and mobile menu
   expect(switchOf(html, 'fr')).toEqual(['/fr/offre', '/fr/offre']);
   expect(switchOf(html, 'en')).toEqual(['/en/offer', '/en/offer']);

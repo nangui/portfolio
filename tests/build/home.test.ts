@@ -115,7 +115,7 @@ test.each(['fr', 'en'])('%s: the nav reaches every home section, the offer and t
   expect(nav).not.toContain('href="mailto:');
   expect(nav).toContain(`href="${OFFER_PATHS[locale]}"`);
   expect(nav).not.toContain(`href="${OFFER_PATHS[locale === 'fr' ? 'en' : 'fr']}"`);
-  expect(nav).toContain('href="/fr/blog"');
+  expect(nav).toContain(`href="/${locale}/blog"`);
   expect(nav).toContain(`href="/${locale === 'fr' ? 'en' : 'fr'}"`);
 });
 

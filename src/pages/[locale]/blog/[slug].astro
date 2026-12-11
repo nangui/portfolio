@@ -14,77 +14,44 @@ import WovenBand from '@components/poster/WovenBand.astro';
 import { getTranslation } from '@i18n/translations';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { isValidLocale, defaultLocale, blogLocale } from '@i18n/config';
+import { isValidLocale, defaultLocale } from '@i18n/config';
+import { blogListFor, blogLocalesOf, blogSlug } from '@i18n/blog';
 import { formatPath } from '@i18n/utils';
 
 export async function getStaticPaths() {
   const blogPosts = await getCollection('blog');
-  // Articles are written in French only (blogLocale); /en/blog/<slug> redirects here
-  const locales = [blogLocale];
-  
-  // Helper function to get slug from entry
-  const getSlug = (entry: CollectionEntry<'blog'>) => {
-    if (entry.data.slug) return entry.data.slug;
-    const filename = entry.id.split('/').pop() || entry.id;
-    return filename.replace(/\.(md|mdx)$/, '');
-  };
-  
-  // Sort posts by publication date (newest first)
-  const sortedPosts = [...blogPosts].sort((a, b) => {
-    return b.data.pubDate.getTime() - a.data.pubDate.getTime();
+  const refs = blogPosts.map((post) => ({ post, slug: blogSlug(post.id, post.data.slug), locale: post.data.locale, pubDate: post.data.pubDate }));
+  // Each version of an article lives under its own language; previous and next follow the blog of that language
+  return refs.map(({ post, slug, locale }) => {
+    const list = blogListFor(refs, locale);
+    const index = list.findIndex((ref) => ref.post === post);
+    return {
+      params: { locale, slug },
+      props: {
+        post,
+        previous: list[index + 1]?.post ?? null,
+        next: list[index - 1]?.post ?? null,
+        locale,
+        available: blogLocalesOf(refs, slug),
+      },
+    };
   });
-  
-  const paths: Array<{ params: { locale: string; slug: string }; props: any }> = [];
-  
-  sortedPosts.forEach((post: CollectionEntry<'blog'>, index: number) => {
-    const slug = getSlug(post);
-    
-    // Find previous and next posts
-    const previous = index < sortedPosts.length - 1 ? sortedPosts[index + 1] : null;
-    const next = index > 0 ? sortedPosts[index - 1] : null;
-    
-    // Generate paths for each locale
-    locales.forEach((locale) => {
-      paths.push({
-        params: { locale, slug },
-        props: { post, previous, next, locale },
-      });
-    });
-  });
-  
-  return paths;
 }
 
-const { post, previous, next, locale: localeParam } = Astro.props;
+const { post, previous, next, locale: localeParam, available } = Astro.props;
 const locale = isValidLocale(localeParam || '') ? localeParam as 'fr' | 'en' : defaultLocale;
 const { Content, headings } = await render(post);
 
-// Get raw markdown content for reading time calculation
-const getSlug = (entry: CollectionEntry<'blog'>) => {
-  if (entry.data.slug) return entry.data.slug;
-  const filename = entry.id.split('/').pop() || entry.id;
-  return filename.replace(/\.(md|mdx)$/, '');
-};
-
 let rawContent = '';
 try {
-  const slug = getSlug(post);
-  const filePath = join(process.cwd(), 'src', 'content', 'blog', `${slug}.md`);
-  rawContent = readFileSync(filePath, 'utf-8');
-  rawContent = rawContent.replace(/^---[\s\S]*?---\n/, '');
+  rawContent = readFileSync(join(process.cwd(), post.filePath ?? ''), 'utf-8').replace(/^---[\s\S]*?---\n/, '');
 } catch (error) {
   console.warn('Could not read markdown file for reading time:', error);
-  rawContent = '';
 }
 
 // Get current URL for sharing
-const getSlugForUrl = (entry: CollectionEntry<'blog'>) => {
-  if (entry.data.slug) return entry.data.slug;
-  const filename = entry.id.split('/').pop() || entry.id;
-  return filename.replace(/\.(md|mdx)$/, '');
-};
 const siteUrl = String(Astro.site || 'https://adonainangui.dev').replace(/\/$/, '');
-const postSlug = getSlugForUrl(post);
+const postSlug = blogSlug(post.id, post.data.slug);
 const postUrl = `${siteUrl}${formatPath(`/blog/${postSlug}`, locale)}`;
 
 // Get image URL for Open Graph
@@ -96,6 +63,7 @@ const articleKeywords = [...(post.data.tags || []), 'frontend engineering', 'web
 ---
 
 <BlogLayout
+  available={available}
   title={`${post.data.title} - Blog Adonai Nangui`}
   description={post.data.description}
   ogImage={ogImage}

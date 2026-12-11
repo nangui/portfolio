@@ -8,14 +8,12 @@ import BlogLayout from '@layouts/BlogLayout.astro';
 import BlogCard from '@components/blog/BlogCard.astro';
 import WovenBand from '@components/poster/WovenBand.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { isValidLocale, defaultLocale, blogLocale } from '@i18n/config';
+import { isValidLocale, defaultLocale, locales } from '@i18n/config';
+import { blogListFor, blogSlug } from '@i18n/blog';
 import { getTranslation } from '@i18n/translations';
 
 export async function getStaticPaths() {
-  return [
-    // Articles are written in French only (blogLocale); /en/blog redirects here
-    { params: { locale: blogLocale } },
-  ];
+  return locales.map((locale) => ({ params: { locale } }));
 }
 
 interface Props {
@@ -25,8 +23,11 @@ interface Props {
 const { locale: localeParam } = Astro.params;
 const locale = isValidLocale(localeParam || '') ? localeParam as 'fr' | 'en' : defaultLocale;
 
-const blogPosts = (await getCollection('blog'))
-  .sort((a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+// The articles of this language, then the untranslated ones of the other, newest first
+const blogPosts = blogListFor(
+  (await getCollection('blog')).map((post) => ({ post, slug: blogSlug(post.id, post.data.slug), locale: post.data.locale, pubDate: post.data.pubDate })),
+  locale
+).map(({ post }) => post);
 
 const title = getTranslation('blog', 'title', locale);
 const description = getTranslation('blog', 'description', locale);

@@ -26,7 +26,10 @@ const PROJECTS = globSync('src/content/projects/*.md').map((file) => {
   const [slug, locale] = basename(file, '.md').split('.');
   return `/${locale}/projects/${slug}`;
 });
-const ARTICLES = globSync('src/content/blog/*.md').map((file) => `/fr/blog/${basename(file, '.md')}`);
+const ARTICLES = globSync('src/content/blog/*.md').map((file) => {
+  const [slug, locale = 'fr'] = basename(file, '.md').split('.');
+  return `/${locale}/blog/${slug}`;
+});
 const PAGES = [...PROJECTS, ...ARTICLES, ...OFFER_PAGES, ...HOME_PAGES].sort();
 
 test('every case study and every article is on the list', () => {
