@@ -2,8 +2,8 @@
 slug: "duo-fr"
 title_fr: "Kola Duo - Application mobile de budget à deux"
 title_en: "Kola Duo - A Budgeting App for Two"
-description_fr: "Projet personnel : une application mobile où un couple ou un foyer tient son budget ensemble, comme un jeu coopératif. Bêta ouverte sur iPhone, en revue chez Apple pour l'App Store. Conception du produit, application Expo et backend Supabase."
-description_en: "Personal project: a mobile app where a couple or a household keeps its budget together, as a cooperative game. Open beta on iPhone, in review with Apple for the App Store. Product design, Expo app and Supabase backend."
+description_fr: "Projet personnel : une application mobile où un couple ou un foyer tient son budget ensemble, comme un jeu coopératif. Disponible sur l'App Store. Conception du produit, application Expo et backend Supabase."
+description_en: "Personal project: a mobile app where a couple or a household keeps its budget together, as a cooperative game. Available on the App Store. Product design, Expo app and Supabase backend."
 stack: ["React Native", "Expo", "TypeScript", "Reanimated", "Skia", "TanStack Query", "Supabase", "PostgreSQL"]
 featured: false
 role_fr: "Conception et développement - Projet personnel"
@@ -42,7 +42,7 @@ decisions_en:
 
 Kola Duo est un projet personnel : une application mobile pour tenir un budget à deux. Chaque dépense notée fait avancer le foyer, avec une série partagée, des quêtes et une créature qui grandit. La saisie est manuelle et rapide, sans lien bancaire, pour convenir aussi bien au cash et au mobile money qu'aux cartes.
 
-**État du projet.** Bêta ouverte sur iPhone (TestFlight), en revue chez Apple pour la sortie sur l'App Store ; Android ensuite. Site : [koladuo.app](https://koladuo.app).
+**État du projet.** Disponible sur l'[App Store](https://apps.apple.com/app/id6823402560), sur iPhone, en français et en anglais ; Android ensuite. Site : [koladuo.app](https://koladuo.app).
 
 ## Mon rôle
 

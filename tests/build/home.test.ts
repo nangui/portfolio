@@ -183,15 +183,18 @@ test.each(['fr', 'en'])('%s: Kola Duo is a lab card that links to its page and t
   expect(html.indexOf('data-duo')).toBeLessThan(html.indexOf('id="architecture"'));
   expect(line).toContain(`href="/${locale}/projects/duo"`);
   expect(line).toMatch(/<a [^>]*href="https:\/\/koladuo\.app"[^>]*target="_blank"[^>]*rel="noopener"/);
+  expect(line).toMatch(/<a [^>]*href="https:\/\/apps\.apple\.com\/app\/id6823402560"[^>]*target="_blank"[^>]*rel="noopener"/);
+  expect(line).not.toMatch(/bêta|beta|en revue|in review/i);
   expect(line).toContain(locale === 'fr' ? 's’ouvre dans un nouvel onglet' : 'opens in a new tab');
   expect(line).not.toMatch(/(?<!Kola )Duo/);
 });
 
-test.each(['fr', 'en'])('%s: the Kola Duo page carries the name, the status and the site link', (locale) => {
+test.each(['fr', 'en'])('%s: the Kola Duo page carries the name, the App Store link and the site link', (locale) => {
   const html = readPage(`${locale}/projects/duo/index.html`);
   expect(html).toMatch(/<h1[^>]*>\s*Kola Duo/);
   expect(html).toMatch(/<title>Kola Duo - /);
-  expect(html).toContain('TestFlight');
+  expect(html).toContain('href="https://apps.apple.com/app/id6823402560"');
+  expect(html).not.toMatch(/TestFlight|Bêta ouverte|Open beta/);
   expect(html).toContain('href="https://koladuo.app"');
   expect(html).not.toMatch(/Le nom est provisoire|The name is provisional/);
   expect(html).not.toMatch(/(?<!Kola )Duo/);
