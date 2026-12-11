@@ -20,12 +20,6 @@ export const localeCodes: Record<Locale, string> = {
 };
 
 /**
- * Blog articles are written in French only: the blog exists under /fr/blog and every link to it
- * points there, whatever the language of the page.
- */
-export const blogLocale: Locale = 'fr';
-
-/**
  * The offer page exists in both languages, under a path in the language of the page:
  * /fr/offre and /en/offer (/en/offre redirects to the second).
  */

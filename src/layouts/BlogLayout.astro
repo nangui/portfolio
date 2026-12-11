@@ -1,6 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import { defaultLocale, type Locale } from '@i18n/config';
+import { defaultLocale, locales, type Locale } from '@i18n/config';
 
 interface Props {
   title: string;
@@ -11,6 +11,8 @@ interface Props {
   ogType?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
+  /** Languages the page exists in: both for the blog index, one or both for an article */
+  available?: readonly Locale[];
 }
 
 const { 
@@ -22,6 +24,7 @@ const {
   ogType = 'website',
   publishedTime,
   modifiedTime,
+  available = locales,
 } = Astro.props;
 ---
 
@@ -34,7 +37,8 @@ const {
   ogType={ogType}
   publishedTime={publishedTime}
   modifiedTime={modifiedTime}
-  alternates={false}
+  alternates={available.length > 1}
+  available={available}
   displayPreload={[900]}
 >
   <slot />

@@ -4,7 +4,7 @@
  * profiles. Indigo on sand only.
  */
 import WovenBand from '@components/poster/WovenBand.astro';
-import { blogLocale, defaultLocale, offerPath, type Locale } from '@i18n/config';
+import { defaultLocale, offerPath, type Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
 import { getTranslation } from '@i18n/translations';
 import { formatPath } from '@i18n/utils';
@@ -18,11 +18,10 @@ const { locale = defaultLocale } = Astro.props;
 const { lab } = homeCopy[locale];
 const homePath = formatPath('/', locale);
 
-// The blog exists in French only: on other languages the link says so
 const pages = [
-  { label: getTranslation('nav', 'offer', locale), href: offerPath(locale), hreflang: undefined },
-  { label: getTranslation('nav', 'blog', locale), href: formatPath('/blog', blogLocale), hreflang: locale === blogLocale ? undefined : blogLocale },
-  { label: getTranslation('nav', 'contact', locale), href: `${homePath}#contact`, hreflang: undefined },
+  { label: getTranslation('nav', 'offer', locale), href: offerPath(locale) },
+  { label: getTranslation('nav', 'blog', locale), href: formatPath('/blog', locale) },
+  { label: getTranslation('nav', 'contact', locale), href: `${homePath}#contact` },
 ];
 const profiles = [
   { label: getTranslation('footer', 'linkedin', locale), href: site.linkedin },
@@ -44,9 +43,8 @@ const backToTop = getTranslation('footer', 'backToTop', locale);
         {
           pages.map((page) => (
             <li>
-              <a href={page.href} hreflang={page.hreflang}>
+              <a href={page.href}>
                 {page.label}
-                {page.hreflang && ' (FR)'}
               </a>
             </li>
           ))

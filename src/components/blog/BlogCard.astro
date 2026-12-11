@@ -2,6 +2,8 @@
 import type { CollectionEntry } from 'astro:content';
 import { defaultLocale, type Locale } from '@i18n/config';
 import { formatPath } from '@i18n/utils';
+import { blogSlug } from '@i18n/blog';
+import { getTranslation } from '@i18n/translations';
 import OptimizedImage from '@components/ui/OptimizedImage.astro';
 
 interface Props {
@@ -14,15 +16,11 @@ interface Props {
 const { entry, locale = defaultLocale, eager = false } = Astro.props;
 const { title, description, pubDate, tags } = entry.data;
 
-// Get slug from id (filename without extension) or slug property
-// With glob loader, id contains the file path relative to base
-const getSlug = (entry: CollectionEntry<'blog'>): string => {
-  if (entry.data.slug) return entry.data.slug;
-  // Extract filename from id and remove extension
-  const filename = entry.id.split('/').pop() || entry.id;
-  return filename.replace(/\.(md|mdx)$/, '');
-};
-const slug = getSlug(entry);
+const slug = blogSlug(entry.id, entry.data.slug);
+// An article without a version in the page language links to its own language and says so
+const postLocale = entry.data.locale;
+const foreign = postLocale !== locale;
+const lang = foreign ? postLocale : undefined;
 
 // Format date based on locale
 const dateLocale = locale === 'fr' ? 'fr-FR' : 'en-US';
@@ -50,14 +48,17 @@ const dateLocale = locale === 'fr' ? 'fr-FR' : 'en-US';
     </p>
     <h2>
       <a
-        href={formatPath(`/blog/${slug}`, locale)}
+        href={formatPath(`/blog/${slug}`, postLocale)}
+        hreflang={lang}
+        lang={lang}
         data-analytics-event="blog_card_click"
         data-analytics-label={title}
       >
         {title}
       </a>
     </h2>
-    {description && <p class="bc-text">{description}</p>}
+    {foreign && <p class="label bc-lang">{getTranslation('blog', postLocale === 'fr' ? 'inFrench' : 'inEnglish', locale)}</p>}
+    {description && <p class="bc-text" lang={lang}>{description}</p>}
     {
       tags && tags.length > 0 && (
         <ul class="bc-tags">
@@ -93,6 +94,10 @@ const dateLocale = locale === 'fr' ? 'fr-FR' : 'en-US';
   }
   .bc-date {
     color: var(--color-brick-dark);
+  }
+  .bc-lang {
+    margin-top: var(--sp-stack-s);
+    color: var(--color-indigo);
   }
   h2 {
     margin-top: var(--sp-stack-s);

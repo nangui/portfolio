@@ -32,7 +32,8 @@ const links = [
     <nav class="bn" aria-label={getTranslation('blog', 'articleNav', locale)}>
       {links.map(({ entry, label, arrow, side }) =>
         entry ? (
-          <a class={`bn-link bn-link--${side}`} href={formatPath(`/blog/${getSlug(entry)}`, locale)}>
+          <a class={`bn-link bn-link--${side}`} href={formatPath(`/blog/${getSlug(entry)}`, entry.data.locale)}
+            hreflang={entry.data.locale === locale ? undefined : entry.data.locale}>
             <span class="label">
               {side === 'prev' && <span aria-hidden="true">{arrow} </span>}
               {label}

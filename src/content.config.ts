@@ -99,11 +99,15 @@ const projects = defineCollection({
 const blog = defineCollection({
   loader: glob({
     pattern: '**/*.md',
-    base: './src/content/blog'
+    base: './src/content/blog',
+    // The two versions of an article share a slug: the id adds the language when the file names one
+    generateId: ({ entry, data }) => (data.locale ? `${data.slug}.${data.locale}` : String(data.slug ?? entry.replace(/\.md$/, ''))),
   }),
   schema: z.object({
     title: z.string(),
     slug: z.string(),
+    // Language of this version; both versions of an article share the slug (<slug>.fr.md, <slug>.en.md)
+    locale: z.enum(['fr', 'en']).default('fr'),
     description: z.string(),
     pubDate: z.date(),
     author: z.string().optional().default('Adonai Nangui'),

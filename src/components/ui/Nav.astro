@@ -6,7 +6,7 @@
  * page behind is inert, Tab stays in the menu, Escape closes it from anywhere and gives the
  * focus back to the button.
  */
-import { blogLocale, defaultLocale, localeCodes, localeLabels, locales, offerPath, type Locale } from '@i18n/config';
+import { defaultLocale, localeCodes, localeLabels, locales, offerPath, type Locale } from '@i18n/config';
 import { homeCopy } from '@i18n/home';
 import { bookingHref } from '../../config/site';
 import { getTranslation } from '@i18n/translations';
@@ -14,9 +14,11 @@ import { formatPath, getLocaleSwitchPath } from '@i18n/utils';
 
 interface Props {
   locale?: Locale;
+  /** Languages the page exists in, when not all of them (an article in one language) */
+  available?: readonly Locale[];
 }
 
-const { locale = defaultLocale } = Astro.props;
+const { locale = defaultLocale, available } = Astro.props;
 const copy = homeCopy[locale].nav;
 const { cta } = homeCopy[locale];
 
@@ -35,19 +37,16 @@ const sections = [
 ];
 
 const offerHref = offerPath(locale);
-const blogHref = formatPath('/blog', blogLocale);
-// The blog exists in French only: on other languages the link says so
+const blogHref = formatPath('/blog', locale);
 const pages = [
   {
     label: getTranslation('nav', 'offer', locale),
     href: offerHref,
-    hreflang: undefined,
     current: currentPath === offerHref,
   },
   {
     label: getTranslation('nav', 'blog', locale),
     href: blogHref,
-    hreflang: locale === blogLocale ? undefined : blogLocale,
     current: currentPath === blogHref || currentPath.startsWith(`${blogHref}/`),
   },
 ];
@@ -56,7 +55,7 @@ const languages = locales.map((target) => ({
   code: localeCodes[target],
   name: localeLabels[target],
   target,
-  href: getLocaleSwitchPath(Astro.url.pathname, target),
+  href: getLocaleSwitchPath(Astro.url.pathname, target, available),
   current: target === locale,
 }));
 
@@ -79,9 +78,8 @@ const menuLabel = 'Menu';
         {
           pages.map((item) => (
             <li>
-              <a href={item.href} hreflang={item.hreflang} aria-current={item.current ? 'page' : undefined}>
+              <a href={item.href} aria-current={item.current ? 'page' : undefined}>
                 {item.label}
-                {item.hreflang && ' (FR)'}
               </a>
             </li>
           ))
@@ -116,9 +114,8 @@ const menuLabel = 'Menu';
           {
             pages.map((item) => (
               <li>
-                <a href={item.href} hreflang={item.hreflang} aria-current={item.current ? 'page' : undefined}>
+                <a href={item.href} aria-current={item.current ? 'page' : undefined}>
                   {item.label}
-                  {item.hreflang && ' (FR)'}
                 </a>
               </li>
             ))
