@@ -32,7 +32,7 @@ describe('projects', () => {
 
   // Not cleared for display: no agreement from the client, and not delivered
   test('nothing about the project that is not cleared', () => {
-    expect(JSON.stringify([projects, stack])).not.toMatch(/\bMTP\b|traçabilité|traceability/i);
+    expect(JSON.stringify([projects, earlier, stack])).not.toMatch(/\bMTP\b|traçabilité|traceability|Atlas Pay/i);
   });
 
   // Team sizes are the ones Adonai gave, never a count of git authors

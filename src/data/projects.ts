@@ -406,7 +406,8 @@ export const earlier: Earlier[] = [
   {
     name: 'Gebeya, freelance',
     label: 'Fullstack engineer on several products',
-    line: 'A crowdfunding product on Express, React and React Native, a Laravel API with a React front end, and a payment widget on Laravel.',
+    // Kada and Codou K Health may be named; the payment widget's product may not
+    line: 'Kada, a crowdfunding product on Express, React and React Native, Codou K Health, a Laravel API with a React front end, and a payment widget on Laravel.',
     years: '2019 – 2023',
   },
   {
