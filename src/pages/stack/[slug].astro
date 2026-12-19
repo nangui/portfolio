@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkRows from '../../components/WorkRows.astro';
+import Contact from '../../components/Contact.astro';
+import { site } from '../../config/site';
+import { projectsOf, stack, type Tech } from '../../data/stack';
+import { longestWord } from '../../data/title';
+
+export function getStaticPaths() {
+  return stack.map((tech) => ({ params: { slug: tech.slug }, props: { tech } }));
+}
+
+interface Props {
+  tech: Tech;
+}
+const { tech } = Astro.props;
+const shipped = projectsOf(tech);
+const others = stack.filter((other) => other !== tech);
+---
+
+<Base
+  title={`Freelance ${tech.name} developer — Adonai Nangui, remote from Dakar`}
+  description={tech.description}
+  section="stack"
+  ogImage={`/images/og/stack-${tech.slug}.jpg`}
+  skipLabel="Skip to the projects"
+  jsonLd={[
+    {
+      '@type': 'FAQPage',
+      mainEntity: tech.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: { '@type': 'Answer', text: item.answer },
+      })),
+    },
+  ]}
+>
+  <div class="lede">
+    <a class="back" href="/#stack">All technologies</a>
+    <h1 class="caps" style={`--chars:${longestWord(tech.name)}`}>{tech.name}</h1>
+    <div class="facts2">
+      <p class="sum">{tech.summary}</p>
+      <dl>
+        <dt>In production at</dt><dd>{shipped.slice(0, 5).map((project) => project.name).join(', ')}</dd>
+        <dt>Usually with</dt><dd>{tech.usuallyWith}</dd>
+        {tech.testedWith && <><dt>Tested with</dt><dd>{tech.testedWith}</dd></>}
+        {site.availability && <><dt>Available</dt><dd>{site.availability}, remote</dd></>}
+      </dl>
+    </div>
+  </div>
+
+  <section id="shipped" aria-labelledby="t-shipped">
+    <h2 class="caps" id="t-shipped">Where I shipped it</h2>
+    <WorkRows projects={shipped} notes={tech.notes} />
+  </section>
+
+  <section aria-labelledby="t-how">
+    <h2 class="caps" id="t-how">How I build with it</h2>
+    <ul class="ledger plain">
+      {tech.how.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p></li>)}
+    </ul>
+    {tech.read && <p class="more"><a href={tech.read.href} hreflang={tech.read.lang}>{tech.read.label}</a></p>}
+  </section>
+
+  <section aria-labelledby="t-faq">
+    <h2 class="caps" id="t-faq">Before you ask</h2>
+    <div class="faq">
+      {tech.faq.map((item) => <details><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+    </div>
+  </section>
+
+  <section aria-labelledby="t-others">
+    <h2 class="caps" id="t-others">Also in my stack</h2>
+    <p class="others">{others.map((other) => <a href={`/stack/${other.slug}`}>{other.name}</a>)}</p>
+  </section>
+
+  <Contact text={`Tell me about your ${tech.name} project. I answer within one working day, in English or in French.`} />
+</Base>

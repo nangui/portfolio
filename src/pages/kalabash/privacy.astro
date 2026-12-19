@@ -1,0 +1,134 @@
+---
+/**
+ * Kalabash's privacy policy, in English then in French: the App Store listing points here.
+ * The text is the draft of 19 December 2026 (ADR-0035 in the game's repository). It describes
+ * version 1.0 with rewarded videos: any new collection (purchases, leaderboard, analytics,
+ * personalised ads) means updating it, and its date in src/data/kalabash.ts, before release.
+ */
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config/site';
+import { game, policyDate } from '../../data/kalabash';
+
+const mail = `mailto:${site.email}?subject=${encodeURIComponent('Kalabash privacy')}`;
+---
+
+<Base
+  title="Kalabash privacy policy"
+  description="Privacy policy of Kalabash Match-3: no account, progress kept on your device, no tracking, and non-personalized rewarded videos only when you choose one."
+  ogImage="/images/og/kalabash.jpg"
+  skipLabel="Skip to the policy"
+>
+  <article class="article">
+    <div class="lede">
+      <a class="back" href="/kalabash">Kalabash</a>
+      <h1 class="caps">Privacy policy</h1>
+      <div class="facts2">
+        <p class="sum">The game asks for no account and keeps your progress on your device.</p>
+        <dl>
+          <dt>Game</dt><dd>{game.name}</dd>
+          <dt>Last updated</dt><dd><time datetime={game.policyUpdated}>{policyDate('en-GB')}</time></dd>
+          <dt>Also in</dt><dd><a href="#fr" lang="fr" hreflang="fr">Français</a></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>{game.name} ("the game") is published by {site.name}, an independent developer. Contact: <a href={mail}>{site.email}</a>.</p>
+
+      <h2>In short</h2>
+      <ul>
+        <li>The game asks for no account, name or email address.</li>
+        <li>Your progress stays on your device.</li>
+        <li>The game does not track you across apps and shows no personalized advertising.</li>
+        <li>An ad plays only when you choose to watch a video to get extra moves.</li>
+      </ul>
+
+      <h2>What the game stores on your device</h2>
+      <p>Your progress (completed levels, boosters, daily challenge) and your settings (language, sound) are stored on your device only. We do not receive them. They are erased when you delete the game.</p>
+
+      <h2>Advertising</h2>
+      <p>After a lost level, the game may offer a video in exchange for five more moves. You are free to decline; the game shows no other advertising.</p>
+      <p>These videos are provided by Google AdMob (Google Ireland Limited or Google LLC). When a video is requested or shown, Google's component receives technical data from your device, for example:</p>
+      <ul>
+        <li>your IP address, from which an approximate location (country, region) is derived;</li>
+        <li>device or app identifiers that are not used to track you across apps;</li>
+        <li>the device model, system version and language;</li>
+        <li>your interactions with the ad (display, click) and diagnostic data.</li>
+      </ul>
+      <p>We request non-personalized ads only: they are not chosen from your profile or your activity in other apps. The game does not ask for Apple's tracking permission and does not use your device's advertising identifier (IDFA). Ads are limited to content suitable for everyone.</p>
+      <p>Google processes this data as a controller under its own terms: <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a> and <a href="https://business.safety.google/adsprocessorterms/" rel="noopener">Google's ads data terms</a>.</p>
+      <p>Where the law requires it (for example in the European Economic Area, the United Kingdom and Switzerland), a Google message asks for your choice before the first video. You can play without accepting: you will simply not see videos.</p>
+
+      <h2>What we do not do</h2>
+      <ul>
+        <li>We do not sell personal data.</li>
+        <li>We do not receive or keep data that identifies you.</li>
+        <li>The game uses no analytics, no account and no online leaderboard.</li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>The game is for a general audience and is not directed at children. It does not knowingly collect personal data from children. A parent who believes their child has sent us data can write to the contact address.</p>
+
+      <h2>Your rights</h2>
+      <p>Depending on your country, you have rights over your data (access, correction, deletion, objection, complaint to a data protection authority). As we hold no data about you, such requests in practice concern the data processed by Google; we will help you direct them if you write to us.</p>
+
+      <h2>Changes</h2>
+      <p>We will update this page if the game changes. The date at the top shows the latest version.</p>
+    </div>
+
+    <div class="prose" id="fr" lang="fr">
+      <hr />
+      <h2>Politique de confidentialité</h2>
+      <p>Dernière mise à jour : <time datetime={game.policyUpdated}>{policyDate('fr-FR')}</time>.</p>
+      <p>{game.name} (« le jeu ») est édité par {site.name}, développeur indépendant. Contact : <a href={mail}>{site.email}</a>.</p>
+
+      <h3>En bref</h3>
+      <ul>
+        <li>Le jeu ne demande ni compte, ni nom, ni adresse e-mail.</li>
+        <li>Votre progression reste sur votre appareil.</li>
+        <li>Le jeu ne vous suit pas d'une app à l'autre et n'affiche pas de publicité personnalisée.</li>
+        <li>Une publicité ne s'affiche que si vous choisissez de regarder une vidéo pour obtenir des coups supplémentaires.</li>
+      </ul>
+
+      <h3>Ce que le jeu enregistre sur votre appareil</h3>
+      <p>Votre progression (niveaux terminés, bonus, défi du jour) et vos réglages (langue, son) sont enregistrés sur votre appareil uniquement. Nous ne les recevons pas. Ils sont effacés quand vous supprimez le jeu.</p>
+
+      <h3>La publicité</h3>
+      <p>Après une défaite, le jeu peut vous proposer de regarder une vidéo pour obtenir cinq coups de plus. Vous êtes libre de refuser ; le jeu ne montre aucune autre publicité.</p>
+      <p>Ces vidéos sont fournies par Google AdMob (Google Ireland Limited ou Google LLC). Quand une vidéo est demandée ou affichée, le composant de Google reçoit des données techniques de votre appareil, par exemple :</p>
+      <ul>
+        <li>votre adresse IP, d'où se déduit une position approximative (pays, région) ;</li>
+        <li>des identifiants de l'appareil ou de l'app qui ne servent pas à vous suivre d'une app à l'autre ;</li>
+        <li>le modèle de l'appareil, la version du système, la langue ;</li>
+        <li>vos interactions avec la publicité (affichage, clic) et des données de diagnostic.</li>
+      </ul>
+      <p>Nous demandons uniquement des publicités non personnalisées : elles ne sont pas choisies d'après votre profil ou votre activité dans d'autres apps. Le jeu ne demande pas l'autorisation de suivi d'Apple et n'utilise pas l'identifiant publicitaire de votre appareil (IDFA). Les publicités sont limitées aux contenus tout public.</p>
+      <p>Google traite ces données comme responsable de traitement, selon ses propres règles : <a href="https://policies.google.com/privacy" rel="noopener">règles de confidentialité de Google</a> et <a href="https://business.safety.google/adsprocessorterms/" rel="noopener">conditions de Google sur les données publicitaires</a>.</p>
+      <p>Si la loi de votre pays l'exige (par exemple dans l'Espace économique européen, au Royaume-Uni et en Suisse), une fenêtre de Google vous demande votre choix avant la première vidéo. Vous pouvez jouer sans accepter : vous ne verrez simplement pas de vidéo.</p>
+
+      <h3>Ce que nous ne faisons pas</h3>
+      <ul>
+        <li>Nous ne vendons aucune donnée personnelle.</li>
+        <li>Nous ne recevons ni ne conservons de données permettant de vous identifier.</li>
+        <li>Le jeu n'utilise ni analytique, ni compte, ni classement en ligne.</li>
+      </ul>
+
+      <h3>Enfants</h3>
+      <p>Le jeu s'adresse à tous les publics et ne vise pas spécialement les enfants. Il ne collecte sciemment aucune donnée personnelle auprès d'enfants. Un parent qui pense que son enfant nous a transmis des données peut nous écrire à l'adresse de contact.</p>
+
+      <h3>Vos droits</h3>
+      <p>Selon votre pays, vous disposez de droits sur vos données (accès, rectification, effacement, opposition, réclamation auprès d'une autorité de protection des données). Comme nous ne détenons aucune donnée vous concernant, ces demandes portent en pratique sur les données traitées par Google ; nous vous aiderons à les adresser si vous nous écrivez.</p>
+
+      <h3>Modifications</h3>
+      <p>Nous mettrons cette page à jour si le jeu change. La date en tête de page indique la dernière version.</p>
+    </div>
+  </article>
+
+  <section aria-labelledby="t-more">
+    <h2 class="sr" id="t-more">More about the game</h2>
+    <p class="links">
+      <a class="link" href="/kalabash">The game</a>
+      <a class="link" href="/kalabash/support">Support</a>
+    </p>
+  </section>
+</Base>

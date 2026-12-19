@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
+import { articlePath, articles } from '../../data/articles';
+
+const experiments = (await getCollection('lab')).sort((a, b) => a.data.order - b.data.order);
+const posts = await articles();
+const status = { live: 'Live', private: 'Private', 'in-progress': 'In progress' } as const;
+const year = (date: Date) => String(date.getUTCFullYear());
+---
+
+<Base
+  title="Lab — experiments and articles | Adonai Nangui"
+  description="What Adonai Nangui builds and writes outside client work: open-source experiments, and articles on Next.js architecture, React Native, NestJS migrations and React performance."
+  section="lab"
+  skipLabel="Skip to the experiments"
+>
+  <div class="lede">
+    <h1 class="caps">Lab</h1>
+    <div class="facts2">
+      <p class="sum">What I build and write outside client work. Experiments are never presented as missions.</p>
+      <dl>
+        <dt>Experiments</dt><dd>{experiments.length}</dd>
+        <dt>Articles</dt><dd>{posts.length}, in French for now</dd>
+      </dl>
+    </div>
+  </div>
+
+  <section aria-labelledby="t-experiments">
+    <h2 class="caps" id="t-experiments">Experiments</h2>
+    <div class="rows">
+      {experiments.map((entry) => {
+        const link = entry.data.links[0];
+        const cells = (
+          <>
+            <span class="who">{entry.data.title}</span>
+            <span class="what">{entry.data.summary}</span>
+            <span class="when">{status[entry.data.status]}</span>
+          </>
+        );
+        return link ? <a href={link.href} rel="noopener">{cells}</a> : <div class="row">{cells}</div>;
+      })}
+    </div>
+  </section>
+
+  <section aria-labelledby="t-articles">
+    <h2 class="caps" id="t-articles">Articles</h2>
+    <div class="rows compact">
+      {posts.map((post) => (
+        <a href={articlePath(post)} hreflang="fr">
+          <span class="who" lang="fr">{post.data.title}</span>
+          <span class="what" lang="fr">{post.data.description}</span>
+          <span class="when">{year(post.data.pubDate)}<span class="lang">In French</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <Contact />
+</Base>

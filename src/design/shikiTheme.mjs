@@ -1,31 +1,30 @@
 /**
- * Syntax colours of the code blocks: the poster's inks, nothing else. Three colours on cream,
- * each above 4.5:1 (ink 15.6, indigo 13.6, dark brick 5.5), so no token can fail contrast.
- * The values are those of src/design/palette.ts (tests/build/pages.test.ts checks the output).
- * Plain .mjs: astro.config.mjs imports it.
+ * Syntax colours of the code blocks: the site's ink, its grey and one dark orange, on a paper
+ * slightly darker than the page. Each is above 4.5:1 on that paper (ink 15.3, grey 5.9,
+ * dark orange 5.6), so no token can fail contrast. Plain .mjs: astro.config.mjs imports it.
  */
-const ink = '#14163F';
-const indigo = '#1B1F5E';
-const brickDark = '#B23A22';
-const cream = '#FAF5E9';
+const ink = '#0d0d0d';
+const soft = '#5c554c';
+const burnt = '#a23a0b';
+const paper = '#ece5d8';
 
 /** @type {import('shiki').ThemeRegistration} */
-export const posterCodeTheme = {
-  name: 'affiche',
+export const siteCodeTheme = {
+  name: 'laterite',
   type: 'light',
   colors: {
-    'editor.background': cream,
+    'editor.background': paper,
     'editor.foreground': ink,
   },
   tokenColors: [
-    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: indigo, fontStyle: 'italic' } },
+    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: soft, fontStyle: 'italic' } },
     {
       scope: ['keyword', 'storage', 'storage.type', 'storage.modifier', 'keyword.control', 'keyword.operator.new', 'entity.name.tag'],
-      settings: { foreground: brickDark },
+      settings: { foreground: burnt },
     },
     {
       scope: ['string', 'constant.numeric', 'constant.language', 'constant.character', 'markup.inline.raw'],
-      settings: { foreground: indigo },
+      settings: { foreground: soft },
     },
   ],
 };
