@@ -123,7 +123,7 @@ Lancer ensuite `pnpm og` : chaque fiche a son image de partage, et un test de co
 
 ### Pages Kalabash
 
-Les chiffres du jeu et la date de la politique de confidentialité sont dans `src/data/kalabash.ts`. Le texte de la politique suit le jeu : toute nouvelle collecte de données (achats, classement, analytique, publicité personnalisée) se décrit ici avant la sortie de la version qui l'apporte, et la date change avec le texte. Le fichier `app-ads.txt` n'existe pas encore : il se crée avec le vrai identifiant d'éditeur AdMob, jamais avec un identifiant d'exemple.
+Les chiffres du jeu et la date de la politique de confidentialité sont dans `src/data/kalabash.ts`. Le texte de la politique suit le jeu : toute nouvelle collecte de données (achats, classement, analytique, publicité personnalisée) se décrit ici avant la sortie de la version qui l'apporte, et la date change avec le texte. Le fichier `public/app-ads.txt` porte l'identifiant d'éditeur AdMob du compte du jeu : il autorise Google à vendre les publicités de l'application, et un test refuse un identifiant d'exemple.
 
 ### Ajouter une technologie
 

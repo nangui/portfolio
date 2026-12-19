@@ -71,10 +71,10 @@ describe('the game', () => {
     for (const page of GAME) for (const other of GAME.filter((item) => item !== page)) expect(html(page), `${page} to ${other}`).toContain(`href="/${other}"`);
   });
 
-  // The file must carry the real publisher id: a placeholder would declare no seller at all
-  test('no app-ads.txt is published without a publisher id', () => {
+  // AdMob reads this file at the root of the developer's site: a placeholder would declare no seller at all
+  test('app-ads.txt names Google with a real publisher id', () => {
     const file = '.vercel/output/static/app-ads.txt';
-    if (existsSync(file)) expect(readFileSync(file, 'utf8')).toMatch(/^google\.com, pub-(?!0{16})\d{16}, DIRECT, f08c47fec0942fa0$/m);
+    expect(readFileSync(file, 'utf8')).toMatch(/^google\.com, pub-(?!0{16})\d{16}, DIRECT, f08c47fec0942fa0$/m);
   });
 });
 
