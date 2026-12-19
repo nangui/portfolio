@@ -1,0 +1,92 @@
+---
+/** The game's page for players: what the App Store listing says, and where its policy and support are */
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { game } from '../../data/kalabash';
+import { workImage } from '../../data/images';
+
+const shots = [
+  { file: 'kalabash-goree.jpg', alt: 'Level art seen from above: the island of Gorée, with its houses and the sea around it' },
+  { file: 'kalabash-dakar.jpg', alt: 'Level art seen from above: a market square in Dakar, with stalls and people' },
+  { file: 'kalabash-lagos.jpg', alt: 'Level art seen from above: a street in Lagos' },
+];
+const parts = [
+  {
+    title: 'Match, combine, move on',
+    text: 'Swap two tiles to line up three or more. Four or five tiles make special pieces, and combining them clears the board. Every level has its own goal and number of moves.',
+  },
+  {
+    title: `A map of ${game.places} places in ${game.countries} countries`,
+    text: `${game.levels} levels, from the coast of Senegal to Mauritius, through the Congo and southern Africa. Each place has its own scenery, drawn from the real place, and its own music.`,
+  },
+  {
+    title: 'No lives, no waiting',
+    text: 'Lost a level? Play it again right away, as many times as you like. There are boosters to earn as you play, a gift every day, and a daily challenge that is the same for everyone.',
+  },
+  {
+    title: 'Play anywhere',
+    text: 'The game works offline, in English and in French, and there is no account to create.',
+  },
+];
+---
+
+<Base
+  title="Kalabash — a match-3 game that travels across Africa"
+  description={`Kalabash is a match-3 game for iPhone that travels across Africa: ${game.levels} levels in ${game.places} real places, ${game.countries} countries. No lives, no account, playable offline.`}
+  ogImage="/images/og/kalabash.jpg"
+  skipLabel="Skip to the game"
+  jsonLd={[
+    {
+      '@type': 'VideoGame',
+      name: game.name,
+      description: 'A match-3 game that travels across Africa, one real place at a time.',
+      genre: 'Puzzle',
+      gamePlatform: 'iOS',
+      operatingSystem: 'iOS',
+      applicationCategory: 'GameApplication',
+      inLanguage: ['en', 'fr'],
+      author: { '@id': `${String(Astro.site).replace(/\/$/, '')}/#person` },
+    },
+  ]}
+>
+  <div class="lede">
+    <Image class="appicon" src={workImage('kalabash-icon.png')} alt="" width={256} height={256} quality={80} loading="eager" />
+    <h1 class="caps" style="--chars:8">Kalabash</h1>
+    <div class="facts2">
+      <p class="sum">A match-3 that travels. Every stop on the map is a place that really exists.</p>
+      <dl>
+        <dt>Where</dt><dd>iPhone, coming to the App Store</dd>
+        <dt>Price</dt><dd>Free, with nothing to buy</dd>
+        <dt>Languages</dt><dd>English and French</dd>
+        <dt>Connection</dt><dd>Not needed to play</dd>
+      </dl>
+    </div>
+  </div>
+
+  <section aria-labelledby="t-shots">
+    <h2 class="sr" id="t-shots">Places in the game</h2>
+    <div class="shots">
+      {shots.map((image) => <Image src={workImage(image.file)} alt={image.alt} width={1100} quality={75} sizes="(max-width: 760px) 100vw, 50vw" />)}
+    </div>
+  </section>
+
+  <section id="game" aria-labelledby="t-game">
+    <h2 class="caps" id="t-game">The game</h2>
+    <ul class="ledger plain">
+      {parts.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p></li>)}
+    </ul>
+    <div class="aside">
+      <p><b>One kind of advertising, and only if you ask</b>A video can give you five more moves after a lost level, only if you choose to watch it. The game shows no other advertising.</p>
+      <p><b>Your progress stays with you</b>It is saved on your device. The game asks for no name and no email address.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-more">
+    <h2 class="sr" id="t-more">More about the game</h2>
+    <p class="links">
+      <a class="link" href="/kalabash/support">Support</a>
+      <a class="link" href="/kalabash/privacy">Privacy policy</a>
+      <a class="link" href="/work/kalabash">How it is built</a>
+    </p>
+  </section>
+</Base>

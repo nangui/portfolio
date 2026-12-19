@@ -159,7 +159,8 @@ body > footer { margin-block-start: var(--sec); display: flex; flex-wrap: wrap; 
 /* Project page */
 .lede { padding: clamp(1.5rem, 4vw, 4rem) var(--side) 0; }
 .lede .back { font-weight: 600; text-underline-offset: .25em; display: inline-block; padding-block: .5rem; }
-.lede h1 { font-size: clamp(2.4rem, 17vw, 22rem); margin-block-start: var(--head); }
+/* As large as the page allows, but never wider than it: --chars is the title's longest word */
+.lede h1 { font-size: min(clamp(2.4rem, 17vw, 22rem), calc((100vw - var(--side) * 2) / (var(--chars, 4) * .78))); margin-block-start: var(--head); }
 .lede .sum { font-size: clamp(1.3rem, 2.3vw, 2.4rem); line-height: 1.15; max-inline-size: 26ch; font-weight: 500; letter-spacing: -.01em; }
 .facts2 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--head) clamp(1.5rem, 4vw, 5rem); align-items: end; margin-block-start: var(--head); padding-block-end: var(--head); border-block-end: 3px solid var(--ink); }
 .facts2 dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 2rem; margin: 0; }
@@ -228,6 +229,10 @@ body > footer { margin-block-start: var(--sec); display: flex; flex-wrap: wrap; 
 
 /* Screenshots of a project */
 .shots { margin-block-start: var(--head); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: clamp(1rem, 2vw, 2rem); }
+/* Links in the facts are tapped on a phone: 24 px at least */
+.facts2 dd a { display: inline-block; padding-block: .3rem; }
+.appicon { display: block; inline-size: clamp(4.5rem, 8vw, 7.5rem); block-size: auto; border-radius: 22%; }
+.lede .appicon + h1 { margin-block-start: 1.2rem; }
 .shots img { display: block; inline-size: 100%; block-size: auto; border: 3px solid var(--ink); background: var(--ghost); }
 
 /* Lab: experiments and articles */

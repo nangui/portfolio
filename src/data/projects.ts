@@ -36,7 +36,6 @@ export type Project = {
   fact?: string;
   /** Position among the six projects of the home page */
   home?: number;
-  ogImage?: string;
 };
 
 export const projects: Project[] = [
@@ -70,6 +69,7 @@ export const projects: Project[] = [
       { file: 'kalabash-dakar.jpg', alt: 'Kalabash level art seen from above: a market square in Dakar, with stalls and people' },
       { file: 'kalabash-lagos.jpg', alt: 'Kalabash level art seen from above: a street in Lagos' },
     ],
+    links: [{ label: 'The game’s page', href: '/kalabash' }],
     home: 1,
   },
   {
@@ -273,7 +273,6 @@ export const projects: Project[] = [
     ],
     left: [{ figure: '4', title: 'forms put into service', text: 'In service in Senegal. The fourth needed no new code.' }],
     fact: 'Replaced route by route',
-    ogImage: '/images/projects/institut-pasteur-dakar-og-en.jpg',
   },
   {
     slug: 'kola-duo',
@@ -306,6 +305,36 @@ export const projects: Project[] = [
       { label: 'Visit koladuo.app', href: 'https://koladuo.app' },
     ],
     images: [{ file: 'duo.jpg', alt: 'Isometric figure of an expense travelling through Kola Duo: keypad, amount display, local cache, send queue and server vault, linked by cables' }],
+  },
+  {
+    slug: 'lisalisi',
+    name: 'Lisalisi',
+    kind: 'own',
+    label: 'My own mutual-aid platform',
+    line: 'A free guide and mentors for Congolese students and newcomers arriving in Senegal.',
+    years: '2026',
+    period: 'September 2026, in progress',
+    role: 'Design, development, hosting and moderation',
+    where: 'Dakar',
+    stack: ['Nuxt', 'Vue.js', 'TypeScript', 'Drizzle', 'Cloudflare D1', 'Playwright'],
+    summary: 'A free, independent platform that helps Congolese students and newcomers settle in Senegal: paperwork, housing, university enrolment, daily life.',
+    description:
+      'Lisalisi, a free mutual-aid platform by Adonai Nangui for Congolese newcomers in Senegal: a dated guide and volunteer mentors. Nuxt on Cloudflare, built for entry-level phones.',
+    built: [
+      { title: 'A guide with dated pages', text: 'Each page of the guide is written in Markdown and shows the date it was last checked.' },
+      { title: 'Mentor pages', text: 'Volunteer mentors in Dakar, each with a public page that shows no contact detail.' },
+      { title: 'Mentoring requests', text: 'A newcomer asks for help with a code sent by email, and a mentor accepts or passes. Built and tested, not opened yet.' },
+      { title: 'Admin space', text: 'Where mentors are validated, and unanswered requests and reports are followed.' },
+    ],
+    decisions: [
+      { title: 'Store no identity document', text: 'The platform helps prepare a file. It never holds a copy of one.' },
+      { title: 'A mentor’s number is never public', text: 'It is revealed only after the mentor has accepted a request, and a test fails if it leaks into a page.' },
+      { title: 'A code by email, no password', text: 'Nothing to remember, and nothing to steal.' },
+      { title: 'Built for entry-level phones', text: 'Pages are rendered on the server and stay light on a slow connection.' },
+      { title: 'More than one route from the start', text: 'The data model carries an origin and a destination country, with one route open at launch.' },
+    ],
+    links: [{ label: 'Visit lisalisi.org', href: 'https://lisalisi.org' }],
+    fact: 'A guide and its mentors',
   },
   {
     slug: 'luffy',

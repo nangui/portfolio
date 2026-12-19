@@ -7,7 +7,8 @@ import { stack } from '../../src/data/stack';
 import { legacyRedirects } from '../../src/data/redirects.mjs';
 
 const ARTICLE = 'fr/blog/trajet-tap-react-native';
-const PAGES = ['', 'offer', 'work', 'lab', ...projects.map((project) => `work/${project.slug}`), ...stack.map((tech) => `stack/${tech.slug}`), ARTICLE];
+const GAME = ['kalabash', 'kalabash/support', 'kalabash/privacy'];
+const PAGES = ['', 'offer', 'work', 'lab', ...GAME, ...projects.map((project) => `work/${project.slug}`), ...stack.map((tech) => `stack/${tech.slug}`), ARTICLE];
 const html = (page: string) => readPage(join(page, 'index.html'));
 const one = (source: string, pattern: RegExp) => source.match(pattern)?.[1] ?? '';
 
@@ -56,6 +57,27 @@ describe('every page', () => {
   });
 });
 
+describe('the game', () => {
+  test('the privacy policy is in English, then in French, with a date and a contact', () => {
+    const policy = html('kalabash/privacy');
+    expect(policy).toContain('In short');
+    expect(policy).toMatch(/<div class="prose" id="fr" lang="fr"/);
+    expect(policy).toContain('En bref');
+    expect(policy.match(/<time datetime="\d{4}-\d{2}-\d{2}"/g)?.length).toBe(2);
+    expect(policy).toContain('mailto:');
+  });
+
+  test('the game, its support and its policy link to each other', () => {
+    for (const page of GAME) for (const other of GAME.filter((item) => item !== page)) expect(html(page), `${page} to ${other}`).toContain(`href="/${other}"`);
+  });
+
+  // The file must carry the real publisher id: a placeholder would declare no seller at all
+  test('no app-ads.txt is published without a publisher id', () => {
+    const file = '.vercel/output/static/app-ads.txt';
+    if (existsSync(file)) expect(readFileSync(file, 'utf8')).toMatch(/^google\.com, pub-(?!0{16})\d{16}, DIRECT, f08c47fec0942fa0$/m);
+  });
+});
+
 describe('search engines', () => {
   test('the home page says who he is', () => {
     const person = JSON.parse(one(html(''), /<script type="application\/ld\+json">(\{.*?"@type":"Person".*?\})<\/script>/));
@@ -77,6 +99,13 @@ describe('search engines', () => {
     const articles = listed.filter((path) => path.startsWith('fr/blog/'));
     expect(listed.filter((path) => !path.startsWith('fr/blog/')).sort()).toEqual(PAGES.filter((page) => page !== ARTICLE).sort());
     expect(articles).toContain(ARTICLE);
+  });
+
+  test('each page names a share image that exists', () => {
+    for (const page of PAGES) {
+      const image = one(html(page), /<meta property="og:image" content="https:\/\/adonainangui\.dev([^"]+)"/);
+      expect(existsSync(join('.vercel/output/static', image)), `${page}: ${image}`).toBe(true);
+    }
   });
 
   test('the 404 page stays out of search results', () => {

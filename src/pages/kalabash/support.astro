@@ -1,0 +1,61 @@
+---
+/** Support for players. Every answer here is something the game does today: add none ahead of it */
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config/site';
+import { game } from '../../data/kalabash';
+
+const mail = `mailto:${site.email}?subject=${encodeURIComponent(game.supportSubject)}`;
+const faq = [
+  { question: 'Where is my progress saved?', answer: 'On your device only. The game has no account and no online save, so your progress is erased if you delete the game.' },
+  { question: 'Do I need a connection to play?', answer: 'No. The game works offline. Only the videos need a connection, and they are optional.' },
+  { question: 'What are the videos for?', answer: 'After a lost level, the game may offer a video in exchange for five more moves. You are free to decline, and the game shows no other advertising.' },
+  { question: 'Is there anything to buy?', answer: 'No. The game is free and has no in-app purchase.' },
+  { question: 'Do I have to wait for lives?', answer: 'No. There are no lives: when you lose a level you can play it again right away, as many times as you like.' },
+  { question: 'Which languages does the game speak?', answer: 'English and French. You can change the language, and the sound, in the game’s settings.' },
+  { question: 'How do I report a problem?', answer: 'Write to me with the model of your device, its iOS version, the level you were on and what happened. A screenshot helps.' },
+];
+---
+
+<Base
+  title="Kalabash support — help and contact"
+  description="Help for Kalabash, the match-3 game: where your progress is saved, playing offline, the optional videos, languages, and how to report a problem."
+  ogImage="/images/og/kalabash.jpg"
+  skipLabel="Skip to the answers"
+  jsonLd={[
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+    },
+  ]}
+>
+  <div class="lede">
+    <a class="back" href="/kalabash">Kalabash</a>
+    <h1 class="caps long">Support</h1>
+    <div class="facts2">
+      <div>
+        <p class="sum">A question or a problem with the game? Write to me, in English or in French.</p>
+        <a class="go" href={mail}>Write to support</a>
+      </div>
+      <dl>
+        <dt>Game</dt><dd>{game.name}</dd>
+        <dt>Published by</dt><dd>{site.name}, independent developer</dd>
+        <dt>Contact</dt><dd><a href={mail}>{site.email}</a></dd>
+      </dl>
+    </div>
+  </div>
+
+  <section id="answers" aria-labelledby="t-answers">
+    <h2 class="caps" id="t-answers">Common questions</h2>
+    <div class="faq">
+      {faq.map((item) => <details><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+    </div>
+  </section>
+
+  <section aria-labelledby="t-more">
+    <h2 class="sr" id="t-more">More about the game</h2>
+    <p class="links">
+      <a class="link" href="/kalabash">The game</a>
+      <a class="link" href="/kalabash/privacy">Privacy policy</a>
+    </p>
+  </section>
+</Base>

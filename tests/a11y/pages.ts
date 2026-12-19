@@ -14,6 +14,9 @@ export const PAGES = [
   '/offer',
   '/work',
   '/lab',
+  '/kalabash',
+  '/kalabash/support',
+  '/kalabash/privacy',
   ...projects.map((project) => `/work/${project.slug}`),
   ...stack.map((tech) => `/stack/${tech.slug}`),
   ...ARTICLES,
@@ -21,7 +24,7 @@ export const PAGES = [
 ];
 
 /** One page of each kind, for the checks that take longer. */
-export const KINDS = ['/', '/offer', '/work', '/work/pacify', '/stack/nextjs', '/lab', ARTICLES[1]];
+export const KINDS = ['/', '/offer', '/work', '/work/pacify', '/stack/nextjs', '/lab', '/kalabash/privacy', ARTICLES[1]];
 
 /** The interactive figure an article links to: a page of its own, outside the site's layout. */
 export const FIGURE_PAGE = '/figures/duo-tap.html';

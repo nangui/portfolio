@@ -4,6 +4,7 @@ import WorkRows from '../../components/WorkRows.astro';
 import Contact from '../../components/Contact.astro';
 import { site } from '../../config/site';
 import { projectsOf, stack, type Tech } from '../../data/stack';
+import { longestWord } from '../../data/title';
 
 export function getStaticPaths() {
   return stack.map((tech) => ({ params: { slug: tech.slug }, props: { tech } }));
@@ -21,6 +22,7 @@ const others = stack.filter((other) => other !== tech);
   title={`Freelance ${tech.name} developer — Adonai Nangui, remote from Dakar`}
   description={tech.description}
   section="stack"
+  ogImage={`/images/og/stack-${tech.slug}.jpg`}
   skipLabel="Skip to the projects"
   jsonLd={[
     {
@@ -35,7 +37,7 @@ const others = stack.filter((other) => other !== tech);
 >
   <div class="lede">
     <a class="back" href="/#stack">All technologies</a>
-    <h1 class="caps">{tech.name}</h1>
+    <h1 class="caps" style={`--chars:${longestWord(tech.name)}`}>{tech.name}</h1>
     <div class="facts2">
       <p class="sum">{tech.summary}</p>
       <dl>

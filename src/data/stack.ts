@@ -85,12 +85,13 @@ export const stack: Tech[] = [
     slug: 'vuejs',
     name: 'Vue.js',
     match: ['Vue.js', 'Nuxt'],
-    summary: 'Freelance Vue.js and Nuxt developer. I built a public recruitment portal on Nuxt, made to be found by search engines.',
+    summary: 'Freelance Vue.js and Nuxt developer. A public recruitment portal on Nuxt, made to be found by search engines, and a platform of my own that runs on entry-level phones.',
     description:
-      'Freelance Vue.js and Nuxt developer based in Dakar, working remotely. A recruitment portal on Nuxt with a headless CMS at Socium, and a Chrome extension in Vue.',
+      'Freelance Vue.js and Nuxt developer based in Dakar, working remotely. A recruitment portal on Nuxt at Socium, Lisalisi, a platform of his own on Nuxt and Cloudflare, and a Chrome extension in Vue.',
     usuallyWith: 'Nuxt, TypeScript, a headless CMS or a Node.js API',
     notes: {
       socium: { label: 'The recruitment portal, on Nuxt', text: 'A public job site rendered on the server, with its content in a headless CMS.' },
+      lisalisi: { label: 'A mutual-aid platform, on Nuxt', text: 'A guide, mentor pages and mentoring requests, rendered on the server for entry-level phones.' },
     },
     how: [
       { title: 'Rendered on the server', text: 'A public page arrives as HTML, so it is fast to read and easy to index.' },

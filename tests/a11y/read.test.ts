@@ -118,6 +118,37 @@ describe('target size', () => {
     });
 });
 
+/** Words of the page title that are split over two lines. A break after a hyphen is a normal one. */
+const brokenWords = () => {
+  const title = document.querySelector('h1');
+  const broken: string[] = [];
+  if (!title) return broken;
+  const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode())
+    for (const match of (node.textContent ?? '').matchAll(/[^\s-]+-?/g)) {
+      const range = document.createRange();
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) broken.push(match[0]);
+    }
+  return broken;
+};
+
+// A name such as Kalabash once lost its last letter to a second line
+describe('page title', () => {
+  for (const path of PAGES)
+    for (const width of [1440, 390])
+      test(`${path} at ${width} breaks no word of its title`, async () => {
+        const { ctx, page } = await open(browser, path, { width, height: 900 });
+        try {
+          await page.evaluate(() => document.fonts.ready);
+          expect(await page.evaluate(brokenWords)).toEqual([]);
+        } finally {
+          await ctx.close();
+        }
+      });
+});
+
 describe('structure', () => {
   for (const path of PAGES)
     test(`${path}: headings go down one level at a time, and landmarks are named`, async () => {

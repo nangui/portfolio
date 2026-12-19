@@ -13,6 +13,9 @@ export const GET: APIRoute = async ({ site }) => {
     { path: '/work', priority: '0.9' },
     ...stack.map((tech) => ({ path: `/stack/${tech.slug}`, priority: '0.9' })),
     ...projects.map((project) => ({ path: `/work/${project.slug}`, priority: '0.8' })),
+    { path: '/kalabash', priority: '0.7' },
+    { path: '/kalabash/support', priority: '0.4' },
+    { path: '/kalabash/privacy', priority: '0.4' },
     { path: '/lab', priority: '0.6' },
     ...posts.map((post) => ({ path: articlePath(post), priority: '0.6' })),
   ];

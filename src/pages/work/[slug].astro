@@ -5,6 +5,7 @@ import Contact from '../../components/Contact.astro';
 import { projects, type Project } from '../../data/projects';
 import { techsOf } from '../../data/stack';
 import { workImage } from '../../data/images';
+import { longestWord } from '../../data/title';
 
 export function getStaticPaths() {
   return projects.map((project, index) => ({
@@ -30,7 +31,7 @@ const title = short.length <= 58 ? `${short} | Adonai Nangui` : `${short}, by Ad
   title={title}
   description={project.description}
   section="work"
-  ogImage={project.ogImage}
+  ogImage={`/images/og/work-${project.slug}.jpg`}
   skipLabel="Skip to the work"
   jsonLd={[
     {
@@ -44,7 +45,7 @@ const title = short.length <= 58 ? `${short} | Adonai Nangui` : `${short}, by Ad
 >
   <div class="lede">
     <a class="back" href="/work">All projects</a>
-    <h1 class="caps">{project.name}</h1>
+    <h1 class="caps" style={`--chars:${longestWord(project.name)}`}>{project.name}</h1>
     <div class="facts2">
       <p class="sum">{project.summary}</p>
       <dl>

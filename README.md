@@ -27,6 +27,7 @@ Le design tient en peu de choses : un fond papier, une encre, un seul accent ora
 | `/work`, `/work/<projet>` | Tous les projets, puis une fiche par projet |
 | `/stack/<technologie>` | Une page par technologie : où elle a été mise en production, comment, questions fréquentes |
 | `/offer` | L'offre MVP en 21 jours |
+| `/kalabash`, `/kalabash/support`, `/kalabash/privacy` | Le jeu Kalabash pour ses joueurs : présentation, assistance, politique de confidentialité en anglais puis en français. La fiche de l'App Store pointe vers ces pages |
 | `/lab` | Expériences et articles |
 | `/fr/blog/<article>` | Les articles, encore en français |
 
@@ -62,6 +63,7 @@ Toutes les commandes sont exécutées depuis la racine du projet :
 | `pnpm dev`        | Démarre le serveur de développement                                     |
 | `pnpm build`      | Construit le site, puis règle le cache des fichiers et les en-têtes de sécurité |
 | `pnpm preview`    | Prévisualise le build localement                                        |
+| `pnpm og`         | Redessine les images de partage (`public/images/og`) d'après les projets et les technologies ; a besoin de Chrome |
 
 ## Tests
 
@@ -116,6 +118,12 @@ Ajouter une entrée dans `src/data/projects.ts`. Le type `Project` décrit chaqu
 - une taille d'équipe est celle qu'Adonai a donnée, jamais un décompte des auteurs git ;
 - le client d'un client n'est pas nommé sans son accord ;
 - un projet qui n'a pas été autorisé à l'affichage n'apparaît pas.
+
+Lancer ensuite `pnpm og` : chaque fiche a son image de partage, et un test de construction échoue si elle manque. Les périodes plus anciennes, sans fiche, sont dans `earlier` du même fichier ; leurs dates sont celles du CV.
+
+### Pages Kalabash
+
+Les chiffres du jeu et la date de la politique de confidentialité sont dans `src/data/kalabash.ts`. Le texte de la politique suit le jeu : toute nouvelle collecte de données (achats, classement, analytique, publicité personnalisée) se décrit ici avant la sortie de la version qui l'apporte, et la date change avec le texte. Le fichier `app-ads.txt` n'existe pas encore : il se crée avec le vrai identifiant d'éditeur AdMob, jamais avec un identifiant d'exemple.
 
 ### Ajouter une technologie
 

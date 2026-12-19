@@ -22,6 +22,12 @@ ${stack.map((tech) => `- [${tech.name}](${base}/stack/${tech.slug}): ${tech.summ
 
 ${projects.map((project) => `- [${project.name}](${base}/work/${project.slug}): ${project.role}, ${project.period}. ${project.summary}`).join('\n')}
 
+## Kalabash, the game
+
+- [Kalabash](${base}/kalabash): a match-3 game for iPhone that travels across Africa, one real place at a time.
+- [Support](${base}/kalabash/support): answers for players, and how to write.
+- [Privacy policy](${base}/kalabash/privacy): in English and in French.
+
 ## Contact
 
 - Book a call: ${config.bookingUrl ?? `mailto:${config.email}`}
