@@ -413,7 +413,7 @@ export const earlier: Earlier[] = [
   {
     name: 'Guindy Technology and PonDaTech',
     label: 'Fullstack developer, where I started',
-    line: 'Business applications for a cinema and a school, a coworking platform on a Node.js API, and La Meteo Dakaroise de Ryad, a weather app on AngularJS and Ionic.',
+    line: 'Business applications for a cinema and a school, a coworking platform on a Node.js API, and La Météo de Riad, a weather app for Dakar on AngularJS and Ionic.',
     years: '2016 – 2018',
   },
 ];
