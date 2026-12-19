@@ -114,7 +114,7 @@ export const stack: Tech[] = [
     testedWith: 'Vitest or Jest, with in-memory doubles for what leaves the domain',
     notes: {
       perch: { label: 'My own framework, on NestJS', text: 'Seven packages that turn a TypeScript declaration into an admin panel.' },
-      tecafrik: { label: 'Services behind a GraphQL schema', text: 'For a transport management system, in a team of five developers.' },
+      tecafrik: { label: 'Services behind a GraphQL schema', text: 'For TrueTMS, a transport management system, in a team of five developers.' },
       smili: { label: 'An API on Express and Prisma', text: 'Endpoints for the billing, settings and banking flows of a payroll product.' },
       'institut-pasteur-dakar': { label: 'A service that replaced a legacy one', text: 'On NestJS, route by route, with the same HTTP contract and no downtime window.' },
       socium: { label: 'The backends of an HR system', text: 'Document, payroll and performance modules on NestJS and Koa.' },

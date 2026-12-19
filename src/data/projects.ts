@@ -108,7 +108,7 @@ export const projects: Project[] = [
     label: 'Frontend-led fullstack developer, United States',
     line: 'Second-largest contributor to the main web app, in a team of six developers.',
     years: '2025 – 2026',
-    period: 'November 2025 to August 2026',
+    period: 'October 2025 to August 2026',
     role: 'Frontend-led fullstack developer',
     where: 'United States, remote, via MassKode',
     team: 'Six developers, a designer, a PM, a DevOps, a hands-on CTO',
@@ -145,22 +145,23 @@ export const projects: Project[] = [
     name: 'Tecafrik',
     kind: 'client',
     label: 'Fullstack developer, in a team of five developers',
-    line: 'A transport management system for a client of theirs: web app, services and GraphQL schema.',
+    line: 'TrueTMS, a transport management system for liquid freight and fleets: web app, services and GraphQL schema.',
     years: '2026',
-    period: 'March to July 2026',
+    period: 'February to August 2026',
     role: 'Fullstack developer',
-    where: 'Remote',
+    where: 'United States, remote',
     team: 'Five developers, a QA, a product owner, two project managers',
-    stack: ['TypeScript', 'Node.js', 'GraphQL'],
-    summary: 'Five months inside the team that builds a transport management system for a client of Tecafrik.',
+    stack: ['React', 'Node.js', 'TypeScript', 'GraphQL'],
+    summary: 'Six months inside the team that builds TrueTMS, a transport management system for liquid freight and fleet operations in the United States.',
     description:
-      'Tecafrik: five months as a fullstack developer on a transport management system built for one of their clients. Web app, services and GraphQL schema, in a team of five developers.',
+      'Tecafrik: six months as a fullstack developer on TrueTMS, a US transport management system for liquid freight and fleets. React web app, Node.js services and GraphQL schema.',
     built: [
-      { title: 'Web app', text: 'Screens of the web application the client’s teams work in.' },
-      { title: 'Services', text: 'Node.js services behind those screens.' },
+      { title: 'Web app', text: 'Screens of the two React applications, one for liquid freight and one for fleets, that logistics operators work in.' },
+      { title: 'Services', text: 'Node.js services behind those screens, and integrations with accounting and telematics partners.' },
+      { title: 'The business in the model', text: 'Tankers, pricing, routes and invoicing, modelled the way operators talk about them.' },
       { title: 'GraphQL schema', text: 'The contract between the two, kept in step with both sides.' },
     ],
-    fact: 'Web, services, GraphQL',
+    fact: 'TrueTMS: web, services, GraphQL',
     home: 4,
   },
   {
@@ -368,7 +369,7 @@ export const projects: Project[] = [
     years: '2019 – 2022',
     period: 'July 2019 to November 2022',
     role: 'Fullstack engineer, consultant',
-    where: 'Dakar, Senegal',
+    where: 'Dakar, Senegal, via Gebeya',
     stack: ['React', 'Next.js', 'Angular', 'Laravel', 'Symfony', 'Drupal', 'Nx', 'Module Federation'],
     summary: 'Three years as a consultant for Orange Sénégal: five projects, and the introduction of React to its digital centre.',
     description:
@@ -394,3 +395,24 @@ export const projectBySlug = (slug: string): Project | undefined => projects.fin
 
 export const homeProjects = (): Project[] =>
   projects.filter((project) => project.home !== undefined).sort((a, b) => a.home! - b.home!);
+
+/**
+ * Earlier periods, as his CV gives them. They have a line on the Work page and no page of
+ * their own: the dates and the names are the CV's, nothing is added to them.
+ */
+export type Earlier = { name: string; label: string; line: string; years: string };
+
+export const earlier: Earlier[] = [
+  {
+    name: 'Gebeya, freelance',
+    label: 'Fullstack engineer on several products',
+    line: 'A crowdfunding product on Express, React and React Native, a Laravel API with a React front end, and a payment widget on Laravel.',
+    years: '2019 – 2023',
+  },
+  {
+    name: 'Guindy Technology and PonDaTech',
+    label: 'Fullstack developer, where I started',
+    line: 'Business applications for a cinema and a school, a coworking platform on a Node.js API, and La Meteo Dakaroise de Ryad, a weather app on AngularJS and Ionic.',
+    years: '2016 – 2018',
+  },
+];

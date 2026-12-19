@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { homeProjects, projects } from '../../src/data/projects';
+import { earlier, homeProjects, projects } from '../../src/data/projects';
 import { projectsOf, stack } from '../../src/data/stack';
 import { legacyRedirects } from '../../src/data/redirects.mjs';
 
@@ -39,6 +39,21 @@ describe('projects', () => {
   test('team sizes are the confirmed ones', () => {
     expect(projects.find((project) => project.slug === 'pacify')?.team).toMatch(/^Six developers/);
     expect(projects.find((project) => project.slug === 'tecafrik')?.team).toMatch(/^Five developers/);
+  });
+});
+
+// The dates are those of his CV: he has worked since 2016, and Orange ran from 2019 to 2022
+describe('career dates', () => {
+  test('the earliest period starts in 2016', () => {
+    expect(earlier.at(-1)?.years).toBe('2016 – 2018');
+  });
+
+  test('the periods of the missions are the CV\'s', () => {
+    const period = (slug: string) => projects.find((project) => project.slug === slug)?.period;
+    expect(period('orange')).toBe('July 2019 to November 2022');
+    expect(period('tecafrik')).toBe('February to August 2026');
+    expect(period('socium')).toBe('November 2022 to September 2024');
+    expect(period('gebeya')).toBe('March 2023 to April 2025');
   });
 });
 

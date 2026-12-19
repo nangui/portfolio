@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import WorkRows from '../../components/WorkRows.astro';
 import Contact from '../../components/Contact.astro';
-import { projects } from '../../data/projects';
+import { earlier, projects } from '../../data/projects';
 
 const own = projects.filter((project) => project.kind === 'own');
 const client = projects.filter((project) => project.kind === 'client');
@@ -20,7 +20,7 @@ const client = projects.filter((project) => project.kind === 'client');
       <p class="sum">Products of my own, and missions inside other people's teams. Each page says what I built, what I decided and what I left behind.</p>
       <dl>
         <dt>Projects</dt><dd>{projects.length}</dd>
-        <dt>Since</dt><dd>2019</dd>
+        <dt>Since</dt><dd>2016</dd>
         <dt>Countries</dt><dd>United States, France, Senegal, Ethiopia</dd>
       </dl>
     </div>
@@ -34,6 +34,19 @@ const client = projects.filter((project) => project.kind === 'client');
   <section aria-labelledby="t-own">
     <h2 class="caps" id="t-own">My own products</h2>
     <WorkRows projects={own} />
+  </section>
+
+  <section aria-labelledby="t-earlier">
+    <h2 class="caps" id="t-earlier">Earlier</h2>
+    <div class="rows compact">
+      {earlier.map((item) => (
+        <div class="row">
+          <span class="who">{item.name}</span>
+          <span class="what"><b>{item.label}</b>{item.line}</span>
+          <span class="when">{item.years}</span>
+        </div>
+      ))}
+    </div>
   </section>
 
   <Contact />
