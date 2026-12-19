@@ -1,0 +1,40 @@
+---
+/**
+ * The list of projects: name, what it is, years. On a pointer, a preview appears beside the row
+ * being pointed at (scripts/preview.ts): the project's picture, or a few words when it has none.
+ */
+import { getImage } from 'astro:assets';
+import type { Project } from '../data/projects';
+import { workImage } from '../data/images';
+
+interface Props {
+  projects: Project[];
+  /** Replaces the usual label and line, by project slug (the technology pages) */
+  notes?: Record<string, { label: string; text: string }>;
+}
+const { projects, notes = {} } = Astro.props;
+
+const rows = await Promise.all(
+  projects.map(async (project) => {
+    const first = project.images?.[0];
+    const preview = first ? await getImage({ src: workImage(first.file), width: 480, format: 'webp' }) : null;
+    return { project, preview: preview?.src, note: notes[project.slug] };
+  })
+);
+---
+
+<div class="rows" data-preview-rows>
+  {rows.map(({ project, preview, note }) => (
+    <a href={`/work/${project.slug}`} data-img={preview} data-fact={preview ? undefined : project.fact}>
+      <span class="who">{project.name}</span>
+      <span class="what"><b>{note?.label ?? project.label}</b>{note?.text ?? project.line}</span>
+      <span class="when">{project.years}</span>
+    </a>
+  ))}
+</div>
+<div class="peek" data-preview aria-hidden="true"><p hidden></p></div>
+
+<script>
+  import { initPreview } from '../scripts/preview';
+  initPreview();
+</script>

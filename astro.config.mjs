@@ -2,46 +2,31 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, fontProviders } from 'astro/config';
 import vercel from '@astrojs/vercel';
-import tailwindcss from '@tailwindcss/vite';
-import { posterCodeTheme } from './src/design/shikiTheme.mjs';
+import { siteCodeTheme } from './src/design/shikiTheme.mjs';
+import { legacyRedirects } from './src/data/redirects.mjs';
 
 /**
  * @param {URL} dir
  * @param {string} file
- * @returns {string | undefined}
+ * @returns {string}
  */
 const readSlug = (dir, file) =>
-  readFileSync(new URL(file, dir), 'utf8').match(/^slug:\s*["']?([^"'\n]+?)["']?\s*$/m)?.[1];
+  readFileSync(new URL(file, dir), 'utf8').match(/^slug:\s*["']?([^"'\n]+?)["']?\s*$/m)?.[1] ?? file.replace(/\.md$/, '');
 
-// Legacy unprefixed project URLs (/projects/<slug>-<locale>) point to the localized pages.
-// Declared as config redirects so Vercel serves real 301s instead of an HTML "Redirecting..." page.
-const projectsDir = new URL('./src/content/projects/', import.meta.url);
-const legacyProjectRedirects = Object.fromEntries(
-  readdirSync(projectsDir)
-    .filter((file) => file.endsWith('.md'))
-    .flatMap((file) => {
-      const slug = readSlug(projectsDir, file);
-      const match = slug?.match(/^(.+)-(fr|en)$/);
-      return match ? [[`/projects/${slug}`, `/${match[2]}/projects/${match[1]}`]] : [];
-    })
-);
-
-// Legacy unprefixed blog URLs duplicated the localized pages; articles are written in French.
+// The articles are still written in French and keep their address under /fr/blog. Their older
+// addresses (/blog/<slug>, /en/blog/<slug>) point there.
 const blogDir = new URL('./src/content/blog/', import.meta.url);
-const legacyBlogRedirects = Object.fromEntries(
+const articleRedirects = Object.fromEntries(
   readdirSync(blogDir)
     .filter((file) => file.endsWith('.md'))
     .flatMap((file) => {
-      const slug = readSlug(blogDir, file) ?? file.replace(/\.md$/, '');
-      return [[`/blog/${slug}`, `/fr/blog/${slug}`]];
+      const slug = readSlug(blogDir, file);
+      return [
+        [`/blog/${slug}`, `/fr/blog/${slug}`],
+        [`/en/blog/${slug}`, `/fr/blog/${slug}`],
+      ];
     })
 );
-
-// The blog is written in French only: English blog URLs point to the French articles.
-const englishBlogRedirects = Object.fromEntries([
-  ['/en/blog', '/fr/blog'],
-  ...Object.values(legacyBlogRedirects).map((frenchPath) => [frenchPath.replace(/^\/fr\//, '/en/'), frenchPath]),
-]);
 
 // https://astro.build/config
 export default defineConfig({
@@ -50,32 +35,20 @@ export default defineConfig({
   // "/page/" to "/page" and lets config redirects match both forms.
   trailingSlash: 'never',
   image: { layout: 'constrained' },
-  // Fonts served from the site: no render-blocking third-party stylesheet. Instrument Sans and
-  // DM Mono are downloaded from Google Fonts at build time, Archivo is a local file.
-  // display 'optional': with 'swap', text painted in the fallback font jumped when the web fonts
-  // arrived on slower connections (CLS up to 0.24) despite the metric-adjusted fallbacks. The
-  // preloaded fonts are used when they arrive in time, and from cache on the next pages otherwise.
+  // Fonts served from the site: no render-blocking third-party stylesheet.
   fonts: [
     {
-      // Archivo (SIL Open Font License), latin subset, kept in src/assets/fonts. Each file is
-      // variable in width (wdth 62-125): the width axis is what makes the poster titles
-      // condensed, without it every font-stretch in the CSS is a no-op. The single file variable
-      // in width and weight is 90 KB, and preloading it cost Lighthouse performance on the home
-      // page. So: one file at weight 900, which also answers 800 (a separate 800 file was one
-      // more request before the first paint, and arrived after the titles), and one at 700 for
-      // the headings of the article pages.
-      name: 'Archivo',
+      // Anybody (SIL Open Font License), latin subset, one file variable in weight. Used at 800
+      // and 900, in capitals, for every title.
+      name: 'Anybody',
       cssVariable: '--font-display',
       provider: fontProviders.local(),
       options: {
         variants: [
-          { src: ['./src/assets/fonts/archivo-latin-wdth-700.woff2'], weight: 700, style: 'normal', stretch: '62% 125%', display: 'optional' },
-          { src: ['./src/assets/fonts/archivo-latin-wdth-900.woff2'], weight: '800 900', style: 'normal', stretch: '62% 125%', display: 'optional' },
+          { src: ['./src/assets/fonts/anybody-latin.woff2'], weight: '100 900', style: 'normal', display: 'swap' },
         ],
       },
-      // "Archivo Fallback" is declared in global.css: a bold system face scaled down so that a
-      // title is never wider in the fallback than in condensed Archivo
-      fallbacks: ['Archivo Fallback', 'system-ui', 'sans-serif'],
+      fallbacks: ['Arial Narrow', 'system-ui', 'sans-serif'],
       optimizedFallbacks: false,
     },
     {
@@ -86,10 +59,10 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
-      display: 'optional',
+      display: 'swap',
     },
     {
-      // Labels only (eyebrows, chips, diagram text): never preloaded
+      // Code blocks of the articles only: never preloaded
       name: 'DM Mono',
       cssVariable: '--font-mono',
       provider: fontProviders.google(),
@@ -97,30 +70,20 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
-      display: 'optional',
+      display: 'swap',
     },
   ],
   adapter: vercel({
     imageService: true,
   }),
   redirects: {
-    '/': '/fr',
-    '/blog': '/fr/blog',
-    // The offer page: /fr/offre and /en/offer
-    '/offre': '/fr/offre',
-    '/en/offre': '/en/offer',
-    ...legacyProjectRedirects,
-    ...legacyBlogRedirects,
-    ...englishBlogRedirects,
+    ...legacyRedirects,
+    ...articleRedirects,
   },
   markdown: {
     shikiConfig: {
-      // One theme, in the poster's inks: every token reaches 4.5:1 on cream
-      theme: posterCodeTheme,
+      theme: siteCodeTheme,
       wrap: true,
     },
   },
-  vite: {
-    plugins: [tailwindcss()]
-  }
 });

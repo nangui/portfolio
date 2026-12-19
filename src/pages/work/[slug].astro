@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
+import { projects, type Project } from '../../data/projects';
+import { techsOf } from '../../data/stack';
+import { workImage } from '../../data/images';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+const { project, next } = Astro.props;
+const techs = techsOf(project);
+const linked = new Map(techs.flatMap((tech) => tech.match.map((name) => [name, tech] as const)));
+const siteUrl = String(Astro.site).replace(/\/$/, '');
+// The role, then the name of the site when the whole still fits a search result
+const short = `${project.name} — ${project.role}`;
+const title = short.length <= 58 ? `${short} | Adonai Nangui` : `${short}, by Adonai Nangui`.length <= 75 ? `${short}, by Adonai Nangui` : short;
+---
+
+<Base
+  title={title}
+  description={project.description}
+  section="work"
+  ogImage={project.ogImage}
+  skipLabel="Skip to the work"
+  jsonLd={[
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Work', item: `${siteUrl}/work` },
+        { '@type': 'ListItem', position: 2, name: project.name, item: `${siteUrl}/work/${project.slug}` },
+      ],
+    },
+  ]}
+>
+  <div class="lede">
+    <a class="back" href="/work">All projects</a>
+    <h1 class="caps">{project.name}</h1>
+    <div class="facts2">
+      <p class="sum">{project.summary}</p>
+      <dl>
+        <dt>Role</dt><dd>{project.role}</dd>
+        <dt>When</dt><dd>{project.period}</dd>
+        {project.where && <><dt>Where</dt><dd>{project.where}</dd></>}
+        {project.team && <><dt>Team</dt><dd>{project.team}</dd></>}
+        <dt>Stack</dt>
+        <dd class="tags">
+          {project.stack.map((name, index) => {
+            const tech = linked.get(name);
+            const text = name + (index < project.stack.length - 1 ? ',' : '');
+            return tech ? <a href={`/stack/${tech.slug}`}>{text}</a> : <span>{text}</span>;
+          })}
+        </dd>
+      </dl>
+    </div>
+  </div>
+
+  {project.images && (
+    <section aria-labelledby="t-shots">
+      <h2 class="sr" id="t-shots">Pictures</h2>
+      <div class="shots">
+        {project.images.map((image) => <Image src={workImage(image.file)} alt={image.alt} width={1100} quality={75} sizes="(max-width: 760px) 100vw, 50vw" />)}
+      </div>
+    </section>
+  )}
+
+  <section id="built" aria-labelledby="t-built">
+    <h2 class="caps" id="t-built">What I built</h2>
+    <ul class="ledger plain">
+      {project.built.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p></li>)}
+    </ul>
+  </section>
+
+  {project.decisions && (
+    <section aria-labelledby="t-decisions">
+      <h2 class="caps" id="t-decisions">{project.kind === 'own' ? 'Decisions I made' : 'Decisions I drove'}</h2>
+      <ul class="ledger plain">
+        {project.decisions.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p></li>)}
+      </ul>
+    </section>
+  )}
+
+  {project.left && (
+    <section class="stays" aria-labelledby="t-left">
+      <h2 class="caps" id="t-left">{project.kind === 'own' ? 'What it stands on' : 'What I left behind'}</h2>
+      <ul class="ledger">
+        {project.left.map((item) => <li><h3>{item.figure && <b>{item.figure}</b>} {item.title}</h3><p>{item.text}</p></li>)}
+      </ul>
+    </section>
+  )}
+
+  {project.links && (
+    <section aria-labelledby="t-links">
+      <h2 class="sr" id="t-links">Links</h2>
+      <p class="links">{project.links.map((link) => <a class="link" href={link.href} rel="noopener">{link.label}</a>)}</p>
+    </section>
+  )}
+
+  <section class="next" aria-labelledby="t-next">
+    <h2 class="sr" id="t-next">Next project</h2>
+    <a href={`/work/${next.slug}`}><span>Next project</span><b class="caps">{next.name}</b></a>
+  </section>
+
+  <Contact text={`Have something like ${project.name} to build? Tell me about it. I answer within one working day, in English or in French.`} />
+</Base>

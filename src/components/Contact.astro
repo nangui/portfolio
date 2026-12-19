@@ -1,0 +1,16 @@
+---
+/** The closing block of every page: one very large link to the call, and a sentence under it. */
+import { bookingHref, projectMailHref } from '../config/site';
+
+interface Props {
+  text?: string;
+}
+const { text = 'Tell me what you are building. I answer within one working day, in English or in French.' } = Astro.props;
+---
+
+<section id="contact" class="end" aria-labelledby="t-contact">
+  <h2 class="caps" id="t-contact">
+    <a href={bookingHref()} data-analytics-event="book_call" data-analytics-label="closing">Let's talk.</a>
+  </h2>
+  <p>{text} <a class="link" href={projectMailHref()}>Or write to me</a>.</p>
+</section>

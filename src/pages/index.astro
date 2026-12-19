@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import WorkRows from '../components/WorkRows.astro';
+import Contact from '../components/Contact.astro';
+import { bookingHref, site } from '../config/site';
+import { homeProjects } from '../data/projects';
+import { projectsOf, stack } from '../data/stack';
+import { workImage } from '../data/images';
+
+const cards = [
+  { file: 'kalabash-dakar.jpg', title: 'Kalabash', note: 'My game. Level art, Dakar' },
+  { file: 'duo.jpg', title: 'Kola Duo', note: 'My budgeting app. The path of an expense' },
+  { file: 'kalabash-lagos.jpg', title: 'Kalabash', note: 'My game. Level art, Lagos' },
+];
+// The technology shown when the page opens: the one with his own products
+const opened = stack.find((tech) => tech.slug === 'react-native') ?? stack[0];
+const used = (slug: string) => projectsOf(stack.find((tech) => tech.slug === slug)!).slice(0, 5);
+---
+
+<Base
+  title="Adonai Nangui — Fullstack developer and product engineer, freelance"
+  description="I design, build and ship digital products. Freelance fullstack developer and product engineer in Dakar, working remotely in English and French: Next.js, React Native, Node.js."
+  skipLabel="Skip to the work"
+>
+  <div class="open">
+    <h1 class="caps">
+      <span>I design,</span>
+      <span class="rule">build and</span>
+      <span><mark>ship</mark> digital</span>
+      <span>products.</span>
+    </h1>
+
+    <div class="stage">
+      <button class="deck" type="button" data-deck aria-label="Next picture of my products">
+        {cards.map((card, at) => (
+          <Image src={workImage(card.file)} alt="" width={520} quality={70} sizes="(max-width: 900px) min(60vw, 18rem), 22vw" data-at={at} data-title={card.title} data-note={card.note} loading="eager" fetchpriority={at === 0 ? 'high' : 'low'} />
+        ))}
+      </button>
+      <p class="cap" data-deck-caption aria-live="polite"><b>{cards[0].title}</b><span>{cards[0].note}</span></p>
+    </div>
+
+    <div class="foot">
+      <div>
+        <p><strong>Fullstack developer and product engineer</strong>, working remotely from Dakar. The right choices at the start, a product in production, and a team that can carry on without me.</p>
+        <a class="go" href={bookingHref()} data-analytics-event="book_call" data-analytics-label="opening">Book a call</a>
+        <a class="see" href="#work">See the work</a>
+      </div>
+      <dl class="spec">
+        <dt>Based</dt><dd>Dakar, GMT</dd>
+        <dt>Works</dt><dd>Remote, English and French</dd>
+        {site.availability && <><dt>Open</dt><dd>{site.availability}</dd></>}
+      </dl>
+    </div>
+  </div>
+
+  <section id="work" aria-labelledby="t-work">
+    <h2 class="caps" id="t-work">Selected work</h2>
+    <WorkRows projects={homeProjects()} />
+    <p class="more"><a href="/work">All projects</a></p>
+  </section>
+
+  <section id="stack" aria-labelledby="t-stack">
+    <h2 class="sr" id="t-stack">Stack</h2>
+    <div class="stack">
+      <ul>
+        {stack.map((tech) => (
+          <li>
+            <button
+              type="button"
+              data-tech
+              aria-pressed={tech === opened ? 'true' : 'false'}
+              data-href={`/stack/${tech.slug}`}
+              data-used={used(tech.slug).map((project) => project.name).join('|')}
+            >{tech.name}</button>
+          </li>
+        ))}
+      </ul>
+      <div class="used" aria-live="polite">
+        <h3 data-used-name>{opened.name}</h3>
+        <p>In production at</p>
+        <ul data-used-list>{used(opened.slug).map((project) => <li>{project.name}</li>)}</ul>
+        <a data-used-link href={`/stack/${opened.slug}`}>What I built with {opened.name}</a>
+      </div>
+    </div>
+    {/* Every technology page, as plain links: the buttons above need JavaScript, these do not.
+        Out of the Tab order: a keyboard reaches each page through its button and the link beside it */}
+    <p class="sr">{stack.map((tech) => <a href={`/stack/${tech.slug}`} tabindex="-1">{tech.name} </a>)}</p>
+  </section>
+
+  <section class="stays" aria-labelledby="t-stays">
+    <h2 class="caps" id="t-stays">When I leave, the team keeps shipping.</h2>
+    <ul class="ledger">
+      <li><h3><b>31</b> documents left at Pacify</h3><p>Architecture notes, migration notes, test guides, a cutover runbook and setup guides for new developers.</p></li>
+      <li><h3><b>13</b> micro-frontends at Gebeya</h3><p>One SaaS platform split into parts that each team deploys on its own.</p></li>
+      <li><h3><b>3</b> apps deployed apart at Djoubo</h3><p>The landing page, the app and the back office go live separately, so marketing publishes without a developer.</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="t-ways">
+    <h2 class="caps" id="t-ways">Two ways in</h2>
+    <div class="ways">
+      <a href="/offer">
+        <h3>You are launching a product</h3>
+        <div><p>A fixed price, a scope we set together, a product in production. The code, the accounts and the docs are in your name.</p><span class="to">See the 21-day MVP offer</span></div>
+      </a>
+      <a href="/offer#other">
+        <h3>You already have a team</h3>
+        <div><p>Part-time reinforcement on the frontend, its architecture and the Node backend behind it, with everything written down.</p><span class="to">See part-time work</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="made" aria-labelledby="t-made">
+    <h2 class="caps" id="t-made">This site is built the way I build yours.</h2>
+    <dl>
+      <dt>Pages</dt><dd>Astro, static HTML</dd>
+      <dt>Type</dt><dd>Two fonts, self-hosted</dd>
+      <dt>Colour</dt><dd>Paper, ink, one accent</dd>
+      <dt>Access</dt><dd>WCAG 2.2 AA, tested on every change</dd>
+      <dt>Motion</dt><dd>Follows your pointer, stops if you ask</dd>
+    </dl>
+  </section>
+
+  <Contact />
+</Base>
+
+<script>
+  import { initDeck, initStack } from '../scripts/home';
+  initDeck();
+  initStack();
+</script>

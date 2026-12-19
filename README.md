@@ -1,44 +1,52 @@
 # Portfolio - Adonai Nangui
 
-Site d'Adonai Nangui, ingénieur senior freelance à Dakar. La promesse du site : **« Votre MVP SaaS en ligne en 21 jours »**. Une semaine de cadrage, deux semaines de développement, un produit en production au jour 21.
+Site d'Adonai Nangui, développeur fullstack et product engineer freelance à Dakar. Le site est en anglais uniquement. Il dit ce qu'il conçoit, construit et met en ligne, et le prouve par ses produits et ses missions.
 
-Le design s'appelle « L'affiche » : une page d'accueil composée comme une affiche, en thème clair uniquement. Les missions clients servent de preuve, les projets de santé numérique servent de laboratoire.
+Le design tient en peu de choses : un fond papier, une encre, un seul accent orange, deux polices. Les titres sont en très grandes capitales. Deux éléments réagissent au curseur : le jeu de cartes de la page d'accueil et l'aperçu qui apparaît à côté d'un projet survolé.
 
 ## Stack
 
 - **Framework** : [Astro 7](https://astro.build), pages statiques, déployées avec l'adaptateur Vercel
-- **Styles** : [Tailwind CSS 4](https://tailwindcss.com) (plugin Vite), jetons dans `src/styles/global.css`, styles de l'affiche dans `src/styles/poster.css`
-- **Polices** : Archivo (fichiers locaux), Instrument Sans et DM Mono, servies depuis le site
-- **Animations** : [GSAP](https://gsap.com) et [Lenis](https://lenis.darkroom.engineering), chargés après le premier rendu et coupés si l'utilisateur demande moins de mouvement
-- **Code des articles** : Shiki, avec un thème aux couleurs de l'affiche
-- **Langage** : TypeScript
+- **Styles** : CSS simple, dans `src/styles/site.css`. Trois mesures d'espacement (`--sec`, `--head`, `--row`) tiennent le rythme de toutes les pages
+- **Polices** : Anybody (fichier local) pour les titres, Instrument Sans pour le texte, DM Mono pour le code, servies depuis le site
+- **Scripts** : TypeScript sans bibliothèque (`src/scripts/`). Rien ne bouge si le visiteur demande moins de mouvement
+- **Code des articles** : Shiki, avec un thème aux couleurs du site
 - **Tests** : Vitest, Playwright avec axe-core, Lighthouse CI
 
 ## Objectifs de qualité
 
 - Lighthouse 100 sur mobile dans les quatre catégories (performance, accessibilité, bonnes pratiques, SEO)
-- WCAG 2.2 niveau AA
-- Site en français et en anglais (`/fr`, `/en`) ; le blog et la page d'offre sont en français
+- WCAG 2.2 niveau AA, vérifié à chaque changement dans un vrai navigateur
+- Une page par projet et une page par technologie, chacune avec son titre et sa description
+
+## Pages
+
+| Adresse | Contenu |
+| :-- | :-- |
+| `/` | Accueil |
+| `/work`, `/work/<projet>` | Tous les projets, puis une fiche par projet |
+| `/stack/<technologie>` | Une page par technologie : où elle a été mise en production, comment, questions fréquentes |
+| `/offer` | L'offre MVP en 21 jours |
+| `/lab` | Expériences et articles |
+| `/fr/blog/<article>` | Les articles, encore en français |
+
+Les adresses de l'ancien site (`/fr`, `/en`, `/fr/projects/...`) redirigent vers les nouvelles : `src/data/redirects.mjs`.
 
 ## Structure du projet
 
 ```
 portfolio/
 ├── src/
-│   ├── components/
-│   │   ├── poster/     # Sections de la page d'accueil (Hero, Days21, Work, Offers, Lab, Contact)
-│   │   ├── blog/       # Composants du blog
-│   │   ├── projects/   # Schémas des études de cas
-│   │   └── ui/         # Navigation, pied de page, image optimisée
+│   ├── assets/         # Police des titres, images des projets (work/)
+│   ├── components/     # En-tête, pied de page, liste de projets, bloc de contact
 │   ├── config/         # Réglages du site (site.ts)
-│   ├── content/        # Contenu Markdown : blog, projects (missions), lab (expériences)
-│   ├── design/         # Palette et thème du code
-│   ├── i18n/           # Textes français et anglais
-│   ├── layouts/        # Gabarits de page
+│   ├── content/        # Markdown : blog (articles), lab (expériences)
+│   ├── data/           # Projets, technologies, redirections
+│   ├── design/         # Thème du code
+│   ├── layouts/        # Gabarit de page (Base.astro)
 │   ├── pages/          # Pages du site
-│   ├── scripts/        # Animations et scripts de page
-│   ├── styles/         # Styles globaux et styles de l'affiche
-│   └── utils/          # Utilitaires
+│   ├── scripts/        # Scripts de page
+│   └── styles/         # site.css
 ├── tests/              # unit, build, a11y
 ├── scripts/            # Scripts de build et serveur local pour Lighthouse CI
 └── public/             # Fichiers statiques (images, favicon)
@@ -64,9 +72,9 @@ Lancez-les dans cet ordre. Les trois derniers lisent le site construit, donc `pn
 | `pnpm check`      | Types TypeScript et fichiers Astro (`astro check`)                      |
 | `pnpm test`       | Tests unitaires (`tests/unit`)                                          |
 | `pnpm build`      | Le build de production                                                  |
-| `pnpm test:build` | Le HTML produit : pages, polices, page d'accueil, offre (`tests/build`) |
-| `pnpm test:a11y`  | Accessibilité dans un vrai navigateur : axe, clavier, espacement du texte, ancres (`tests/a11y`) |
-| `pnpm lhci`       | Lighthouse CI sur 5 pages, 5 passages chacune, score médian de 100 exigé |
+| `pnpm test:build` | Le HTML produit : pages, titres, liens, plan du site, redirections (`tests/build`) |
+| `pnpm test:a11y`  | Accessibilité dans un vrai navigateur : axe, clavier, affichage à 320 px, mouvement (`tests/a11y`) |
+| `pnpm lhci`       | Lighthouse CI sur 6 pages, 5 passages chacune, score médian de 100 exigé |
 
 `pnpm test:a11y` et `pnpm lhci` ont besoin de Chrome. `pnpm lhci` démarre son propre serveur local en HTTPS (`scripts/lhci-server.mjs`), qui a besoin d'`openssl`.
 
@@ -77,8 +85,7 @@ La même suite tourne sur chaque pull request (`.github/workflows/quality.yml`).
 Les réglages à remplir sont dans `src/config/site.ts` :
 
 - `bookingUrl` : le lien de réservation de l'appel de 30 minutes. Avec `null`, les boutons ouvrent un e-mail prérempli
-- `availability` : la disponibilité affichée, par langue. Avec `null`, rien ne s'affiche
-- `newsletterUrl` : le lien de la newsletter. Avec `null`, le lien « suivre » du laboratoire pointe vers LinkedIn
+- `availability` : la disponibilité affichée. Avec `null`, rien ne s'affiche
 
 ## Déploiement
 
@@ -104,40 +111,23 @@ Le site est déployé sur **Vercel** et accessible à l'adresse : [https://adona
 
 ### Ajouter un projet
 
-1. Créer deux fichiers dans `src/content/projects/`, un par langue : `nom-du-projet.fr.md` et `nom-du-projet.en.md`
-2. Ajouter le frontmatter avec les métadonnées (ici le fichier français) :
-   ```markdown
-   ---
-   slug: "nom-du-projet-fr"
-   title_fr: "Titre du projet"
-   title_en: "Project title"
-   description_fr: "Description du projet"
-   description_en: "Project description"
-   stack: ["Tech1", "Tech2"]
-   featured: true
-   role_fr: "Rôle dans le projet"
-   period_fr: "Janvier 2024 - Décembre 2025"
-   poster_fr:
-     figure: "4"
-     caption: "passerelles de paiement"
-     order: 3
-   demoUrl: "https://demo.com"
-   image: "/images/projects/project.png"
-   ---
-   ```
-3. Écrire l'étude de cas en Markdown
+Ajouter une entrée dans `src/data/projects.ts`. Le type `Project` décrit chaque champ. Les images vont dans `src/assets/work/`, avec un texte qui dit ce qu'elles montrent. Règles à tenir :
 
-Le bloc `poster_fr` (ou `poster_en`) donne le grand chiffre affiché sur la page d'accueil. Chaque chiffre doit se retrouver dans le texte de la fiche. Le schéma complet est dans `src/content.config.ts`.
+- une taille d'équipe est celle qu'Adonai a donnée, jamais un décompte des auteurs git ;
+- le client d'un client n'est pas nommé sans son accord ;
+- un projet qui n'a pas été autorisé à l'affichage n'apparaît pas.
 
-### Ajouter une expérience du laboratoire
+### Ajouter une technologie
 
-Créer `nom.fr.md` et `nom.en.md` dans `src/content/lab/`. Le champ `figures` liste les chiffres affichés, et le champ `source` indique le fichier d'où ils viennent.
+Ajouter une entrée dans `src/data/stack.ts`. La page liste d'elle-même les projets dont le champ `stack` cite la technologie ; `notes` précise ce qui a été fait avec elle sur un projet.
+
+### Ajouter une expérience du Lab
+
+Créer `nom.en.md` dans `src/content/lab/`. Le champ `source` indique le fichier d'où viennent les chiffres.
 
 ## Personnalisation
 
-Les couleurs sont définies dans `src/design/palette.ts` et `src/styles/global.css`. Le site n'a pas de mode sombre.
-
-Chaque section de la page d'accueil est un composant séparé dans `src/components/poster/`. Les textes de la page d'accueil sont dans `src/i18n/home.ts`.
+Les couleurs et les mesures d'espacement sont en tête de `src/styles/site.css`. Le site n'a pas de mode sombre. Le texte de la page d'offre a été validé : il ne se change qu'avec l'accord d'Adonai.
 
 ## Développement
 

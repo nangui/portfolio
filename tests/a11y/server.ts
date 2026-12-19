@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { PORT } from './pages';
 
 const script = fileURLToPath(new URL('../../scripts/lhci-server.mjs', import.meta.url));
-const built = fileURLToPath(new URL('../../.vercel/output/static/fr/index.html', import.meta.url));
+const built = fileURLToPath(new URL('../../.vercel/output/static/index.html', import.meta.url));
 
 let server: ChildProcess | undefined;
 

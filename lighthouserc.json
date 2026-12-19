@@ -4,11 +4,11 @@
       "startServerCommand": "node scripts/lhci-server.mjs",
       "startServerReadyPattern": "lhci-server listening",
       "url": [
-        "https://localhost:4173/fr/index.html",
-        "https://localhost:4173/en/index.html",
-        "https://localhost:4173/fr/offre/index.html",
-        "https://localhost:4173/en/offer/index.html",
-        "https://localhost:4173/fr/projects/gebeya/index.html",
+        "https://localhost:4173/index.html",
+        "https://localhost:4173/offer/index.html",
+        "https://localhost:4173/work/pacify/index.html",
+        "https://localhost:4173/stack/nextjs/index.html",
+        "https://localhost:4173/lab/index.html",
         "https://localhost:4173/fr/blog/trajet-tap-react-native/index.html"
       ],
       "numberOfRuns": 5,

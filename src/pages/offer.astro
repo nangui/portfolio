@@ -1,0 +1,131 @@
+---
+/** The 21-day offer. Its wording was approved on 8 December 2026: change it only with Adonai. */
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { bookingHref } from '../config/site';
+
+const days = [
+  { when: 'Week 1', what: 'Scoping', text: 'The scope is written down, along with what is not included. You approve it on day 7.' },
+  { when: 'Weeks 2 and 3', what: 'Build', text: 'The product is built on your accounts, pushed to your repository, with a demo every week.' },
+  { when: 'Day 21', what: 'Delivery', text: 'Live on your domain, then the handover. Not a mockup, not a demo.' },
+];
+const fit = [
+  'You are founding a company and you have an idea to launch.',
+  'Your team has to ship a first version, fast.',
+  'You can say what the product must do on day one.',
+  'You can approve the scoping on day 7, then see a demo every week.',
+];
+const unfit = [
+  'Your product already exists and moves forward continuously: a long-term engagement fits better.',
+  'Your team is already building and you want an opinion on the code or the architecture: that is team coaching or an audit.',
+  'The scope cannot be settled in one week: without an approved scoping, the 21 days do not hold.',
+  'You are looking for a mockup or a demo, not a product in production.',
+];
+const installments = [
+  { amount: '$2,250', when: 'on signing', text: 'The first of three installments.' },
+  { amount: '$3,000', when: 'on day 7', text: 'When you approve the scoping.' },
+  { amount: '$2,250', when: 'on day 21', text: 'At go-live.' },
+];
+const excluded = [
+  { title: 'Outside the scoping', text: 'The scope is written down and approved on day 7. What is not in it is not part of the 21 days.' },
+  { title: 'Secondary features', text: 'The MVP covers the journey that gives your product its value, from sign-up to payment. The rest comes later.' },
+  { title: 'The fees of your accounts', text: 'Hosting, domain, payment: the accounts are in your name, and you pay for them directly.' },
+  { title: 'After day 21', text: 'The 21 days end with the go-live and the handover. Evolving the product afterwards is a separate engagement.' },
+];
+const others = [
+  { name: 'Long-term', label: 'I join your team', text: 'As a senior engineer or tech lead, remotely, for the long run.' },
+  { name: 'Coaching', label: 'Alongside the team that is building', text: 'Code reviews and architecture decisions.' },
+  { name: 'Audit', label: 'An outside view of your code or architecture', text: 'A written report within 5 business days.' },
+];
+const faq = [
+  { question: 'How much does it cost?', answer: 'From $7,500 for the 21-day MVP, paid in three installments: on signing, on day 7 and on day 21. The final price is set at the scoping. The other engagements are quoted on request.' },
+  { question: 'What happens before day 1?', answer: 'A 30-minute call. You describe what you need, and I tell you whether 21 days is realistic.' },
+  { question: 'Who owns the code?', answer: 'You do. From day one it is pushed to a repository that belongs to you, with a readable history.' },
+  { question: 'Which tools do you work with?', answer: 'React and Next.js, Vue and Nuxt, Angular, TypeScript, NestJS, Laravel, PostgreSQL, Docker and CI/CD. The technical choices for your product are made during the scoping.' },
+  { question: 'Do you work remotely?', answer: 'Yes. I work from Dakar with teams spread across several time zones, and I align with your meeting hours.' },
+  { question: 'Do you work on a project that has already started?', answer: 'Yes, and it is the most common case: taking over an existing product, stabilising it, then evolving it. That is not the 21-day offer, but a long-term engagement or an audit.' },
+  { question: 'What if you are not the right person?', answer: 'I tell you on the first call, and I point you to someone better suited when I can.' },
+];
+---
+
+<Base
+  title="SaaS MVP live in 21 days — the offer | Adonai Nangui"
+  description="Your SaaS MVP live in 21 days: a scoping you approve, then the go-live. From $7,500, in three installments. The code, accounts and docs are in your name."
+  section="offer"
+  ogImage="/images/og/offre-en.jpg"
+  skipLabel="Skip to the 21 days"
+  jsonLd={[
+    {
+      '@type': 'FAQPage',
+      mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+    },
+  ]}
+>
+  <div class="lede">
+    <h1 class="caps long">Your SaaS MVP, live in <mark>21 days.</mark></h1>
+    <div class="facts2">
+      <div>
+        <p class="sum">A scoping you approve, then a product in production on day 21, with the code, accounts and docs in your name.</p>
+        <a class="go" href={bookingHref()} data-analytics-event="book_call" data-analytics-label="offer">Book a call</a>
+        <a class="see" href="#days">See the 21 days</a>
+      </div>
+      <dl>
+        <dt>Price</dt><dd>From $7,500, set at the scoping</dd>
+        <dt>Paid</dt><dd>In three installments</dd>
+        <dt>Scoping alone</dt><dd>$1,500, deducted if you continue</dd>
+        <dt>Before day 1</dt><dd>A 30-minute call</dd>
+      </dl>
+    </div>
+  </div>
+
+  <section id="days" aria-labelledby="t-days">
+    <h2 class="caps" id="t-days">The 21 days</h2>
+    <ul class="ledger">
+      {days.map((item) => <li><h3><b>{item.when}</b> {item.what}</h3><p>{item.text}</p></li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="t-fit">
+    <h2 class="caps" id="t-fit">Who is it for?</h2>
+    <div class="fit">
+      <div><h3>It is the right choice if</h3><ul>{fit.map((item) => <li>{item}</li>)}</ul></div>
+      <div><h3>It is not the right choice if</h3><ul>{unfit.map((item) => <li>{item}</li>)}</ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-price">
+    <h2 class="caps" id="t-price">The price</h2>
+    <ul class="ledger">
+      {installments.map((item) => <li><h3><b>{item.amount}</b> {item.when}</h3><p>{item.text}</p></li>)}
+    </ul>
+    <div class="aside">
+      <p><b>The final price is set at the scoping</b>It depends on the scope you approve on day 7.</p>
+      <p><b>A fixed scope protects the price</b>Anything outside the approved scope is quoted separately, or moves to phase 2.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-not">
+    <h2 class="caps" id="t-not">What is not included</h2>
+    <ul class="ledger plain">
+      {excluded.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p></li>)}
+    </ul>
+  </section>
+
+  <section id="other" aria-labelledby="t-other">
+    <h2 class="caps" id="t-other">The other ways to work</h2>
+    <div class="rows">
+      {others.map((item) => (
+        <a href="#contact"><span class="who">{item.name}</span><span class="what"><b>{item.label}</b>{item.text}</span><span class="when">On request</span></a>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="t-faq">
+    <h2 class="caps" id="t-faq">Common questions</h2>
+    <div class="faq">
+      {faq.map((item) => <details><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+    </div>
+  </section>
+
+  <Contact text="Book a call, or write to me with what you want to do, by when, and the budget you have in mind. I reply within 24 business hours, with a proposal or the name of someone better suited." />
+</Base>

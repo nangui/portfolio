@@ -1,0 +1,135 @@
+---
+import '../styles/site.css';
+import { Font } from 'astro:assets';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+import { stack } from '../data/stack';
+
+interface Props {
+  /** The whole <title>, unique to the page */
+  title: string;
+  description: string;
+  section?: 'work' | 'stack' | 'offer' | 'lab';
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  /** Keeps utility pages such as the 404 out of search results */
+  noindex?: boolean;
+  /** Language of the page's content: the articles are still in French */
+  lang?: 'en' | 'fr';
+  /** Where the skip link lands, and what it says */
+  skipLabel?: string;
+  /** Extra structured data for the page (FAQ, article, breadcrumb) */
+  jsonLd?: Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  section,
+  ogImage = '/images/og/site-en.jpg',
+  ogType = 'website',
+  publishedTime,
+  noindex = false,
+  lang = 'en',
+  skipLabel = 'Skip to the content',
+  jsonLd = [],
+} = Astro.props;
+
+const siteUrl = String(Astro.site ?? 'https://adonainangui.dev').replace(/\/$/, '');
+const path = Astro.url.pathname.replace(/\/$/, '');
+const canonical = `${siteUrl}${path}`;
+const image = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+const imageType = image.endsWith('.png') ? 'image/png' : 'image/jpeg';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${siteUrl}/#person`,
+  name: site.name,
+  jobTitle: 'Fullstack Developer and Product Engineer',
+  description: 'Freelance fullstack developer and product engineer, working remotely from Dakar.',
+  url: siteUrl,
+  address: { '@type': 'PostalAddress', addressLocality: 'Dakar', addressCountry: 'SN' },
+  knowsLanguage: ['en', 'fr'],
+  sameAs: [site.linkedin, site.github],
+  knowsAbout: [...stack.map((tech) => tech.name), 'React', 'NestJS', 'Expo', 'PostgreSQL', 'Frontend architecture', 'Web accessibility'],
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+    <meta name="theme-color" content="#f5efe6" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href={canonical} />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-text" preload={[{ style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-mono" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content={imageType} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+    {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...data })} />)}
+
+    <Analytics />
+    <SpeedInsights />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{skipLabel}</a>
+    <Header section={section} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script is:inline>
+      // A few named events (calls booked, outbound links), sent to Vercel Analytics when it is there
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target instanceof Element ? event.target : null;
+          if (!target || !window.va) return;
+          const tracked = target.closest('[data-analytics-event]');
+          if (tracked) {
+            window.va('event', { name: tracked.getAttribute('data-analytics-event'), data: { label: tracked.getAttribute('data-analytics-label') || '' } });
+            return;
+          }
+          const link = target.closest('a[href^="http"]');
+          if (link && new URL(link.href).origin !== location.origin) window.va('event', { name: 'outbound_link_click', data: { href: link.href } });
+        },
+        { passive: true }
+      );
+    </script>
+  </body>
+</html>

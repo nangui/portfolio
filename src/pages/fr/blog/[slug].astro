@@ -1,0 +1,94 @@
+---
+/**
+ * An article. The articles are still written in French: the page says so to browsers and
+ * assistive technology (lang="fr"), while the site's own menu stays in English.
+ */
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { articlePath, articles, articleSlug, type Article } from '../../../data/articles';
+import { site } from '../../../config/site';
+
+export async function getStaticPaths() {
+  const all = await articles();
+  return all.map((post, index) => ({
+    params: { slug: articleSlug(post) },
+    props: { post, newer: all[index - 1] ?? null, older: all[index + 1] ?? null },
+  }));
+}
+
+interface Props {
+  post: Article;
+  newer: Article | null;
+  older: Article | null;
+}
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const siteUrl = String(Astro.site).replace(/\/$/, '');
+const published = post.data.pubDate.toISOString();
+const date = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(post.data.pubDate);
+const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
+---
+
+<Base
+  title={`${post.data.title} | Adonai Nangui`}
+  description={post.data.description}
+  section="lab"
+  lang="fr"
+  ogType="article"
+  ogImage={post.data.image}
+  publishedTime={published}
+  skipLabel="Aller au contenu"
+  jsonLd={[
+    {
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      description: post.data.description,
+      inLanguage: 'fr',
+      datePublished: published,
+      author: { '@id': `${siteUrl}/#person` },
+      mainEntityOfPage: `${siteUrl}${articlePath(post)}`,
+      ...(post.data.image ? { image: `${siteUrl}${post.data.image}` } : {}),
+    },
+  ]}
+>
+  <article class="article">
+    <div class="lede">
+      <a class="back" href="/lab" lang="en">All articles</a>
+      <h1 class="caps">{post.data.title}</h1>
+      <div class="facts2">
+        <p class="sum">{post.data.description}</p>
+        <dl>
+          <dt>Publié le</dt><dd><time datetime={published}>{date}</time></dd>
+          <dt>Lecture</dt><dd>{minutes} min</dd>
+          <dt>Auteur</dt><dd>{site.name}</dd>
+          {post.data.tags && <><dt>Sujets</dt><dd>{post.data.tags.join(', ')}</dd></>}
+        </dl>
+      </div>
+    </div>
+
+    <div class="prose" data-code-copy data-copy-label="Copier" data-copied-label="Copié">
+      <Content />
+    </div>
+    <p id="code-copy-status" class="sr" role="status" aria-live="polite"></p>
+  </article>
+
+  {(newer || older) && (
+    <section class="next" aria-labelledby="t-next">
+      <h2 class="sr" id="t-next">Autres articles</h2>
+      <div class="rows compact">
+        {[older, newer].filter((other): other is Article => other !== null).map((other) => (
+          <a href={articlePath(other)}>
+            <span class="who">{other.data.title}</span>
+            <span class="what">{other.data.description}</span>
+            <span class="when">{other.data.pubDate.getUTCFullYear()}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { initCodeCopy } from '../../../scripts/codeCopy';
+  initCodeCopy();
+</script>

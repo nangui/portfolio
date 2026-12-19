@@ -1,0 +1,26 @@
+---
+/** The top bar: the name, four sections and the call. The current section is marked for assistive technology and underlined. */
+import { bookingHref } from '../config/site';
+
+interface Props {
+  /** Which section the page belongs to */
+  section?: 'work' | 'stack' | 'offer' | 'lab';
+}
+const { section } = Astro.props;
+const items = [
+  { id: 'work', label: 'Work', href: '/work' },
+  { id: 'stack', label: 'Stack', href: '/#stack' },
+  { id: 'offer', label: 'Offer', href: '/offer' },
+  { id: 'lab', label: 'Lab', href: '/lab' },
+] as const;
+---
+
+<header class="top" lang="en">
+  <a class="name" href="/">Adonai Nangui</a>
+  <nav aria-label="Main">
+    {items.map((item) => (
+      <a href={item.href} aria-current={item.id === section && item.id !== 'stack' ? 'page' : undefined}>{item.label}</a>
+    ))}
+    <a class="call" href={bookingHref()} data-analytics-event="book_call" data-analytics-label="header">Book a call</a>
+  </nav>
+</header>

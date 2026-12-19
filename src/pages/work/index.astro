@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkRows from '../../components/WorkRows.astro';
+import Contact from '../../components/Contact.astro';
+import { projects } from '../../data/projects';
+
+const own = projects.filter((project) => project.kind === 'own');
+const client = projects.filter((project) => project.kind === 'client');
+---
+
+<Base
+  title="Work — products and client missions | Adonai Nangui"
+  description={`${projects.length} projects by Adonai Nangui, freelance fullstack developer: his own products and missions for teams in the United States, France, Senegal and Ethiopia.`}
+  section="work"
+  skipLabel="Skip to the projects"
+>
+  <div class="lede">
+    <h1 class="caps">Work</h1>
+    <div class="facts2">
+      <p class="sum">Products of my own, and missions inside other people's teams. Each page says what I built, what I decided and what I left behind.</p>
+      <dl>
+        <dt>Projects</dt><dd>{projects.length}</dd>
+        <dt>Since</dt><dd>2019</dd>
+        <dt>Countries</dt><dd>United States, France, Senegal, Ethiopia</dd>
+      </dl>
+    </div>
+  </div>
+
+  <section aria-labelledby="t-client">
+    <h2 class="caps" id="t-client">Client missions</h2>
+    <WorkRows projects={client} />
+  </section>
+
+  <section aria-labelledby="t-own">
+    <h2 class="caps" id="t-own">My own products</h2>
+    <WorkRows projects={own} />
+  </section>
+
+  <Contact />
+</Base>
